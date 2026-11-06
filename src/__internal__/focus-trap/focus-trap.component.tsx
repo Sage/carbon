@@ -17,6 +17,8 @@ import {
 import ModalContext, { ModalContextProps } from "../modal/modal.context";
 import usePrevious from "../../hooks/__internal__/usePrevious";
 import TopModalContext from "../../components/carbon-provider/__internal__/top-modal.context";
+import { PortalContext } from "../../components/portal/portal.context";
+import { getActiveElement } from "../dom/globals";
 
 export const TAB_GUARD_TOP = "tab-guard-top";
 export const TAB_GUARD_BOTTOM = "tab-guard-bottom";
@@ -52,6 +54,7 @@ const FocusTrap = ({
   isOpen,
   additionalWrapperRefs,
 }: FocusTrapProps) => {
+  const { portalTarget } = useContext(PortalContext);
   const trapRef = useRef<HTMLDivElement>(null);
   const [currentFocusedElement, setCurrentFocusedElement] = useState<
     HTMLElement | undefined
@@ -183,7 +186,9 @@ const FocusTrap = ({
   }, [shouldSetFocus, prevShouldSetFocus, focusFirstElement]);
 
   useEffect(() => {
-    const trapFn = (ev: KeyboardEvent) => {
+    const eventTarget = portalTarget?.getRootNode() ?? document;
+    const trapFn = (ev: Event) => {
+      if (!(ev instanceof KeyboardEvent)) return;
       // block focus trap from working if it's not the topmost trap, or is currently closed
       if (!isTopModal || !isOpen) {
         return;
@@ -193,16 +198,16 @@ const FocusTrap = ({
       trapFunction(
         ev,
         focusableElements,
-        document.activeElement === wrapperRef.current,
+        getActiveElement(wrapperRef.current) === wrapperRef.current,
         focusableSelectors,
         bespokeTrap,
       );
     };
 
-    document.addEventListener("keydown", trapFn, true);
+    eventTarget.addEventListener("keydown", trapFn, true);
 
     return function cleanup() {
-      document.removeEventListener("keydown", trapFn, true);
+      eventTarget.removeEventListener("keydown", trapFn, true);
     };
   }, [
     bespokeTrap,
@@ -211,6 +216,7 @@ const FocusTrap = ({
     getFocusableElements,
     isTopModal,
     isOpen,
+    portalTarget,
   ]);
 
   const updateCurrentFocusedElement = useCallback(() => {
@@ -218,13 +224,13 @@ const FocusTrap = ({
       focusableSelectors || defaultFocusableSelectors,
     );
     const element = focusableElements?.find(
-      (el) => el === document.activeElement,
+      (el) => el === getActiveElement(wrapperRef.current),
     );
 
     if (element) {
       setCurrentFocusedElement(element);
     }
-  }, [getFocusableElements, focusableSelectors]);
+  }, [getFocusableElements, focusableSelectors, wrapperRef]);
 
   const refocusTrap = useCallback(() => {
     if (

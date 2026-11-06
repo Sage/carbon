@@ -26,6 +26,8 @@ import { VariantType } from "../../menu-item";
 import useStableCallback from "../../../../hooks/__internal__/useStableCallback/useStableCallback";
 import FixedNavigationBarContext from "../../../navigation-bar/__internal__/fixed-navigation-bar.context";
 import { defaultFocusableSelectors as focusableSelectors } from "../../../../__internal__/focus-trap/focus-trap-utils";
+import { PortalContext } from "../../../portal";
+import Popover from "../../../../__internal__/popover";
 
 export interface SubmenuProps {
   /** Children elements */
@@ -93,6 +95,9 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
     }: SubmenuProps,
     ref,
   ) => {
+    const { portalTarget } = useContext(PortalContext);
+    const triggerRef = useRef<HTMLDivElement>(null);
+    const floatingRef = useRef<HTMLDivElement>(null);
     const [submenuRef, setSubmenuRef] = useState<
       HTMLUListElement | HTMLDivElement | null
     >(null);
@@ -369,6 +374,35 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
       });
     }, [submenuRef, submenuOpen, numberOfChildren]);
 
+    const submenuContent = submenuOpen && (
+      <StyledSubmenu
+        data-component="submenu"
+        data-role="submenu"
+        $submenuDirection={submenuDirection}
+        $menuVariant={menuVariant}
+        $portalTargeted={!!portalTarget}
+        ref={portalTarget ? setSubmenuRef : undefined}
+        role={blockIndex === 0 ? "presentation" : "list"}
+        $maxHeight={submenuMaxHeight}
+        $submenuMaxWidth={submenuMaxWidth}
+        $submenuMinWidth={submenuMinWidth}
+        onBlur={handleSubmenuBlur}
+      >
+        <SubmenuContext.Provider
+          value={{
+            submenuFocusId,
+            handleKeyDown,
+            blockIndex,
+            updateFocusId: setSubmenuFocusId,
+            submenuMaxWidth,
+            closeSubmenu,
+          }}
+        >
+          {children}
+        </SubmenuContext.Provider>
+      </StyledSubmenu>
+    );
+
     if (inFullscreenView) {
       return (
         <StyledSubmenuWrapper
@@ -417,7 +451,7 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
         data-role="submenu-wrapper"
         onMouseOver={!clickToOpen ? () => openSubmenu() : undefined}
         onMouseLeave={() => closeSubmenu()}
-        ref={setSubmenuRef}
+        ref={portalTarget ? triggerRef : setSubmenuRef}
       >
         <StyledMenuItemWrapper
           {...rest}
@@ -440,31 +474,25 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
           {title}
         </StyledMenuItemWrapper>
 
-        {submenuOpen && (
-          <StyledSubmenu
-            data-component="submenu"
-            data-role="submenu"
-            $submenuDirection={submenuDirection}
-            $menuVariant={menuVariant}
-            role={blockIndex === 0 ? "presentation" : "list"}
-            $maxHeight={submenuMaxHeight}
-            $submenuMaxWidth={submenuMaxWidth}
-            $submenuMinWidth={submenuMinWidth}
-            onBlur={handleSubmenuBlur}
+        {portalTarget && submenuOpen ? (
+          <Popover
+            reference={triggerRef}
+            placement={
+              submenuDirection === "left" ? "bottom-end" : "bottom-start"
+            }
           >
-            <SubmenuContext.Provider
-              value={{
-                submenuFocusId,
-                handleKeyDown,
-                blockIndex,
-                updateFocusId: setSubmenuFocusId,
-                submenuMaxWidth,
-                closeSubmenu,
+            <div
+              ref={floatingRef}
+              style={{
+                minWidth: triggerRef.current?.getBoundingClientRect().width,
+                width: "max-content",
               }}
             >
-              {children}
-            </SubmenuContext.Provider>
-          </StyledSubmenu>
+              {submenuContent}
+            </div>
+          </Popover>
+        ) : (
+          submenuContent
         )}
       </StyledSubmenuWrapper>
     );

@@ -6,7 +6,7 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react";
-import Portal from ".";
+import Portal, { PortalContext } from ".";
 
 import guid from "../../__internal__/utils/helpers/guid";
 
@@ -14,6 +14,31 @@ const mockedGuid = "guid-12345";
 jest.mock("../../__internal__/utils/helpers/guid");
 
 (guid as jest.MockedFunction<typeof guid>).mockImplementation(() => mockedGuid);
+
+test("targets and reuses a portal in its own shadow root, never the document", () => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = host.attachShadow({ mode: "open" });
+  const target = document.createElement("div");
+  root.appendChild(target);
+  const outside = document.createElement("div");
+  outside.id = "shared";
+  document.body.appendChild(outside);
+  const { unmount } = render(
+    <PortalContext.Provider value={{ portalTarget: target }}>
+      <Portal id="shared">First</Portal>
+      <Portal id="shared">Second</Portal>
+    </PortalContext.Provider>,
+  );
+  expect(within(target).getByText("First")).toBeInTheDocument();
+  expect(within(target).getByText("Second")).toBeInTheDocument();
+  expect(within(target).getAllByTestId("carbon-portal-exit")).toHaveLength(1);
+  expect(outside).toBeEmptyDOMElement();
+  unmount();
+  expect(target).toBeEmptyDOMElement();
+  host.remove();
+  outside.remove();
+});
 
 test("renders a portal entrance and exit with a unique matching ID", () => {
   render(<Portal />);
@@ -23,6 +48,27 @@ test("renders a portal entrance and exit with a unique matching ID", () => {
 
   expect(portalEntrance).toHaveAttribute("data-portal-entrance", mockedGuid);
   expect(portalExit).toHaveAttribute("data-portal-exit", mockedGuid);
+});
+
+test("keeps a shared exit until the last portal unmounts, including in StrictMode", () => {
+  const contents = (first: boolean) => (
+    <React.StrictMode>
+      {first && (
+        <Portal key="first" id="shared">
+          First
+        </Portal>
+      )}
+      <Portal key="second" id="shared">
+        Second
+      </Portal>
+    </React.StrictMode>
+  );
+  const { rerender, unmount } = render(contents(true));
+  rerender(contents(false));
+  expect(screen.getByText("Second")).toBeInTheDocument();
+  expect(screen.getAllByTestId("carbon-portal-exit")).toHaveLength(1);
+  unmount();
+  expect(screen.queryByTestId("carbon-portal-exit")).not.toBeInTheDocument();
 });
 
 test("renders children within portal exit", () => {

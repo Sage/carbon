@@ -11,6 +11,7 @@ import "../src/style/fonts.css";
 export type HooksConfig = {
   validationRedesignOptIn?: boolean;
   theme?: string;
+  skipProviders?: boolean;
 };
 
 const mountedTheme = (theme: string) => {
@@ -26,6 +27,7 @@ const mountedTheme = (theme: string) => {
 
 // Setup required providers on mounted component before running test. See https://playwright.dev/docs/test-components#hooks
 beforeMount<HooksConfig>(async ({ App, hooksConfig }) => {
+  if (hooksConfig?.skipProviders) return <App />;
   const { theme = "sage", validationRedesignOptIn } = hooksConfig || {};
   return (
     <TokensWrapper>

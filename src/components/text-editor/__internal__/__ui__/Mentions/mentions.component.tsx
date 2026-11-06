@@ -14,7 +14,13 @@ import {
   KEY_BACKSPACE_COMMAND,
   TextNode,
 } from "lexical";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import ReactDOM from "react-dom";
 
 import { SUGGESTION_LIST_LENGTH_LIMIT } from "./constants";
@@ -31,6 +37,8 @@ import useLocale from "../../../../../hooks/__internal__/useLocale";
 
 import { MentionsList, TypeaheadPopover } from "./mentions.style";
 import { usePluginContext } from "../../__providers__/plugin-provider";
+import Portal, { PortalContext } from "../../../../portal";
+import getPortalTarget from "../../../../portal/__internal__/get-portal-target";
 
 export const MentionsPlugin = ({
   namespace,
@@ -140,7 +148,8 @@ export const MentionsPlugin = ({
 
   const { getParentRef, size = "medium" } = usePluginContext();
   const parentElement = getParentRef();
-  const parentRect = parentElement?.getBoundingClientRect();
+  const { portalTarget } = useContext(PortalContext);
+  const parentRect = (portalTarget ?? parentElement)?.getBoundingClientRect();
   const parentOffsetLeft = parentRect?.left ?? 0;
   const parentOffsetTop = parentRect?.top ?? 0;
 
@@ -150,7 +159,7 @@ export const MentionsPlugin = ({
       onSelectOption={onSelectOption}
       triggerFn={checkForMentionMatch}
       options={options}
-      parent={parentElement}
+      parent={portalTarget ?? parentElement}
       menuRenderFn={(
         anchorElementRef,
         { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex },
@@ -167,7 +176,7 @@ export const MentionsPlugin = ({
           locale.textEditor.mentions.listAriaLabel(),
         );
 
-        return ReactDOM.createPortal(
+        const content = (
           <TypeaheadPopover
             className="carbon-portal-mentions"
             id={`${namespace}-mentions-menu`}
@@ -204,8 +213,17 @@ export const MentionsPlugin = ({
                 );
               })}
             </MentionsList>
-          </TypeaheadPopover>,
-          anchorElement,
+          </TypeaheadPopover>
+        );
+        return portalTarget ? (
+          <PortalContext.Provider value={{ portalTarget: anchorElement }}>
+            <Portal>{content}</Portal>
+          </PortalContext.Provider>
+        ) : (
+          ReactDOM.createPortal(
+            content,
+            getPortalTarget(undefined, anchorElement),
+          )
         );
       }}
     />

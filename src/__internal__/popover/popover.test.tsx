@@ -1,8 +1,29 @@
 import React from "react";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, act, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Popover, { PopoverProps } from "./popover.component";
 import Dialog from "../../components/dialog";
+import { PortalContext } from "../../components/portal";
+
+test("keeps popovers inside the contextual target even with an outside local target", () => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = host.attachShadow({ mode: "open" });
+  const target = document.createElement("div");
+  root.appendChild(target);
+  const { unmount } = render(
+    <PortalContext.Provider value={{ portalTarget: target }}>
+      <Popover reference={{ current: null }} portalTarget={document.body}>
+        <div>Shadow popover</div>
+      </Popover>
+    </PortalContext.Provider>,
+  );
+  expect(within(target).getByText("Shadow popover")).toBeInTheDocument();
+  expect(screen.queryByText("Shadow popover")).not.toBeInTheDocument();
+  unmount();
+  expect(target).toBeEmptyDOMElement();
+  host.remove();
+});
 
 const PopoverWithButton = (
   props: Omit<PopoverProps, "children" | "reference">,

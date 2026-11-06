@@ -1,11 +1,13 @@
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useContext } from "react";
 
 import guid from "../../../__internal__/utils/helpers/guid";
 import ScrollBlockManager from "./scroll-block-manager";
+import { PortalContext } from "../../../components/portal/portal.context";
 
 // TODO: This component can be refactored to remove redundant code after
 // we can confirm that all Sage products use version 105.0.0^
-const scrollBlockManager = new ScrollBlockManager();
+let sharedScrollBlockManager: ScrollBlockManager | undefined;
+const scopedManagers = new WeakMap<Node, ScrollBlockManager>();
 
 type Rule = {
   element: HTMLElement;
@@ -13,7 +15,10 @@ type Rule = {
   blockingValue: string;
 };
 
-const getRules = (): Rule[] => {
+const getRules = (target?: HTMLElement): Rule[] => {
+  if (target) {
+    return [{ element: target, property: "overflow", blockingValue: "hidden" }];
+  }
   /* istanbul ignore next */
   const { documentElement, body } = document || {};
   const scrollBarWidth = window.innerWidth - documentElement.clientWidth;
@@ -55,17 +60,32 @@ const useScrollBlock = (): {
   blockScroll: () => void;
   allowScroll: () => void;
 } => {
+  const { portalTarget } = useContext(PortalContext);
+  const root = portalTarget?.getRootNode();
+  const target = portalTarget;
+  let scrollBlockManager: ScrollBlockManager;
+  if (root) {
+    let manager = scopedManagers.get(root);
+    if (!manager) {
+      manager = new ScrollBlockManager(true);
+      scopedManagers.set(root, manager);
+    }
+    scrollBlockManager = manager;
+  } else {
+    sharedScrollBlockManager ??= new ScrollBlockManager();
+    scrollBlockManager = sharedScrollBlockManager;
+  }
   const { current: containerGuid } = useRef(guid());
   const originalValuesRef = useRef<string[]>([]);
 
   const restoreValues = useCallback(() => {
-    getRules().forEach(({ element, property }, index) => {
+    getRules(target).forEach(({ element, property }, index) => {
       element.style.setProperty(property, originalValuesRef.current[index]);
     });
-  }, []);
+  }, [target]);
 
   const blockScroll = useCallback(() => {
-    const rules = getRules();
+    const rules = getRules(target);
     const isBlocked = scrollBlockManager.isBlocked();
     scrollBlockManager.registerComponent(containerGuid);
 
@@ -84,7 +104,7 @@ const useScrollBlock = (): {
     rules.slice(-3).forEach(({ element, property, blockingValue }) => {
       element.style.setProperty(property, blockingValue);
     });
-  }, [restoreValues, containerGuid]);
+  }, [restoreValues, containerGuid, scrollBlockManager, target]);
 
   const allowScroll = useCallback(() => {
     scrollBlockManager.unregisterComponent(containerGuid);
@@ -103,12 +123,12 @@ const useScrollBlock = (): {
     // TODO: all of the code below can be removed from this block
     const originalValues = scrollBlockManager.getOriginalValues();
 
-    getRules().forEach(({ element, property }, index) => {
+    getRules(target).forEach(({ element, property }, index) => {
       element.style.setProperty(property, originalValues[index]);
     });
 
     scrollBlockManager.saveOriginalValues([]);
-  }, [containerGuid]);
+  }, [containerGuid, scrollBlockManager, target]);
 
   return { blockScroll, allowScroll };
 };

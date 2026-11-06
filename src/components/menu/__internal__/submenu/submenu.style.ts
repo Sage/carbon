@@ -33,6 +33,7 @@ interface StyledSubmenuProps {
   $menuVariant: "white" | "black";
   $submenuMaxWidth?: string;
   $submenuMinWidth?: string;
+  $portalTargeted?: boolean;
 }
 
 export const StyledSubmenu = styled.ul.attrs(
@@ -45,6 +46,7 @@ export const StyledSubmenu = styled.ul.attrs(
     $maxHeight,
     $submenuMaxWidth,
     $submenuMinWidth,
+    $portalTargeted,
     theme,
   }) => css`
     display: block;
@@ -55,8 +57,8 @@ export const StyledSubmenu = styled.ul.attrs(
 
     ${!$inFullscreenView &&
     css`
-      position: absolute;
-      top: 100%;
+      position: ${$portalTargeted ? "relative" : "absolute"};
+      top: ${$portalTargeted ? "0" : "100%"};
       z-index: ${theme.zIndex.popover};
       box-shadow: var(--global-depth-lvl1);
       width: max-content;

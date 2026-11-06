@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useCallback } from "react";
-import ModalManager from "../../../__internal__/modal/modal-manager";
+import React, { useEffect, useRef, useCallback, useContext } from "react";
+import { getModalManager } from "../../../__internal__/modal/modal-manager";
+import { PortalContext } from "../../../components/portal/portal.context";
+import { getDocument } from "../../../__internal__/dom/globals";
 
 type UseModalManagerArgs = {
   open: boolean;
@@ -20,37 +22,41 @@ const useModalManager = ({
   topModalOverride = false,
   focusCallToActionElement,
 }: UseModalManagerArgs) => {
+  const { portalTarget } = useContext(PortalContext);
+  const modalManager = getModalManager(portalTarget);
+  const eventTarget = portalTarget?.getRootNode() ?? getDocument();
   const listenerAdded = useRef(false);
   const modalRegistered = useRef(false);
   const lastFocusedElement = useRef<HTMLElement | null>(null);
 
   const handleClose = useCallback(
-    (ev: KeyboardEvent) => {
-      const isTopmost = ModalManager.isTopmost(modalRef.current);
+    (ev: Event) => {
+      if (!(ev instanceof KeyboardEvent)) return;
+      const isTopmost = modalManager.isTopmost(modalRef.current);
 
       if (isTopmost) {
         closeModal(ev);
       }
     },
-    [modalRef, closeModal],
+    [modalManager, modalRef, closeModal],
   );
 
   const addListener = useCallback(() => {
     /* istanbul ignore else */
     if (!listenerAdded.current) {
-      document.addEventListener("keyup", handleClose);
+      eventTarget?.addEventListener("keyup", handleClose);
 
       listenerAdded.current = true;
     }
-  }, [handleClose]);
+  }, [eventTarget, handleClose]);
 
   const removeListener = useCallback(() => {
     if (listenerAdded.current) {
-      document.removeEventListener("keyup", handleClose);
+      eventTarget?.removeEventListener("keyup", handleClose);
 
       listenerAdded.current = false;
     }
-  }, [handleClose]);
+  }, [eventTarget, handleClose]);
 
   useEffect(() => {
     if (open) {
@@ -76,22 +82,24 @@ const useModalManager = ({
     (ref: HTMLElement | null) => {
       /* istanbul ignore else */
       if (!modalRegistered.current) {
-        ModalManager.addModal(ref, setTriggerRefocusFlag, topModalOverride);
+        modalManager.addModal(ref, setTriggerRefocusFlag, topModalOverride);
 
         modalRegistered.current = true;
       }
     },
-    [setTriggerRefocusFlag, topModalOverride],
+    [modalManager, setTriggerRefocusFlag, topModalOverride],
   );
 
   const unregisterModal = useCallback(
     (ref: HTMLElement | null) => {
       if (modalRegistered.current) {
-        ModalManager.removeModal(ref, triggerRefocusOnClose);
+        modalManager.removeModal(ref, triggerRefocusOnClose);
 
         if (lastFocusedElement.current) {
           setTimeout(() => {
-            lastFocusedElement.current?.focus();
+            if (!portalTarget || lastFocusedElement.current?.isConnected) {
+              lastFocusedElement.current?.focus();
+            }
             lastFocusedElement.current = null;
           }, 0);
         }
@@ -99,7 +107,7 @@ const useModalManager = ({
         modalRegistered.current = false;
       }
     },
-    [triggerRefocusOnClose],
+    [modalManager, triggerRefocusOnClose, portalTarget],
   );
 
   useEffect(() => {

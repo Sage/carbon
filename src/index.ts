@@ -336,6 +336,8 @@ export type {
 
 export { default as Portal } from "./components/portal";
 export type { PortalProps } from "./components/portal";
+export { PortalContext } from "./components/portal";
+export type { PortalContextProps } from "./components/portal";
 
 export { default as Portrait } from "./components/portrait";
 export type { PortraitProps } from "./components/portrait";

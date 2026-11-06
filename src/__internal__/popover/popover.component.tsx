@@ -15,6 +15,8 @@ import CarbonScopedTokensProvider from "../../style/design-tokens/carbon-scoped-
 import ModalContext, { ModalContextProps } from "../modal/modal.context";
 import useIsBrowser from "../../hooks/__internal__/useIsBrowser";
 import TokensWrapperContext from "../../components/tokens-wrapper/__internal__/context";
+import { PortalContext } from "../../components/portal";
+import getPortalTarget from "../../components/portal/__internal__/get-portal-target";
 
 export interface PopoverProps {
   /**
@@ -124,6 +126,7 @@ const Popover = ({ disablePortal, portalTarget, ...props }: PopoverProps) => {
   const { isBrowser } = useIsBrowser();
   const { isInModal } = useContext<ModalContextProps>(ModalContext);
   const { wrapperId } = useContext(TokensWrapperContext);
+  const { portalTarget: contextTarget } = useContext(PortalContext);
   const closestDialog =
     props.reference.current?.closest<HTMLElement>("[role='dialog']");
   const [mode, setMode] = useState<string | undefined>();
@@ -152,7 +155,7 @@ const Popover = ({ disablePortal, portalTarget, ...props }: PopoverProps) => {
     };
   }, [props.reference]);
 
-  if (disablePortal) {
+  if (disablePortal && !contextTarget) {
     return <PopoverRoot {...props} />;
   }
 
@@ -160,10 +163,10 @@ const Popover = ({ disablePortal, portalTarget, ...props }: PopoverProps) => {
     return null;
   }
 
-  const target =
-    isInModal && closestDialog
-      ? closestDialog
-      : (portalTarget ?? document.body);
+  const target = getPortalTarget(
+    contextTarget,
+    isInModal && closestDialog ? closestDialog : portalTarget,
+  );
 
   return createPortal(
     <CarbonScopedTokensProvider

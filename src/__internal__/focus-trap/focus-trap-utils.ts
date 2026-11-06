@@ -1,4 +1,5 @@
 import { RefObject } from "react";
+import { getActiveElement } from "../dom/globals";
 
 const defaultFocusableSelectors =
   'button:not([disabled]), [href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
@@ -34,8 +35,14 @@ const isRadio = (element: HTMLElement) => {
   );
 };
 
-const getRadioElementToFocus = (groupName: string, shiftKey: boolean) => {
-  const buttonsInGroup = document.querySelectorAll(
+const getRadioElementToFocus = (
+  groupName: string,
+  shiftKey: boolean,
+  source: HTMLElement,
+) => {
+  const root = source.getRootNode();
+  const searchRoot = root instanceof ShadowRoot ? root : source.ownerDocument;
+  const buttonsInGroup = searchRoot.querySelectorAll(
     `input[type="radio"][name="${groupName}"]`,
   );
   const selectedButton = [...buttonsInGroup].find(
@@ -85,10 +92,11 @@ const getNextElement = (
       // There is an exception though: if we're in a single radio group, we need to ensure we focus on
       // the correct one. This may not be "element" if it's not currently focused (due to the focus actually
       // being on a wrapper element and this function being called with the first/last element as "element").
-      if (isRadio(element) && document.activeElement !== element) {
+      if (isRadio(element) && getActiveElement(element) !== element) {
         return getRadioElementToFocus(
           element.getAttribute("name") as string,
           shiftKey,
+          element,
         );
       }
       return element;
@@ -103,14 +111,22 @@ const getNextElement = (
 
         // if the name is different we're in a new group so can focus the appropriate button in it*/
         if (nextElementGroupName !== groupName) {
-          foundElement = getRadioElementToFocus(nextElementGroupName, shiftKey);
+          foundElement = getRadioElementToFocus(
+            nextElementGroupName,
+            shiftKey,
+            nextElement,
+          );
         }
 
         // otherwise we're still in the same radio group so need to continue the loop
       } else {
         // if we've moved into a radio group from a non-radio starting point, we still have to ensure we focus
         // the correct button in the group
-        foundElement = getRadioElementToFocus(nextElementGroupName, shiftKey);
+        foundElement = getRadioElementToFocus(
+          nextElementGroupName,
+          shiftKey,
+          nextElement,
+        );
       }
     } else {
       // if we've reached a non-radio element, we can focus it with no issues
@@ -162,6 +178,7 @@ const onTabGuardFocus =
       const radioToFocus = getRadioElementToFocus(
         toFocus.getAttribute("name") as string,
         isTop,
+        toFocus,
       );
       setElementFocus(radioToFocus);
     } else {
@@ -203,7 +220,8 @@ const trapFunction = (
     return;
   }
 
-  const activeElement = document.activeElement as HTMLElement;
+  const activeElement = getActiveElement(firstElement);
+  if (!activeElement) return;
 
   // special case if focus is on document body
   if (activeElement === document.body) {

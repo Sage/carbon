@@ -12,6 +12,7 @@ The Portal component allows you to render children into a different part of the 
 
 - [Quick Start](#quick-start)
 - [Usage](#usage)
+- [Shadow DOM](#shadow-dom)
 - [Props](#props)
 
 ## Quick Start
@@ -35,6 +36,51 @@ import Box from "carbon-react/lib/components/box";
   </div>
 </Portal>;
 ```
+
+## Shadow DOM
+
+Use `PortalContext` to keep overlays in an existing container inside a ShadowRoot.
+The container must be attached before rendering and remain stable for the mount.
+Use separate application and portal containers in the same root.
+
+```jsx
+import { StyleSheetManager } from "styled-components";
+import { PortalContext } from "carbon-react/lib/components/portal";
+import TokensWrapper from "carbon-react/lib/components/tokens-wrapper";
+import CarbonProvider from "carbon-react/lib/components/carbon-provider";
+
+<StyleSheetManager target={shadowRoot}>
+  <PortalContext.Provider value={{ portalTarget }}>
+    <TokensWrapper>
+      <CarbonProvider>
+        <Application />
+      </CarbonProvider>
+    </TokensWrapper>
+  </PortalContext.Provider>
+</StyleSheetManager>;
+```
+
+Place the context above both TokensWrapper and CarbonProvider so their modal and
+media-query internals also use the scoped policy. The outer StyleSheetManager
+routes styled-components styles into the root; it does not install fonts.
+Restore block layout and typography when resetting inherited styles with
+`:host { all: initial; display: block; }`. Supply a positioned embedding box and
+portal container so fixed and absolutely positioned overlays stay within it.
+
+Dialogs, sidebars, toasts, tooltips, popovers, menus, select lists, and text-editor
+mentions use the supplied target. The context takes precedence over a popover's
+own target or `disablePortal` preference. Reused portal exits are searched within
+the target's root and removed only when the last Carbon owner unmounts;
+consumer-created exits are not removed.
+
+With a target, modal state, accessibility hiding, keyboard handling, scroll
+blocking, and media-query caches are scoped rather than shared through document
+globals or session storage. Scroll blocking applies to the portal container,
+not the host document or shadow host. Focus restoration uses the root's active
+element and does not refocus detached elements.
+
+Without a target, existing document-body portals, dialog-local popovers, shared
+modal managers, and media-query caching retain their behavior.
 
 ## Props
 

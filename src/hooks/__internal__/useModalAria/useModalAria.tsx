@@ -1,11 +1,13 @@
 import { useContext, useEffect } from "react";
 import TopModalContext from "../../../components/carbon-provider/__internal__/top-modal.context";
+import { PortalContext } from "../../../components/portal/portal.context";
 
 export default function useModalAria(
   containerRef: React.RefObject<HTMLDivElement>,
   hidden?: boolean,
 ) {
   const { topModal } = useContext(TopModalContext);
+  const { portalTarget } = useContext(PortalContext);
   const isTopModal = topModal?.contains(containerRef.current);
 
   useEffect(() => {
@@ -14,6 +16,8 @@ export default function useModalAria(
       "aria-hidden": string | null;
       inert: string | null;
     }[] = [];
+    const root = portalTarget?.getRootNode();
+    const shadowRoot = root instanceof ShadowRoot ? root : undefined;
     const hideNonTopModalElements = (rootElement: HTMLElement) => {
       if (hidden || rootElement.dataset.notInert === "true") {
         // stop recursing, and do nothing, if the container has the "data-not-inert" flag
@@ -36,11 +40,14 @@ export default function useModalAria(
           // need to manually call the blur event on any currently-focused element that might be inside the element
           // we're making inert, since Firefox fails to do this, which can result in the focus styles remaining on
           // an input that is no longer focused
+          const activeElement = shadowRoot
+            ? shadowRoot.activeElement
+            : document.activeElement;
           if (
-            rootElement.contains(document.activeElement) &&
-            document.activeElement instanceof HTMLElement
+            activeElement instanceof HTMLElement &&
+            rootElement.contains(activeElement)
           ) {
-            document.activeElement.blur();
+            activeElement.blur();
           }
           rootElement.setAttribute("aria-hidden", "true");
           rootElement.setAttribute("inert", "");
@@ -57,7 +64,13 @@ export default function useModalAria(
     };
 
     if (isTopModal) {
-      hideNonTopModalElements(document.body);
+      if (shadowRoot) {
+        Array.from(shadowRoot.children).forEach((element) => {
+          if (element instanceof HTMLElement) hideNonTopModalElements(element);
+        });
+      } else {
+        hideNonTopModalElements(portalTarget ?? document.body);
+      }
     }
 
     return () =>
@@ -76,7 +89,7 @@ export default function useModalAria(
           element.removeAttribute("data-modal-hidden");
         },
       );
-  }, [topModal, isTopModal, hidden]);
+  }, [topModal, isTopModal, hidden, portalTarget]);
 
   return isTopModal;
 }

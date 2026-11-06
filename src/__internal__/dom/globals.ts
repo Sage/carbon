@@ -38,6 +38,22 @@ export function getDocument(): Document | undefined {
   return typeof document !== "undefined" ? document : undefined;
 }
 
+export function getActiveElement(
+  container?: HTMLElement | null,
+): HTMLElement | undefined {
+  const safeWindow = getWindow();
+  if (!safeWindow) return undefined;
+  const root = container?.getRootNode();
+  const activeElement =
+    root instanceof safeWindow.ShadowRoot
+      ? root.activeElement
+      : (container?.ownerDocument.activeElement ??
+        getDocument()?.activeElement);
+  return activeElement instanceof safeWindow.HTMLElement
+    ? activeElement
+    : undefined;
+}
+
 /**
  * Returns the global `navigator` object in a way that is friendly to SSR.
  * This check can be avoided if you are sure that the code will only run in the browser.

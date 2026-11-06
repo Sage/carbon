@@ -1,5 +1,12 @@
-import { useLayoutEffect, useCallback, useState, useEffect } from "react";
+import {
+  useLayoutEffect,
+  useCallback,
+  useState,
+  useEffect,
+  useContext,
+} from "react";
 import { getWindow } from "../../__internal__/dom/globals";
+import { PortalContext } from "../../components/portal/portal.context";
 
 type Listener = () => void;
 
@@ -19,8 +26,20 @@ const browserWindow = getWindow();
 const useIsomorphicLayoutEffect = browserWindow ? useLayoutEffect : useEffect;
 const CACHE_KEY = "__CARBON_INTERNALS_MEDIA_QUERY_CACHE" as const;
 const STORAGE_PREFIX = "__CARBON_MQ_";
+const scopedCaches = new WeakMap<HTMLElement, Map<string, QueryEntry>>();
 
-const getQueryCache = (windowObject: Window): Map<string, QueryEntry> => {
+const getQueryCache = (
+  windowObject: Window,
+  portalTarget?: HTMLElement,
+): Map<string, QueryEntry> => {
+  if (portalTarget) {
+    let cache = scopedCaches.get(portalTarget);
+    if (!cache) {
+      cache = new Map<string, QueryEntry>();
+      scopedCaches.set(portalTarget, cache);
+    }
+    return cache;
+  }
   if (!windowObject[CACHE_KEY]) {
     windowObject[CACHE_KEY] = new Map<string, QueryEntry>();
   }
@@ -31,8 +50,9 @@ const getQueryCache = (windowObject: Window): Map<string, QueryEntry> => {
 const getOrCreateEntry = (
   query: string,
   windowObject: Window,
+  portalTarget?: HTMLElement,
 ): { entry: QueryEntry; cache: Map<string, QueryEntry> } => {
-  const cache = getQueryCache(windowObject);
+  const cache = getQueryCache(windowObject, portalTarget);
   const existing = cache.get(query);
 
   /* if the query already exists do not add again, just return the existing entry */
@@ -60,8 +80,9 @@ const subscribe = (
   query: string,
   listener: Listener,
   windowObject: Window,
+  portalTarget?: HTMLElement,
 ): { matches: boolean; unsubscribe: () => void } => {
-  const { entry, cache } = getOrCreateEntry(query, windowObject);
+  const { entry, cache } = getOrCreateEntry(query, windowObject, portalTarget);
   entry.refCount += 1;
   entry.listeners.add(listener);
 
@@ -113,11 +134,12 @@ const normalizeQuery = (query: string): string =>
     .trim();
 
 export default (queryInput: string): boolean | undefined => {
+  const { portalTarget } = useContext(PortalContext);
   const query = normalizeQuery(
     queryInput?.replace(/^@media( ?)/m, "") ?? /* istanbul ignore next */ "",
   );
   const [match, setMatch] = useState<boolean | undefined>(() =>
-    browserWindow && query ? readCached(query) : undefined,
+    browserWindow && query && !portalTarget ? readCached(query) : undefined,
   );
   const updateMatch = useCallback(() => {
     /* istanbul ignore if */
@@ -125,15 +147,15 @@ export default (queryInput: string): boolean | undefined => {
       return;
     }
 
-    const cache = getQueryCache(browserWindow);
+    const cache = getQueryCache(browserWindow, portalTarget);
     const entry = cache.get(query);
 
     /* istanbul ignore else */
     if (entry) {
       setMatch(entry.mediaQueryList.matches);
-      writeCached(query, entry.mediaQueryList.matches);
+      if (!portalTarget) writeCached(query, entry.mediaQueryList.matches);
     }
-  }, [query]);
+  }, [query, portalTarget]);
 
   useIsomorphicLayoutEffect(() => {
     /* istanbul ignore if */
@@ -145,12 +167,13 @@ export default (queryInput: string): boolean | undefined => {
       query,
       updateMatch,
       browserWindow,
+      portalTarget,
     );
     setMatch(matches);
-    writeCached(query, matches);
+    if (!portalTarget) writeCached(query, matches);
 
     return unsubscribe;
-  }, [query, updateMatch]);
+  }, [query, updateMatch, portalTarget]);
 
   return match;
 };

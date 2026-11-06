@@ -8,10 +8,11 @@ class ScrollBlockManager {
   };
 
   originalValues: string[];
+  private restoreValues: (() => void) | null = null;
 
-  constructor() {
+  constructor(private isolated = false) {
     const safeWindow = getWindow();
-    if (!safeWindow) {
+    if (isolated || !safeWindow) {
       this.components = {};
       this.originalValues = [];
       return;
@@ -42,6 +43,10 @@ class ScrollBlockManager {
   }
 
   saveRestoreValuesCallback(callback: (() => void) | null) {
+    if (this.isolated) {
+      this.restoreValues = callback;
+      return;
+    }
     /* istanbul ignore else */
     if (window.__CARBON_INTERNALS_SCROLL_BLOCKERS) {
       window.__CARBON_INTERNALS_SCROLL_BLOCKERS.restoreValues = callback;
@@ -49,6 +54,7 @@ class ScrollBlockManager {
   }
 
   getRestoreValuesCallback() {
+    if (this.isolated) return this.restoreValues;
     return window.__CARBON_INTERNALS_SCROLL_BLOCKERS?.restoreValues;
   }
 

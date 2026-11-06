@@ -1,9 +1,16 @@
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  useContext,
+} from "react";
 import { TransitionGroup, CSSTransition } from "react-transition-group";
 
 import useScrollBlock from "../../hooks/__internal__/useScrollBlock";
 import Portal from "../../components/portal";
-import { getDocument } from "../../__internal__/dom/globals";
+import { PortalContext } from "../../components/portal/portal.context";
+import { getActiveElement } from "../../__internal__/dom/globals";
 import Events from "../../__internal__/utils/helpers/events";
 import useModalManager from "../../hooks/__internal__/useModalManager";
 import { StyledModal, StyledModalBackground } from "./modal.style";
@@ -92,7 +99,7 @@ const ModalRoot = ({
     [disableClose, disableEscKey, onCancel],
   );
 
-  const safeDocument = getDocument();
+  const { portalTarget } = useContext(PortalContext);
 
   useModalManager({
     open,
@@ -100,10 +107,9 @@ const ModalRoot = ({
     modalRef: ref,
     setTriggerRefocusFlag,
     topModalOverride,
-    focusCallToActionElement:
-      restoreFocusOnClose && safeDocument
-        ? (safeDocument.activeElement as HTMLElement)
-        : undefined,
+    focusCallToActionElement: restoreFocusOnClose
+      ? getActiveElement(portalTarget)
+      : undefined,
   });
 
   let background;
