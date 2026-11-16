@@ -54,7 +54,18 @@ const ptPT: Partial<Locale> = {
     ariaLabels: {
       previousMonthButton: () => "Mês anterior",
       nextMonthButton: () => "Mês seguinte",
+      clearButton: () => "Limpar",
+      applyButton: () => "Aplicar",
+      rangeCalendarDescription: () =>
+        "Utilize as setas para navegar entre as datas e prima Enter ou a barra de espaço para selecionar as datas de início e de fim.",
+      startDateSelected: (date) =>
+        `Data de início: ${date}. Selecione uma data de fim.`,
+      rangeSelected: (start, end, count) =>
+        count === 1
+          ? `Intervalo selecionado: de ${start} a ${end}. ${count} dia`
+          : `Intervalo selecionado: de ${start} a ${end}. ${count} dias`,
     },
+    rangeText: (start, end) => `De ${start} a ${end}`,
     dateFormatOverride: undefined,
   },
   decimal: {

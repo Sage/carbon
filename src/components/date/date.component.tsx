@@ -2,6 +2,7 @@ import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -241,6 +242,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       "mousedown",
     );
 
+    useEffect(() => {
+      if (disabled || readOnly) closePicker();
+    }, [disabled, readOnly, closePicker]);
+
     const handleChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
       trackEditedValue(ev.target.value);
       onChange(createDateChangeEvent({ type: "change", target: ev.target }));
@@ -250,6 +255,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       day: Date,
       ev: React.MouseEvent<HTMLDivElement>,
     ) => {
+      trackEditedValue(formattedValue(format, day));
       onChange(
         createDateChangeEvent({
           type: "click",
@@ -367,7 +373,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     const assignInternalInput = useCallback(
       (inputElement: HTMLInputElement | null) => {
         internalInputRef.current = inputElement;
-        setInputContainer(inputElement?.parentElement ?? null);
+        setInputContainer(
+          inputElement?.closest<HTMLElement>('[data-role="input-container"]') ??
+            null,
+        );
 
         if (
           inputName &&
@@ -463,6 +472,8 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           pickerId={pickerId}
           size={actualSize}
           yearRangeOffset={yearRangeOffset}
+          // In a standard date range, the calendar is named by its input's label, such as "Start date".
+          ariaLabelledBy={inputName && label ? `${inputId}-label` : undefined}
         />
       </StyledDateInput>
     );
