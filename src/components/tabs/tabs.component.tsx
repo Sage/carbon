@@ -18,6 +18,9 @@ export type TabsHandle = {
   focusTab: (tabId: string) => void;
 } | null;
 
+/**
+ * @deprecated This version of `Tabs` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export interface TabsProps extends MarginProps, TagProps {
   /**
    * Prevent rendering of hidden tabs, by default this is set to true and therefore all tabs will be rendered
@@ -83,6 +86,9 @@ export interface TabsProps extends MarginProps, TagProps {
 
 let tabsLegacyWarned = false;
 
+/**
+ * @deprecated This version of `Tabs` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export const Tabs = forwardRef<TabsHandle, TabsProps>(
   (
     {

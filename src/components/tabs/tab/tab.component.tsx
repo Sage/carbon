@@ -12,6 +12,9 @@ export type TabsHandle = {
   focusTab: (tabId: string) => void;
 } | null;
 
+/**
+ * @deprecated This version of `Tab` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export interface TabProps
   extends PaddingProps,
     TagProps,
@@ -96,6 +99,9 @@ export interface TabProps
 
 let tabLegacyWarned = false;
 
+/**
+ * @deprecated This version of `Tab` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export const Tab = ({
   tabId,
   title,
