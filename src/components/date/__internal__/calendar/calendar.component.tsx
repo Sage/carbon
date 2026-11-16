@@ -2,6 +2,7 @@ import React from "react";
 import {
   DayPicker,
   getDefaultClassNames,
+  type DateRange,
   type DayPickerProps,
   type Matcher,
 } from "react-day-picker";
@@ -81,6 +82,8 @@ interface CalendarProps {
   dayPickerProps?: Omit<DayPickerProps, "mode" | "selected">;
   focusedMonth?: Date;
   selectedDays?: Date;
+  mode: "single" | "range";
+  selectedRange?: DateRange;
   minDate?: string;
   maxDate?: string;
   locale: DayPickerProps["locale"];
@@ -95,6 +98,8 @@ const Calendar = ({
   dayPickerProps,
   focusedMonth,
   selectedDays,
+  mode,
+  selectedRange,
   minDate,
   maxDate,
   locale,
@@ -105,6 +110,16 @@ const Calendar = ({
   onDayClick,
 }: CalendarProps) => {
   const classNames = mergeClassNames(dayPickerProps?.classNames);
+  const selectionProps =
+    mode === "range"
+      ? {
+          mode: "range" as const,
+          selected: selectedRange,
+          // Keep range selection controlled by `selectedRange`.
+          onSelect: () => {},
+          required: false as const,
+        }
+      : { mode: "single" as const };
   const minMaxDisabledDays = getDisabledDays(minDate, maxDate);
   const customDisabledDays = dayPickerProps?.disabled;
   const disabledDays = [
@@ -121,7 +136,7 @@ const Calendar = ({
         required={false}
         weekStartsOn={weekStartsOn}
         onMonthChange={setFocusedMonth}
-        selected={selectedDays}
+        selected={mode === "range" ? undefined : selectedDays}
         month={focusedMonth || /* istanbul ignore next */ new Date()}
         fixedWeeks
         defaultMonth={selectedDays}
@@ -135,7 +150,7 @@ const Calendar = ({
             dayPickerProps?.components?.Weekday ?? CalendarWeekdayRenderer,
         }}
         showOutsideDays
-        mode="single"
+        {...selectionProps}
         disabled={disabledDays.length ? disabledDays : undefined}
         onDayClick={
           dayPickerProps?.onDayClick ??

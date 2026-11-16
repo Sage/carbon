@@ -2,7 +2,7 @@ import styled, { css } from "styled-components";
 import { margin } from "styled-system";
 import applyBaseTheme from "../../../../style/themes/apply-base-theme";
 
-interface StyledTextInputProps {
+export interface StyledTextInputProps {
   $labelInline?: boolean;
   $size: "small" | "medium" | "large";
   $hasValidationFailure?: boolean;
