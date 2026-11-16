@@ -8,7 +8,7 @@ import {
   passwordStyleOverrides,
 } from "./input-style-overrides.style";
 
-interface InputContainerProps {
+export interface InputContainerProps {
   $align?: "left" | "right";
   $error?: boolean;
   $isDisabled?: boolean;

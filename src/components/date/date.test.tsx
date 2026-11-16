@@ -294,6 +294,41 @@ test("picker closes when input icon is double clicked", async () => {
   );
 });
 
+test.each([
+  ["typical", "disabled", { disabled: true }],
+  ["typical", "readOnly", { readOnly: true }],
+  ["legacy", "disabled", { disabled: true }],
+  ["legacy", "readOnly", { readOnly: true }],
+] as const)(
+  "closes an open %s picker when `%s` is set",
+  async (variant, _, stateProps) => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const { rerender } = render(
+      <DateInput
+        variant={variant}
+        label="label"
+        onChange={() => {}}
+        value=""
+      />,
+    );
+
+    await user.click(screen.getByTestId("input-icon-toggle"));
+    expect(screen.getByRole("grid")).toBeVisible();
+
+    rerender(
+      <DateInput
+        variant={variant}
+        label="label"
+        onChange={() => {}}
+        value=""
+        {...stateProps}
+      />,
+    );
+
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  },
+);
+
 test("picker does not close when input icon is double clicked", async () => {
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
   render(<LegacyDateInput label="label" onChange={() => {}} value="" />);

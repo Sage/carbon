@@ -52,7 +52,18 @@ const esES: Partial<Locale> = {
     ariaLabels: {
       previousMonthButton: () => "Mes anterior",
       nextMonthButton: () => "Mes siguiente",
+      clearButton: () => "Borrar",
+      applyButton: () => "Aplicar",
+      rangeCalendarDescription: () =>
+        "Utiliza las flechas para desplazarte entre fechas y pulsa Intro o la barra espaciadora para selecionar una fecha de inicio y una fecha de fin.",
+      startDateSelected: (date) =>
+        `Fecha de inicio: ${date}. Selecciona una fecha de fin.`,
+      rangeSelected: (start, end, count) =>
+        count === 1
+          ? `Rango seleccionado: del ${start} al ${end}. ${count} día`
+          : `Rango seleccionado: del ${start} al ${end}. ${count} días`,
     },
+    rangeText: (start, end) => `Del ${start} al ${end}`,
   },
   decimal: {
     ariaLabels: {
