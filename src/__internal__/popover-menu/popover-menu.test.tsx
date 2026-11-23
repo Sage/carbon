@@ -28,6 +28,7 @@ import Icon from "../../components/icon";
 import { PopoverControlProps } from "./contexts";
 import * as floatingUi from "@floating-ui/dom";
 import { useHandleDropdownMenuKeyDown } from "./hooks";
+import { mockMatchMedia } from "../../__spec_helper__/__internal__/test-utils";
 
 interface AdditionalControlProps extends PopoverControlProps {
   onClick?: () => void;
@@ -2149,13 +2150,11 @@ test.each([
   ["medium", "s", "s"],
   ["large", "m", "s"],
 ] as const)(
-  "renders the menu wrapper with the expected padding when size is %s",
+  "renders the menu content with the expected padding when size is %s",
   (size, verticalPadding, horizontalPadding) => {
     renderPopoverMenu({ open: true, size });
-    const menuWrapper = screen.getByTestId("menu-wrapper");
 
-    expect(menuWrapper).toHaveStyleRule("box-sizing", "border-box");
-    expect(menuWrapper).toHaveStyleRule(
+    expect(screen.getByTestId("menu-content")).toHaveStyleRule(
       "padding",
       `var(--global-space-comp-${verticalPadding}) var(--global-space-comp-${horizontalPadding})`,
     );
@@ -2169,7 +2168,7 @@ describe("getSubmenuOffset", () => {
     if (wrapperPadding === undefined) return reference;
 
     const wrapper = document.createElement("div");
-    wrapper.setAttribute("data-role", "menu-wrapper");
+    wrapper.setAttribute("data-role", "menu-content");
     wrapper.style.paddingRight = wrapperPadding;
     wrapper.appendChild(reference);
     document.body.appendChild(wrapper);
@@ -2465,4 +2464,66 @@ test("menu width falls back to control wrapper width when controlElement is not 
   });
 
   rectSpy.mockRestore();
+});
+
+describe("when animating the menu", () => {
+  let heightSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    mockMatchMedia(true);
+    heightSpy = jest
+      .spyOn(HTMLUListElement.prototype, "offsetHeight", "get")
+      .mockReturnValue(100);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    heightSpy.mockRestore();
+    mockMatchMedia(false);
+  });
+
+  it("animates the menu to the height of its content when reduced motion is not preferred", () => {
+    renderPopoverMenu({ open: true });
+
+    expect(screen.getByTestId("menu-content")).toHaveStyle({
+      boxSizing: "content-box",
+      height: "100px",
+    });
+    expect(screen.getByTestId("menu-wrapper")).toHaveStyleRule(
+      "height",
+      "calc(100px + 2 * var(--global-space-comp-s))",
+    );
+  });
+
+  it("does not animate the menu when reduced motion is preferred", () => {
+    mockMatchMedia(false);
+    renderPopoverMenu({ open: true });
+
+    expect(screen.getByTestId("menu-content")).not.toHaveStyleRule(
+      "transition",
+    );
+    expect(screen.getByTestId("menu-wrapper")).not.toHaveStyleRule("height");
+  });
+
+  it("ends the reveal after the animation duration", () => {
+    jest.useFakeTimers();
+    renderPopoverMenu({ open: true });
+
+    act(() => {
+      jest.advanceTimersByTime(249);
+    });
+
+    expect(screen.getByTestId("menu-content")).toHaveStyle({
+      height: "100px",
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+
+    expect(screen.getByTestId("menu-content")).not.toHaveStyleRule(
+      "transition",
+    );
+    expect(screen.getByTestId("menu-wrapper")).not.toHaveStyleRule("height");
+  });
 });
