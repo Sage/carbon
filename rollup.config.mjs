@@ -1,6 +1,8 @@
 import resolve from "@rollup/plugin-node-resolve";
 import json from "@rollup/plugin-json";
+import url from "@rollup/plugin-url";
 import terser from "@rollup/plugin-terser";
+import fs from "node:fs";
 import path from "path";
 import glob from "glob";
 import postcss from "rollup-plugin-postcss";
@@ -11,6 +13,34 @@ import packageJson from "./package.json" with { type: "json" };
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const sanitizeForCSS = (str) => str.replace(/[^a-zA-Z0-9]/g, "_");
+const sourceDir = path.resolve("src");
+const styledComponentsAdapter = path.join(
+  sourceDir,
+  "__internal__/styled-components-adapter.ts",
+);
+const shouldUseStyledComponentsAdapter = (id, importer) =>
+  id === "styled-components" &&
+  importer?.startsWith(`${sourceDir}${path.sep}`) &&
+  importer !== styledComponentsAdapter;
+
+const explicitExternalPath = (id) => {
+  if (/^lodash\/[^/]+$/.test(id) && !id.endsWith(".js")) {
+    return `${id}.js`;
+  }
+
+  const match = id.match(
+    /^(@atlaskit\/pragmatic-drag-and-drop(?:-hitbox)?)\/(.+)$/,
+  );
+  if (!match) return id;
+
+  const [, packageName, subpath] = match;
+  const entryPackageJson = path.resolve("node_modules", id, "package.json");
+  // Atlaskit's ESM files contain extensionless relative imports that native
+  // Node cannot resolve. Its published CommonJS entry works through Node's
+  // ESM interop and stays external to Carbon's ESM output.
+  const { main } = JSON.parse(fs.readFileSync(entryPackageJson, "utf8"));
+  return `${packageName}/${path.posix.normalize(path.posix.join(subpath, main))}`;
+};
 
 export default {
   input: Object.fromEntries(
@@ -65,10 +95,10 @@ export default {
         ];
       }),
   ),
-  external: (id) => {
-    // Externalise SVGs
-    if (id.endsWith(".svg")) {
-      return true;
+  external: (id, importer) => {
+    // Keep the peer external in the adapter itself; redirect Carbon's imports.
+    if (id === "styled-components") {
+      return !shouldUseStyledComponentsAdapter(id, importer);
     }
 
     // Don't externalise entry modules (resolved absolute paths)
@@ -87,9 +117,7 @@ export default {
     }
 
     // Externalise specific packages
-    if (
-      ["styled-components", "@swc/helpers", "react", "react-dom"].includes(id)
-    ) {
+    if (["@swc/helpers", "react", "react-dom"].includes(id)) {
       return true;
     }
 
@@ -102,6 +130,16 @@ export default {
     return false;
   },
   plugins: [
+    {
+      name: "styled-components-adapter",
+      resolveId(id, importer) {
+        if (shouldUseStyledComponentsAdapter(id, importer)) {
+          return styledComponentsAdapter;
+        }
+
+        return null;
+      },
+    },
     resolve({
       extensions: [".js", ".jsx", ".ts", ".tsx"],
       preferBuiltins: true,
@@ -110,6 +148,7 @@ export default {
       exportConditions: ["node", "default"],
     }),
     json(),
+    url({ include: "**/*.svg" }),
     postcss({
       extract: true,
       minimize: !isDevelopment,
@@ -167,19 +206,12 @@ export default {
     copy({
       targets: [
         { src: "src/style/assets/**/*", dest: "lib/style/assets" },
-        { src: "src/style/assets/**/*", dest: "esm/style/assets" },
         {
           src: "src/components/icon/fonts/*.{woff,woff2}",
           dest: "lib/components/icon/fonts",
         },
-        {
-          src: "src/components/icon/fonts/*.{woff,woff2}",
-          dest: "esm/components/icon/fonts",
-        },
         { src: "src/style/fonts.css", dest: "lib/style/" },
-        { src: "src/style/fonts.css", dest: "esm/style/" },
         { src: "src/global.d.ts", dest: "lib/" },
-        { src: "src/global.d.ts", dest: "esm/" },
       ],
     }),
     visualizer({
@@ -190,26 +222,14 @@ export default {
       title: "Carbon Bundle Stats",
     }),
   ],
-  output: [
-    {
-      dir: "lib",
-      format: "cjs",
-      preserveModules: true,
-      preserveModulesRoot: "src",
-      entryFileNames: "[name].js",
-      /* Preserves the folder structure of the source files */
-      chunkFileNames: ({ name }) => `${name}.js`,
-      exports: "named",
-      interop: "auto",
-    },
-    {
-      dir: "esm",
-      format: "esm",
-      preserveModules: true,
-      preserveModulesRoot: "src",
-      entryFileNames: "[name].js",
-      /* Preserves the folder structure of the source files */
-      chunkFileNames: ({ name }) => `${name}.js`,
-    },
-  ],
+  output: {
+    dir: "lib",
+    format: "esm",
+    preserveModules: true,
+    preserveModulesRoot: "src",
+    entryFileNames: "[name].js",
+    /* Preserves the folder structure of the source files */
+    chunkFileNames: ({ name }) => `${name}.js`,
+    paths: explicitExternalPath,
+  },
 };
