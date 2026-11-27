@@ -2,6 +2,7 @@ import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import type {
   SelectOptionProps,
 } from "../__internal__/utils/option-element.types";
+import RefComposer from "../../../__internal__/ref-composer/ref-composer.component";
 import React, {
   useState,
   useEffect,
@@ -28,7 +29,6 @@ import filterPropsByName from "../../../__internal__/utils/helpers/filter-props"
 import NextSelectList, {
   SelectListOnSelectData,
 } from "../__internal__/select-list/__next__";
-import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
 import {
   StyledSelectMultiSelect,
   StyledSelectedValuesDescription,
@@ -211,7 +211,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const isMouseDownReported = useRef(false);
     const isMouseDownOnInput = useRef(false);
     const isOpenedByFocus = useRef(false);
-    const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
+    const textboxRef = useRef<HTMLInputElement | null>(null);
     const [isOpen, setOpenState] = useState(false);
     const [pillButtonsInTabOrder, setPillButtonsInTabOrder] = useState(false);
     const [textValue, setTextValue] = useState("");
@@ -224,6 +224,9 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       label,
     });
     const focusTimer = useRef<null | ReturnType<typeof setTimeout>>(null);
+    useEffect(() => {
+      return () => clearTimeout(focusTimer.current ?? undefined);
+    }, []);
     const setOpen = useCallback(() => {
       setOpenState((isAlreadyOpen) => {
         if (!isAlreadyOpen && onOpen) {
@@ -362,7 +365,21 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     );
 
     const selectedOptions = useMemo(() => {
-      const options = React.Children.toArray(children);
+      const options: ReturnType<typeof React.Children.toArray> = [];
+      const collectOptions = (nodes: React.ReactNode) => {
+        React.Children.toArray(nodes).forEach((child) => {
+          if (
+            React.isValidElement<React.PropsWithChildren<unknown>>(child) &&
+            child.type === React.Fragment
+          ) {
+            collectOptions(child.props.children);
+            return;
+          }
+
+          options.push(child);
+        });
+      };
+      collectOptions(children);
       return (value ?? []).map((singleValue) =>
         options.find(
           (child) =>
@@ -441,7 +458,6 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       selectedOptions,
       wrapPillText,
       pillButtonsInTabOrder,
-      textboxRef,
     ]);
 
     const onFilterChange = useStableCallback(
@@ -519,7 +535,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
         return;
       }
 
-      textboxRef?.focus();
+      textboxRef.current?.focus();
       handleTextboxClick(event);
     }
 
@@ -542,15 +558,11 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     function handleTextboxMouseDown(event: React.MouseEvent<HTMLElement>) {
       isMouseDownReported.current = true;
 
-      const targetElement = event.target as HTMLElement;
-
       // prevent text selection on rapid clicks of non-input elements (e.g. the dropdown icon)
-      if (targetElement.dataset?.element !== "input") {
-        event.preventDefault();
-      }
-
-      if (targetElement.dataset.element === "input") {
+      if (event.target === textboxRef.current) {
         isMouseDownOnInput.current = true;
+      } else {
+        event.preventDefault();
       }
     }
 
@@ -603,7 +615,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
         setTextValue("");
         setFilterText("");
 
-        textboxRef?.focus();
+        textboxRef.current?.focus();
         isMouseDownReported.current = false;
 
         updateValue((previousValue) => {
@@ -617,10 +629,10 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
           return [...previousValue, newValue];
         }, true);
       },
-      [textboxRef, updateValue],
+      [updateValue],
     );
 
-    const assignInput = useCombinedRefs(ref, setTextboxRef);
+    const assignInput = useCombinedRefs(ref, textboxRef);
 
     function getTextboxProps() {
       return {
@@ -669,7 +681,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
           ) {
             event.preventDefault();
             setPillButtonsInTabOrder(false);
-            textboxRef?.focus();
+            textboxRef.current?.focus();
           }
         }}
         onBlurCapture={(event) => {
@@ -717,31 +729,35 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                   {selectedValuesDescription}
                 </StyledSelectedValuesDescription>
               )}
-              <SelectTextbox
-                ref={combineRefs(assignInput, controlRef)}
-                containerRef={containerRef}
-                ariaLabel={ariaLabel}
-                ariaLabelledby={ariaLabelledby}
-                labelId={labelId}
-                isOpen={isOpen}
-                value={textValue}
-                selectType="multi"
-                {...getTextboxProps()}
-                {...controlProps}
-                aria-describedby={
-                  [
-                    selectedValuesDescription &&
-                      selectedValuesDescriptionId,
-                    textboxProps["aria-describedby"],
-                  ]
-                    .filter(Boolean)
-                    .join(" ") || undefined
-                }
-                role={readOnly ? undefined : controlProps.role}
-                aria-expanded={
-                  readOnly ? undefined : controlProps["aria-expanded"]
-                }
-              />
+              <RefComposer refs={[assignInput, controlRef]}>
+                {(combinedRef) => (
+                  <SelectTextbox
+                    ref={combinedRef}
+                    containerRef={containerRef}
+                    ariaLabel={ariaLabel}
+                    ariaLabelledby={ariaLabelledby}
+                    labelId={labelId}
+                    isOpen={isOpen}
+                    value={textValue}
+                    selectType="multi"
+                    {...getTextboxProps()}
+                    {...controlProps}
+                    aria-describedby={
+                      [
+                        selectedValuesDescription &&
+                          selectedValuesDescriptionId,
+                        textboxProps["aria-describedby"],
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
+                    role={readOnly ? undefined : controlProps.role}
+                    aria-expanded={
+                      readOnly ? undefined : controlProps["aria-expanded"]
+                    }
+                  />
+                )}
+              </RefComposer>
             </>
           )}
         >
