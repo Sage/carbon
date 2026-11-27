@@ -8,16 +8,17 @@ import {
 } from "../../__spec_helper__/__internal__/test-utils";
 import Textarea, { TextareaProps } from ".";
 import { EnterKeyHintTypes } from "../../__internal__/legacy-input";
-import guid from "../../__internal__/utils/helpers/guid";
 import StyledHintText from "../../__internal__/hint-text/hint-text.style";
 import Logger from "../../__internal__/utils/logger";
 import { parseValueUnit } from "./textarea.component";
 
 jest.mock("../../__internal__/utils/logger");
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "mocked-use-id-123"),
+}));
 
-jest.mock("../../__internal__/utils/helpers/guid");
-const mockedGuid = "guid-12345";
-(guid as jest.MockedFunction<typeof guid>).mockImplementation(() => mockedGuid);
+const mockedGuid = "mocked-use-id-123";
 
 type CustomType = Omit<TextareaProps, "onChange" | "value"> & {
   value?: string;
