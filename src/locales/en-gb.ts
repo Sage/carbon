@@ -148,6 +148,7 @@ const enGB: Locale = {
         : `Previously uploaded files (${count})`,
     uploading: () => "Uploading…",
     uploaded: () => "File uploaded",
+    ready: () => "Ready to upload",
     uploadErrorDetails: () => "Error details",
     announcements: {
       filesAdded: (files) =>

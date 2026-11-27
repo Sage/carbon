@@ -106,6 +106,7 @@ interface Locale {
     previouslyUploadedFiles?: (count: number) => string;
     uploading?: () => string;
     uploaded?: () => string;
+    ready?: () => string;
     uploadErrorDetails?: () => string;
     announcements?: {
       filesAdded?: (files: string[]) => string;

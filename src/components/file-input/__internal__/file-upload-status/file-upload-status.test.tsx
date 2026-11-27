@@ -10,6 +10,7 @@ test("requires a status-specific primary callback or deprecated fallback", () =>
   acceptsStatus({ status: "uploading", filename: "a.pdf", onCancel: () => {} });
   acceptsStatus({ status: "completed", filename: "a.pdf", onAction: () => {} });
   acceptsStatus({ status: "error", filename: "a.pdf", onRemove: () => {} });
+  acceptsStatus({ status: "ready", filename: "a.pdf", onRemove: () => {} });
   acceptsStatus({
     status: "previously",
     filename: "a.pdf",
@@ -25,6 +26,92 @@ test("requires a status-specific primary callback or deprecated fallback", () =>
   acceptsStatus({ status: "completed", filename: "a.pdf" });
   // @ts-expect-error error statuses require onRemove or onAction
   acceptsStatus({ status: "error", filename: "a.pdf" });
+  // @ts-expect-error ready statuses require onRemove
+  acceptsStatus({ status: "ready", filename: "a.pdf" });
+  // @ts-expect-error ready statuses do not accept the deprecated onAction
+  acceptsStatus({ status: "ready", filename: "a.pdf", onAction: () => {} });
+});
+
+test("ready shows the default message and a Remove action without upload indicators", async () => {
+  const onRemove = jest.fn();
+  const moveFocusAfterAction = jest.fn();
+  render(
+    <FileUploadStatus
+      status="ready"
+      filename="a.pdf"
+      onRemove={onRemove}
+      moveFocusAfterAction={moveFocusAfterAction}
+    />,
+  );
+
+  expect(screen.getByText("a.pdf")).toBeVisible();
+  expect(screen.getByText("Ready to upload")).toBeVisible();
+  expect(screen.queryByText("Uploading…")).not.toBeInTheDocument();
+  expect(screen.queryByText("File uploaded")).not.toBeInTheDocument();
+  expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Cancel a.pdf" }),
+  ).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove a.pdf" }));
+
+  expect(onRemove).toHaveBeenCalledTimes(1);
+  expect(moveFocusAfterAction).toHaveBeenCalledWith(
+    screen.getByRole("button", { name: "Remove a.pdf" }),
+    "File removed: a.pdf.",
+  );
+});
+
+test("ready with href adds a Preview link and does not forward onRemove to it", async () => {
+  const onRemove = jest.fn();
+  const onPreviewActivate = jest.fn();
+  render(
+    <FileUploadStatus
+      status="ready"
+      filename="a.pdf"
+      href="blob:preview"
+      target="_blank"
+      rel="noreferrer"
+      onRemove={onRemove}
+      onPreviewActivate={onPreviewActivate}
+    />,
+  );
+
+  const preview = screen.getByRole("link", { name: "Preview a.pdf" });
+  expect(preview).toHaveAttribute("href", "blob:preview");
+  expect(preview).toHaveAttribute("target", "_blank");
+  expect(screen.getByRole("button", { name: "Remove a.pdf" })).toBeVisible();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove a.pdf" }));
+  expect(onRemove).toHaveBeenCalledTimes(1);
+});
+
+test("ready without href has no Preview link", () => {
+  render(
+    <FileUploadStatus status="ready" filename="a.pdf" onRemove={() => {}} />,
+  );
+
+  expect(
+    screen.queryByRole("link", { name: /Preview/ }),
+  ).not.toBeInTheDocument();
+});
+
+test("ready shows a thumbnail and supports a custom message", () => {
+  render(
+    <FileUploadStatus
+      status="ready"
+      filename="a.png"
+      thumbnailSrc="preview.png"
+      message="Ready to share"
+      onRemove={() => {}}
+    />,
+  );
+
+  expect(screen.getByText("Ready to share")).toBeVisible();
+  expect(screen.getByRole("presentation")).toHaveAttribute(
+    "src",
+    "preview.png",
+  );
 });
 
 test("does not render an inert primary action when a runtime caller omits its callback", () => {

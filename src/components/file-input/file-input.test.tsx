@@ -1112,3 +1112,58 @@ test("moves focus from Retry to the file's remaining action without a removal re
   expect(screen.getByRole("button", { name: "Cancel a.pdf" })).toHaveFocus();
   expect(screen.queryByText("File removed: a.pdf.")).not.toBeInTheDocument();
 });
+
+test("lists ready files with a Remove action and no upload summary or announcement", async () => {
+  const onRemove = jest.fn();
+  render(
+    <FileInput
+      multiple
+      label="Files"
+      onChange={() => {}}
+      uploadStatus={[
+        { status: "ready", filename: "a.pdf", onRemove },
+        { status: "ready", filename: "b.pdf", onRemove: () => {} },
+      ]}
+    />,
+  );
+
+  expect(screen.getByRole("list", { name: "Current files (2)" })).toBeVisible();
+  expect(screen.getAllByText("Ready to upload")).toHaveLength(2);
+  expect(screen.queryByText(/uploading|uploaded/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Upload complete/)).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove a.pdf" }));
+  expect(onRemove).toHaveBeenCalledTimes(1);
+});
+
+test("a ready file moving to uploading and completed announces only the completion", () => {
+  const status = (
+    state: "ready" | "uploading" | "completed",
+  ): FileUploadStatusProps =>
+    state === "ready"
+      ? { status: "ready", filename: "a.pdf", onRemove: () => {} }
+      : state === "uploading"
+        ? { status: "uploading", filename: "a.pdf", onCancel: () => {} }
+        : { status: "completed", filename: "a.pdf", onDelete: () => {} };
+
+  const { rerender } = render(
+    <FileInput multiple onChange={() => {}} uploadStatus={status("ready")} />,
+  );
+  rerender(
+    <FileInput
+      multiple
+      onChange={() => {}}
+      uploadStatus={status("uploading")}
+    />,
+  );
+  expect(screen.queryByText(/Upload complete/)).not.toBeInTheDocument();
+
+  rerender(
+    <FileInput
+      multiple
+      onChange={() => {}}
+      uploadStatus={status("completed")}
+    />,
+  );
+  expect(screen.getByText("Upload complete: a.pdf.")).toBeInTheDocument();
+});

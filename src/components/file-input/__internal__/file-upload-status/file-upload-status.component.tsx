@@ -68,7 +68,10 @@ interface DeleteAction {
   onDelete: () => void;
 }
 interface RemoveAction {
-  /** Removes the failed file. Adds a Remove button to the status card. */
+  /**
+   * Removes a file that was never stored, such as a failed or ready file. Adds
+   * a Remove button to the status card.
+   */
   onRemove: () => void;
 }
 // Callers must supply either the status-specific callback (e.g. `onCancel`)
@@ -112,6 +115,20 @@ type StatusPreviouslyProps = SharedStatusProps &
     /** @deprecated Use `onDelete`. */
     onAction?: () => void;
   };
+type StatusReadyProps = SharedStatusProps &
+  // Applied to the Preview link only, when `href` is set. aria-label is set
+  // internally, so it's omitted here.
+  Omit<ButtonProps, "href" | "aria-label"> &
+  RemoveAction & {
+    /**
+     * Upload state. `"ready"` is a file selected but not yet uploaded, for
+     * deferred uploads that start later on some action.
+     */
+    status: "ready";
+    /** URL of the file. Adds a Preview link to the status card. */
+    href?: string;
+    onAction?: never;
+  };
 type StatusErrorProps = SharedStatusProps &
   PrimaryAction<RemoveAction> & {
     /** Upload state. `"previously"` is a file uploaded before this session. */
@@ -123,6 +140,7 @@ export type FileUploadStatusProps =
   | StatusUploadingProps
   | StatusCompletedProps
   | StatusPreviouslyProps
+  | StatusReadyProps
   | StatusErrorProps;
 interface InternalProps {
   /** @ignore @private */
@@ -172,7 +190,9 @@ const createPreviewButton = (
   props: FileUploadStatusProps & InternalProps,
 ): PreviewButtonConfig | undefined => {
   if (
-    (props.status !== "completed" && props.status !== "previously") ||
+    (props.status !== "completed" &&
+      props.status !== "previously" &&
+      props.status !== "ready") ||
     !props.href
   ) {
     return undefined;
@@ -189,6 +209,7 @@ const createPreviewButton = (
     thumbnailSrc: _thumbnailSrc,
     onAction: _onAction,
     onDelete: _onDelete,
+    onRemove: _onRemove,
     moveFocusAfterAction: _moveFocusAfterAction,
     isInMultiItemList: _isInMultiItemList,
     maxHeight: _maxHeight,
@@ -198,11 +219,11 @@ const createPreviewButton = (
     onPreviewActivate: _onPreviewActivate,
     announceInitialError: _announceInitialError,
     status: _status,
-    href,
+    href: _href,
     ...buttonProps
-  } = props;
+  } = props as typeof props & { onDelete?: unknown; onRemove?: unknown };
 
-  return { href, buttonProps };
+  return { href: props.href, buttonProps };
 };
 
 export const FileUploadStatus = (
@@ -254,6 +275,14 @@ export const FileUploadStatus = (
         fileInputLocale.announcements.uploadCancelled(filename),
       );
       defaultStatusMessage = fileInputLocale.uploading();
+      break;
+    case "ready":
+      primaryAction = createPrimaryAction(
+        props.onRemove,
+        fileInputLocale.actions.remove(),
+        fileInputLocale.announcements.fileRemoved(filename),
+      );
+      defaultStatusMessage = fileInputLocale.ready();
       break;
     case "error":
       primaryAction = createPrimaryAction(

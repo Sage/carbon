@@ -155,6 +155,7 @@ work and update `uploadStatus`.
 
 | `status`     | Actions                                 | Callbacks                      |
 | ------------ | --------------------------------------- | ------------------------------ |
+| `ready`      | Remove, Preview                         | `onRemove`, optional `href`    |
 | `uploading`  | Cancel                                  | `onCancel`                     |
 | `completed`  | Delete, Preview                         | `onDelete`, `href`             |
 | `error`      | Remove, Retry                           | `onRemove`, optional `onRetry` |
@@ -164,7 +165,7 @@ The actions differ by whether the file is stored:
 
 - **Cancel** stops an upload in progress.
 - **Delete** is for a stored file (completed or previously uploaded); your `onDelete` should remove it from storage.
-- **Remove** is for a failed file that was never stored; your `onRemove` only dismisses it.
+- **Remove** is for a file that was never stored, either a failed file or a `ready` file that hasn't been uploaded yet; your `onRemove` only dismisses it.
 - **Retry** repeats the failed upload. Supply `onRetry` only when trying again could succeed, such as after a network or server failure.
   Omit it for files your validation rejected before upload (for example, an unsupported type or a file that is too large), since the same
   file fails again.
@@ -184,6 +185,18 @@ This is the `multiple={true}` opt-in mode (single-file is the default), showing 
 several at once) to try it. It also starts with a read-only previously uploaded file, representing an existing historical record.
 
 <Canvas of={FileInputStories.MultipleFiles} />
+
+#### Deferred upload
+
+Use `status: "ready"` when files are selected first and uploaded later, for example when users review the selection and then choose a Share button.
+A `ready` file shows its filename, the "Ready to upload" message and a Remove action, plus a Preview link when you supply `href`
+(for example a `URL.createObjectURL(file)` URL; revoke it when the file is removed or uploaded). It is not shown as uploading or uploaded, and does not count
+towards the upload progress summary or the completion announcement. When the upload starts, update the file's status to `uploading`, then `completed`
+or `error`, using the same `id`.
+
+The `onChange` `FileList` is cleared once statuses are shown, so copy the files (for example `Array.from(files)`) before storing them.
+
+<Canvas of={FileInputStories.DeferredUpload} />
 
 #### Consumer scroll container
 

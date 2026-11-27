@@ -660,6 +660,141 @@ description: Carbon FileInput component props and usage examples.
 ```
 
 
+### Deferred Upload
+
+**Render**
+
+```tsx
+() => {
+  const [isOpen, setIsOpen] = useState(isChromatic());
+  const [items, setItems] = useState<FileUploadStatusProps[]>([]);
+  const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const objectUrls = useRef<Record<string, string>>({});
+
+  useEffect(
+    () => () => {
+      timeouts.current.forEach((timeout) => clearTimeout(timeout));
+      Object.values(objectUrls.current).forEach((url) =>
+        URL.revokeObjectURL(url),
+      );
+    },
+    [],
+  );
+
+  const removeItem = (id: string) => {
+    if (objectUrls.current[id]) {
+      URL.revokeObjectURL(objectUrls.current[id]);
+      delete objectUrls.current[id];
+    }
+    setItems((current) => current.filter((item) => item.id !== id));
+  };
+
+  const onChange = (files: FileList) => {
+    // Copy the files: the input is cleared once statuses are shown.
+    const newItems = Array.from(files).map((file): FileUploadStatusProps => {
+      const id = `deferred-file-${deferredUploadIdCounter}`;
+      deferredUploadIdCounter += 1;
+      objectUrls.current[id] = URL.createObjectURL(file);
+      return {
+        id,
+        status: "ready",
+        filename: file.name,
+        href: objectUrls.current[id],
+        target: "_blank",
+        rel: "noreferrer",
+        onRemove: () => removeItem(id),
+      };
+    });
+    setItems((current) => [...current, ...newItems]);
+  };
+
+  const share = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const readyIds = items
+      .filter(({ status }) => status === "ready")
+      .map(({ id }) => id);
+
+    setItems((current) =>
+      current.map((item) =>
+        item.status === "ready"
+          ? {
+              id: item.id,
+              status: "uploading",
+              filename: item.filename,
+              onCancel: () => removeItem(item.id as string),
+            }
+          : item,
+      ),
+    );
+    timeouts.current.push(
+      setTimeout(
+        () =>
+          setItems((current) =>
+            current.map((item) =>
+              readyIds.includes(item.id)
+                ? {
+                    id: item.id,
+                    status: "completed",
+                    filename: item.filename,
+                    onDelete: () => removeItem(item.id as string),
+                  }
+                : item,
+            ),
+          ),
+        1500,
+      ),
+    );
+  };
+
+  return (
+    <>
+      <Button onClick={() => setIsOpen(true)}>Open Dialog</Button>
+      <Dialog
+        open={isOpen}
+        onCancel={() => setIsOpen(false)}
+        title="Share files"
+        footer={
+          <Box
+            display="flex"
+            gap="var(--global-space-comp-m)"
+            justifyContent="flex-end"
+            width="100%"
+          >
+            <Button
+              variant="default"
+              variantType="subtle"
+              onClick={() => setIsOpen(false)}
+            >
+              Close
+            </Button>
+            <Button
+              variant="default"
+              variantType="primary"
+              type="submit"
+              form="deferred-upload-form"
+              disabled={!items.some(({ status }) => status === "ready")}
+            >
+              Share
+            </Button>
+          </Box>
+        }
+      >
+        <Form id="deferred-upload-form" onSubmit={share}>
+          <FileInput
+            label="Files to share"
+            inputHint="Files are uploaded when you select Share."
+            multiple
+            onChange={onChange}
+            uploadStatus={items}
+          />
+        </Form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+
 ### Consumer Scroll Container
 
 **Render**
