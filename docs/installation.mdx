@@ -48,6 +48,10 @@ validated type baselines are `@types/react@18.3.23` with
 match. Older React 18 definitions can lack the scoped `React.JSX` namespace used
 by Carbon's declarations.
 
+Consumer declaration checks with `skipLibCheck: false` pass on Node 24 and 26 with
+`module: "ESNext"` / `moduleResolution: "Bundler"`, or with
+`module: "NodeNext"` / `moduleResolution: "NodeNext"`.
+
 ### Fonts and icons
 
 Carbon uses **Sage UI** font by default, or a fallback Sans-Serif font if it cannot find it. **Carbon does not come with Sage UI built in**, so make sure you have `@sage/design-tokens` installed as it provides the font assets:
