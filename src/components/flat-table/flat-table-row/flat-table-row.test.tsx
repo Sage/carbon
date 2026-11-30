@@ -1741,3 +1741,67 @@ test("should apply the expected border styling when row is dragged and table is 
     );
   });
 });
+
+test("keeps first-subrow styling in sync when individual expanded subrows are removed", () => {
+  const renderTable = (names: string[]) => (
+    <FlatTable>
+      <FlatTableBody>
+        <FlatTableRow
+          expandable
+          expanded
+          subRows={names.map((name) => (
+            <FlatTableRow key={name}>
+              <FlatTableCell>{name}</FlatTableCell>
+            </FlatTableRow>
+          ))}
+        >
+          <FlatTableCell>Parent</FlatTableCell>
+        </FlatTableRow>
+      </FlatTableBody>
+    </FlatTable>
+  );
+  const { rerender } = render(
+    renderTable(["First subrow", "Second subrow", "Third subrow"]),
+  );
+  const first = screen.getByRole("row", { name: "First subrow" });
+  const second = screen.getByRole("row", { name: "Second subrow" });
+  const third = screen.getByRole("row", { name: "Third subrow" });
+  const cellSelector = { modifier: `${StyledFlatTableCell}` };
+
+  expect(first).toHaveStyleRule(
+    "box-shadow",
+    "var(--boxShadow075)",
+    cellSelector,
+  );
+  expect(third).not.toHaveStyleRule(
+    "box-shadow",
+    "var(--boxShadow075)",
+    cellSelector,
+  );
+
+  rerender(renderTable(["First subrow", "Third subrow"]));
+
+  expect(second).not.toBeInTheDocument();
+  expect(screen.getByRole("row", { name: "First subrow" })).toBe(first);
+  expect(screen.getByRole("row", { name: "Third subrow" })).toBe(third);
+  expect(first).toHaveStyleRule(
+    "box-shadow",
+    "var(--boxShadow075)",
+    cellSelector,
+  );
+  expect(third).not.toHaveStyleRule(
+    "box-shadow",
+    "var(--boxShadow075)",
+    cellSelector,
+  );
+
+  rerender(renderTable(["Third subrow"]));
+
+  expect(first).not.toBeInTheDocument();
+  expect(screen.getByRole("row", { name: "Third subrow" })).toBe(third);
+  expect(third).toHaveStyleRule(
+    "box-shadow",
+    "var(--boxShadow075)",
+    cellSelector,
+  );
+});
