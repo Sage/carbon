@@ -31,16 +31,16 @@ const StyledCharacterCount = styled.div.attrs(applyBaseTheme)<{
     font: ${sizeMap[$size].font};
     padding-top: ${sizeMap[$size].paddingTop};
 
-    ${$disabled &&
-    css`
-      color: var(--input-typical-txt-disabled);
-    `}
-
     ${isOverLimit &&
     css`
       font: ${sizeMap[$size].fontOverLimit};
       color: var(--input-validation-label-error);
     `};
+
+    ${$disabled &&
+    css`
+      color: var(--input-typical-txt-disabled);
+    `}
   `}
 `;
 

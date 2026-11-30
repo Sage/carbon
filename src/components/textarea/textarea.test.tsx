@@ -395,6 +395,12 @@ test("inputWidth sets the width of the input", () => {
   expect(screen.getByTestId("input-wrapper")).toHaveStyle({ width: "50%" });
 });
 
+test("inputWidth supports a width of zero", () => {
+  render(<MockComponent label="foo" inputWidth={0} />);
+
+  expect(screen.getByTestId("input-wrapper")).toHaveStyle({ width: "0%" });
+});
+
 test("when labelInline is set, inputWidth sets the input width and the label takes the remaining width", () => {
   render(<MockComponent label="foo" labelInline inputWidth={70} />);
 

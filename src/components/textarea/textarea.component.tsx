@@ -502,7 +502,7 @@ export const Textarea = React.forwardRef(
           "data-role": dataRole,
         })}
       >
-        {(label || inputHint) && (
+        {(label || hasHint) && (
           <LabelWrapper
             data-role="label-wrapper"
             $labelInline={labelInline}
@@ -533,7 +533,7 @@ export const Textarea = React.forwardRef(
         <InputWrapper
           data-role="input-wrapper"
           $maxWidth={maxWidth}
-          $inputWidth={inputWidth}
+          $inputWidth={resolvedInputWidth}
         >
           {validationMessagePositionTop && validationMessage}
           <TextareaInputContainer

@@ -87,7 +87,7 @@ export const LabelWrapper = styled.div<LabelWrapperProps>`
 
 interface InputWrapperProps {
   $maxWidth?: string;
-  $inputWidth?: number;
+  $inputWidth: number;
 }
 
 export const InputWrapper = styled.div<InputWrapperProps>`
@@ -95,7 +95,7 @@ export const InputWrapper = styled.div<InputWrapperProps>`
     display: flex;
     flex-direction: column;
     position: relative;
-    width: ${$inputWidth ? `${$inputWidth}%` : "100%"};
+    width: ${$inputWidth}%;
     min-width: 0;
 
     ${$maxWidth &&
