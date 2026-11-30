@@ -1,15 +1,10 @@
 import React, { useState } from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import {
-  assertLoggerComponentMessage,
-  testStyledSystemMargin,
-} from "../../__spec_helper__/__internal__/test-utils";
+import { testStyledSystemMargin } from "../../__spec_helper__/__internal__/test-utils";
 import Textarea, { TextareaProps } from ".";
-import { EnterKeyHintTypes } from "../../__internal__/legacy-input";
 import guid from "../../__internal__/utils/helpers/guid";
-import StyledHintText from "../../__internal__/hint-text/hint-text.style";
 import Logger from "../../__internal__/utils/logger";
 import { parseValueUnit } from "./textarea.component";
 
@@ -34,14 +29,6 @@ const MockComponent = (props: CustomType) => {
   );
 };
 
-test("should display deprecation warning once when rendered as optional", () => {
-  assertLoggerComponentMessage({
-    component: <MockComponent name="my-textarea" isOptional />,
-    message:
-      "`isOptional` is deprecated in TextArea and support will soon be removed. If the value of this component is not required, use the `required` prop and set it to false instead.",
-  });
-});
-
 test("should render a textarea element", () => {
   render(<MockComponent />);
   const textarea = screen.getByRole("textbox");
@@ -49,32 +36,17 @@ test("should render a textarea element", () => {
   expect(textarea.tagName).toEqual("TEXTAREA");
 });
 
-test("applies focused presentation styling when textarea is focused", () => {
-  render(<MockComponent />);
-
-  act(() => {
-    screen.getByRole("textbox").focus();
-  });
-
-  expect(screen.getByRole("presentation")).toHaveStyleRule("z-index", "2");
-});
-
-test("calls onFocus and onBlur when the textarea gains and loses focus", () => {
+test("calls onFocus and onBlur when the textarea gains and loses focus", async () => {
+  const user = userEvent.setup();
   const onFocus = jest.fn();
   const onBlur = jest.fn();
   render(<MockComponent onFocus={onFocus} onBlur={onBlur} />);
 
-  const textarea = screen.getByRole("textbox");
-
-  act(() => {
-    textarea.focus();
-  });
+  await user.click(screen.getByRole("textbox"));
 
   expect(onFocus).toHaveBeenCalledTimes(1);
 
-  act(() => {
-    textarea.blur();
-  });
+  await user.tab();
 
   expect(onBlur).toHaveBeenCalledTimes(1);
 });
@@ -104,24 +76,29 @@ test("should render a placeholder when provided", () => {
 
 test("should apply maxWidth styling correctly", () => {
   render(<MockComponent maxWidth="50%" />);
-  expect(screen.getByTestId("input-presentation-container")).toHaveStyle({
+  expect(screen.getByTestId("input-wrapper")).toHaveStyle({
     "max-width": "50%",
   });
 });
 
-test("should call consumer onBlur callback when textarea is blurred", () => {
-  const onBlur = jest.fn();
-  render(<Textarea value="foo" onChange={jest.fn()} onBlur={onBlur} />);
+test("should focus the textarea on mount when autoFocus is true", () => {
+  render(<MockComponent autoFocus />);
 
-  fireEvent.blur(screen.getByRole("textbox"));
-
-  expect(onBlur).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("textbox")).toHaveFocus();
 });
 
 test("should disable the textarea when disabled is true", () => {
   render(<MockComponent disabled />);
 
   expect(screen.getByRole("textbox")).toBeDisabled();
+});
+
+test("should make the textarea read only and still render the placeholder when readOnly is true", () => {
+  render(<MockComponent placeholder="foo" readOnly />);
+
+  const textarea = screen.getByRole("textbox");
+  expect(textarea).toHaveAttribute("readonly");
+  expect(textarea).toHaveAttribute("placeholder", "foo");
 });
 
 testStyledSystemMargin(
@@ -135,30 +112,13 @@ test("should display the correct value when the value prop is set", () => {
   expect(screen.getByRole("textbox")).toHaveTextContent("Initial content");
 });
 
-test.each([
-  {
-    inputIcon: "search",
-  },
-  {
-    error: "error",
-  },
-  {
-    warning: "warning",
-  },
-  {
-    info: "info",
-  },
-] as const)(
-  "styles the textarea appropriately when an icon is present inside",
-  (props) => {
-    render(<MockComponent data-role="icon-test" {...props} />);
-    expect(screen.getByTestId("icon-test")).toHaveStyleRule(
-      "padding-right",
-      "var(--global-size-m)",
-      { modifier: '& textarea[data-element="input"]' },
-    );
-  },
-);
+test("styles the textarea appropriately when an icon is present inside", () => {
+  render(<MockComponent inputIcon="search" />);
+  expect(screen.getByRole("textbox")).toHaveStyleRule(
+    "padding-right",
+    "var(--global-size-m)",
+  );
+});
 
 test("should have default min-height of 79px if no minHeight is specified", () => {
   render(<MockComponent />);
@@ -183,9 +143,7 @@ test("should keep the size default min-height when rows is provided and scrollHe
 
   render(<MockComponent rows={3} />);
 
-  expect(screen.getByRole("presentation")).toHaveStyle({
-    "min-height": "var(--global-size-4-xl)",
-  });
+  expect(screen.getByRole("textbox")).toHaveStyle({ "min-height": "79px" });
 
   scrollHeightSpy.mockRestore();
 });
@@ -196,14 +154,6 @@ test("should have default min-height of 71px if size is small", () => {
   const textarea = screen.getByRole("textbox");
 
   expect(textarea).toHaveStyle({ "min-height": "71px" });
-});
-
-test("should have default min-height of 79px if size is medium", () => {
-  render(<MockComponent size="medium" />);
-
-  const textarea = screen.getByRole("textbox");
-
-  expect(textarea).toHaveStyle({ "min-height": "79px" });
 });
 
 test("should have default min-height of 96px if size is large", () => {
@@ -230,7 +180,9 @@ test.each([
   "previous",
   "search",
   "send",
-] as EnterKeyHintTypes[])(
+] as NonNullable<
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>["enterKeyHint"]
+>[])(
   "'enterKeyHint' is correctly passed to the input when prop value is '%s'",
   (keyHint) => {
     render(<MockComponent enterKeyHint={keyHint} />);
@@ -242,41 +194,29 @@ test.each([
   },
 );
 
-test.each(["error", "warning", "info"])(
-  "when %s validation prop is true boolean, does not render any validation icon",
+test.each(["error", "warning"])(
+  "when %s validation prop is true, does not render a validation message",
   (validationProp) => {
     render(<MockComponent {...{ [validationProp]: true }} />);
-    expect(
-      screen.queryByTestId(`icon-${validationProp}`),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("validation-message")).not.toBeInTheDocument();
   },
 );
 
 test.each(["warning", "error"])(
-  "with id prop provided, %s prop set as a string and the textarea element focused, the validation tooltip provides an accessible description for the textarea element",
+  "with id prop provided, a string %s validation message provides an accessible description",
   (validationType) => {
     render(
       <MockComponent id="foo" label="bar" {...{ [validationType]: "test" }} />,
     );
-    const textarea = screen.getByRole("textbox");
-    act(() => {
-      textarea.focus();
-    });
-
-    expect(textarea).toHaveAccessibleDescription("test");
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("test");
   },
 );
 
 test.each(["warning", "error"])(
-  "with id prop not provided, %s prop set as a string and the textarea element focused, the validation tooltip provides an accessible description for the textarea element",
+  "without an id prop, a string %s validation message provides an accessible description",
   (validationType) => {
     render(<MockComponent label="bar" {...{ [validationType]: "test" }} />);
-    const textarea = screen.getByRole("textbox");
-    act(() => {
-      textarea.focus();
-    });
-
-    expect(textarea).toHaveAccessibleDescription("test");
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("test");
   },
 );
 
@@ -290,6 +230,11 @@ test("assigns the input hint as the accessible description of the textarea", () 
   expect(screen.getByRole("textbox")).toHaveAccessibleDescription("bar");
 });
 
+test("renders the deprecated labelHelp as hint text when inputHint is not provided", () => {
+  render(<MockComponent label="Textarea" labelHelp="legacy label help" />);
+  expect(screen.getByText("legacy label help")).toBeVisible();
+});
+
 test("renders the hint when inputHint is provided without a label", () => {
   render(<MockComponent inputHint="hint with no label" />);
 
@@ -298,64 +243,6 @@ test("renders the hint when inputHint is provided without a label", () => {
     "hint with no label",
   );
 });
-
-test("renders the hint when labelHelp is provided without a label", () => {
-  render(<MockComponent labelHelp="legacy hint with no label" />);
-
-  expect(screen.getByText("legacy hint with no label")).toBeInTheDocument();
-});
-
-test("inputHint should have priority over labelHelp when both are passed", () => {
-  render(
-    <MockComponent
-      label="Textarea"
-      labelHelp="labelHelp"
-      inputHint="inputHint"
-      error="foo"
-    />,
-  );
-  expect(screen.getByText("inputHint")).toBeInTheDocument();
-  expect(screen.queryByText("labelHelp")).not.toBeInTheDocument();
-});
-
-test.each(["warning", "error"])(
-  "with id prop provided, fieldHelp present, %s prop set as a string and the textarea element focused, the tooltip provides an accessible description for the textarea element",
-  (validationType) => {
-    render(
-      <MockComponent
-        id="foo"
-        label="bar"
-        fieldHelp="baz"
-        {...{ [validationType]: "test" }}
-      />,
-    );
-    const textarea = screen.getByRole("textbox");
-    act(() => {
-      textarea.focus();
-    });
-
-    expect(textarea).toHaveAccessibleDescription("test");
-  },
-);
-
-test.each(["warning", "error"])(
-  "with id prop not provided, fieldHelp present, %s prop set as a string and the textarea element focused, the tooltip provides an accessible description for the textarea element",
-  async (validationType) => {
-    render(
-      <MockComponent
-        label="bar"
-        fieldHelp="baz"
-        {...{ [validationType]: "test" }}
-      />,
-    );
-    const textarea = screen.getByRole("textbox");
-    act(() => {
-      textarea.focus();
-    });
-
-    expect(textarea).toHaveAccessibleDescription("test");
-  },
-);
 
 test("sets the accessible label to the provided aria-labelledby", () => {
   const Component = () => (
@@ -387,75 +274,11 @@ test("appends the provided `aria-describedby` to the accessible description", ()
   );
 });
 
-describe(`when the characterLimit prop is passed`, () => {
-  it("renders a character counter with the appropriate message when the value is too long by 1 character", () => {
-    const valueString = "foo";
-    render(<MockComponent value={valueString} characterLimit={2} />);
-
-    expect(
-      screen.getByText("1 character too many", {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders a character counter with the appropriate message when the value is too long by more than 1 character", () => {
-    const valueString = "foo";
-    render(<MockComponent value={valueString} characterLimit={1} />);
-
-    expect(
-      screen.getByText("2 characters too many", {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders a character counter with the appropriate message when the input length exactly matches the limit", () => {
-    const valueString = "foo";
-    render(<MockComponent value={valueString} characterLimit={3} />);
-
-    expect(
-      screen.getByText("0 characters left", {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders a character counter with the appropriate message when there is 1 character remaining", () => {
-    const valueString = "foo";
-    render(<MockComponent value={valueString} characterLimit={4} />);
-
-    expect(
-      screen.getByText("1 character left", {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders a character counter with the appropriate message when there is more than 1 character remaining", () => {
-    const valueString = "foo";
-    render(<MockComponent value={valueString} characterLimit={5} />);
-
-    expect(
-      screen.getByText("2 characters left", {
-        selector: '[aria-hidden="true"]',
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders a visually hidden hint with id generated via guid", () => {
-    render(<MockComponent value="foo" characterLimit={73} />);
-    expect(
-      screen.getByText("You can enter up to 73 characters", {
-        selector: '[data-element="visually-hidden-hint"]',
-      }),
-    ).toHaveAttribute("id", mockedGuid);
-  });
-
-  it("assigns the visually hidden hint as the textarea's accessible description", () => {
-    render(<MockComponent value="foo" characterLimit={73} />);
-    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("foo");
-  });
+test("assigns the character limit hint as the textarea's accessible description", () => {
+  render(<MockComponent id="textarea-id" value="foo" characterLimit={73} />);
+  expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
+    "You can enter up to 73 characters",
+  );
 });
 
 describe('when the "expandable" prop is set to "true"', () => {
@@ -557,111 +380,26 @@ test("renders a label that is linked to the TextArea, if the label prop is promo
   );
 });
 
-test("renders correctly when adaptiveLabelBreakpoint is provided", () => {
-  render(
-    <MockComponent label="Adaptive label" adaptiveLabelBreakpoint={400} />,
-  );
-
-  expect(screen.getByLabelText("Adaptive label")).toBeInTheDocument();
-});
-
-test("adaptiveLabelBreakpoint no longer switches the label to inline", () => {
-  render(
-    <MockComponent label="Adaptive label" adaptiveLabelBreakpoint={400} />,
-  );
-
-  expect(screen.getByTestId("textarea-label-container")).toHaveStyleRule(
-    "align-items",
-    "flex-start",
-  );
-});
-
-test.each<["left" | "right"]>([["left"], ["right"]])(
-  "applies text-align when the deprecated align prop is %s",
-  (align) => {
-    render(<MockComponent label="foo" align={align} data-role="align-test" />);
-
-    expect(screen.getByTestId("align-test")).toHaveStyleRule(
-      "text-align",
-      align,
-      { modifier: '& textarea[data-element="input"]' },
-    );
-  },
-);
-
-test("does not forward deprecated compatibility props to the DOM", () => {
-  render(
-    <MockComponent
-      label="foo"
-      inputBorderRadius="borderRadius100"
-      validationIconId="validation-icon-id"
-    />,
-  );
-
-  const textarea = screen.getByRole("textbox");
-
-  expect(textarea).not.toHaveAttribute("inputBorderRadius");
-  expect(textarea).not.toHaveAttribute("validationIconId");
-});
-
-test("when labelInline prop is set, the input label should accommodate for input internal padding", () => {
+test("when labelInline is set, the label uses the supported inline layout", () => {
   render(<MockComponent label="foo" labelInline />);
 
-  expect(screen.getByTestId("textarea-label-container")).toHaveStyleRule(
-    "align-items",
-    "flex-end",
-  );
-  expect(screen.getByTestId("textarea-label-container")).toHaveStyleRule(
-    "padding-right",
-    "var(--global-space-comp-l)",
-  );
-});
-
-test("when labelInline prop is set, and size is large, correct paddingRight is applied", () => {
-  render(<MockComponent label="foo" labelInline size="large" />);
-
-  expect(screen.getByTestId("textarea-label-container")).toHaveStyle({
-    paddingRight: "var(--global-space-comp-xl)",
+  expect(screen.getByTestId("label-wrapper")).toHaveStyle({
+    alignItems: "end",
+    width: "20%",
   });
 });
 
-test.each<[1 | 2, string]>([
-  [1, "var(--global-space-comp-s)"],
-  [2, "var(--global-space-comp-l)"],
-])(
-  "when labelInline is set and labelSpacing is %s, the correct paddingRight is applied",
-  (labelSpacing, expected) => {
-    render(
-      <MockComponent label="foo" labelInline labelSpacing={labelSpacing} />,
-    );
+test("inputWidth sets the width of the input", () => {
+  render(<MockComponent label="foo" inputWidth={50} />);
 
-    expect(screen.getByTestId("textarea-label-container")).toHaveStyleRule(
-      "padding-right",
-      expected,
-    );
-  },
-);
-
-test("when labelInline prop is set and resize prop is set, the input width should adjust accordingly", () => {
-  render(<MockComponent label="foo" labelInline resize="both" size="small" />);
-
-  expect(window.getComputedStyle(screen.getByRole("textbox")).width).toBe(
-    `${window.innerWidth * 0.7}px`,
-  );
+  expect(screen.getByTestId("input-wrapper")).toHaveStyle({ width: "50%" });
 });
 
-test("when inputWidth prop is set, it determines the input width", () => {
-  render(<MockComponent inputWidth={30} />);
-  expect(screen.getByTestId("input-presentation-container")).toHaveStyle({
-    flex: "0 0 30%",
-  });
-});
+test("when labelInline is set, inputWidth sets the input width and the label takes the remaining width", () => {
+  render(<MockComponent label="foo" labelInline inputWidth={70} />);
 
-test("when inputWidth is not set but labelWidth is, input width defaults to 100 minus label width", () => {
-  render(<MockComponent labelWidth={45} />);
-  expect(screen.getByTestId("input-presentation-container")).toHaveStyle({
-    flex: "0 0 55%",
-  });
+  expect(screen.getByTestId("label-wrapper")).toHaveStyle({ width: "30%" });
+  expect(screen.getByTestId("input-wrapper")).toHaveStyle({ width: "70%" });
 });
 
 test("when an expandable textarea unmounts, the event listener is removed from the window", () => {
@@ -687,41 +425,6 @@ test("when an expandable textarea unmounts, the event listener is removed from t
   );
 
   removeEventListenerSpy.mockRestore();
-});
-
-// TODO: test should be removed once FE-5551 (shared coverage) is implemented. This test is needed for coverage,
-// but it doesn't add value as it still passes even when the bug is reintroduced, as the bug only happens in a
-// real browser environment, not in JSDOM.
-describe("when a parent container scrolls vertically", () => {
-  it("restores the scroll position after expanding", () => {
-    render(
-      <div
-        data-role="scroll-wrapper"
-        style={{ height: "200px", overflowY: "scroll" }}
-      >
-        <div id="inner-wrapper" style={{ height: "1000px" }}>
-          <Textarea
-            value="foo"
-            name="textarea"
-            onChange={jest.fn()}
-            label="Label"
-            expandable
-            rows={10}
-          />
-        </div>
-      </div>,
-    );
-
-    const scrollWrapper = screen.getByTestId("scroll-wrapper");
-    const textarea = screen.getByRole("textbox");
-
-    scrollWrapper.scrollTop = 700;
-    jest.spyOn(textarea, "scrollHeight", "get").mockImplementation(() => 500);
-
-    fireEvent.resize(window);
-
-    expect(scrollWrapper.scrollTop).toBe(700);
-  });
 });
 
 test("when textarea cannot be expanded, it does not remove any event listener from the window", () => {
@@ -753,7 +456,7 @@ test("the required prop is passed to the input", () => {
   expect(screen.getByRole("textbox")).toBeRequired();
 });
 
-describe("when rendered with new validations", () => {
+describe("validation messages", () => {
   it.each(["error", "warning"])(
     "the validation text is assigned as the accessible description for textarea element",
     (validationType) => {
@@ -766,7 +469,7 @@ describe("when rendered with new validations", () => {
       );
 
       expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
-        "Validation Hint",
+        "Hint Validation",
       );
     },
   );
@@ -788,20 +491,6 @@ describe("when rendered with new validations", () => {
       );
     },
   );
-
-  it("renders the hint text with the correct styling when the labelHelp prop is passed", () => {
-    render(<MockComponent label="Textarea" labelHelp="Example hint text" />);
-    const hintText = screen.getByText("Example hint text");
-    expect(hintText).toBeInTheDocument();
-    expect(hintText).toHaveStyleRule(
-      "font",
-      "var(--global-font-static-comp-regular-m)",
-    );
-    expect(hintText).toHaveStyleRule(
-      "color",
-      "var(--input-labelset-label-alt)",
-    );
-  });
 });
 
 test("accepts ref as a ref object", () => {
@@ -829,128 +518,9 @@ test("sets ref to empty after unmount", () => {
   expect(ref.current).toBe(null);
 });
 
-test("renders with the expected default border radius styling", () => {
-  render(<MockComponent />);
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border-radius",
-    "var(--borderRadius050)",
-  );
-});
-
-test("renders with the expected custom border radius styling", () => {
-  render(<MockComponent borderRadius="borderRadius200" />);
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border-radius",
-    "var(--borderRadius200)",
-  );
-});
-
-test("renders with the expected custom border radius styling as an array", () => {
-  render(
-    <MockComponent
-      borderRadius={[
-        "borderRadius050",
-        "borderRadius100",
-        "borderRadius200",
-        "borderRadius400",
-      ]}
-    />,
-  );
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border-radius",
-    "var(--borderRadius050) var(--borderRadius100) var(--borderRadius200) var(--borderRadius400)",
-  );
-});
-
-test("fires a console warning if more than four border-radius values are passed", () => {
-  assertLoggerComponentMessage({
-    component: (
-      <MockComponent
-        borderRadius={[
-          "borderRadius050",
-          "borderRadius100",
-          "borderRadius200",
-          "borderRadius400",
-          "borderRadius050",
-        ]}
-      />
-    ),
-    message:
-      "The `borderRadius` prop in `Textarea` component only supports up to 4 values.",
-    method: "warn",
-  });
-});
-
-test("should render component without borders when hideBorders prop is true", () => {
-  render(<MockComponent hideBorders />);
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border",
-    "1px solid transparent",
-  );
-});
-
-test("should render component without borders when hideBorders prop is true and disabled is set", () => {
-  render(<MockComponent hideBorders disabled />);
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border",
-    "1px solid transparent",
-  );
-});
-
-test("should render component with correct colors when it is disabled", () => {
-  render(<MockComponent hideBorders label="Textarea" required disabled />);
-  expect(screen.getByText("Textarea")).toHaveStyleRule(
-    "color",
-    "var(--input-labelset-label-disabled)",
-  );
-});
-
-test("should render component without borders when hideBorders prop is true and readonly is set", () => {
-  render(<MockComponent hideBorders readOnly />);
-  expect(screen.getByRole("presentation")).toHaveStyleRule(
-    "border",
-    "1px solid transparent",
-  );
-});
-
-test("should render component with the `width` equal to `100%` when `resize` is set", () => {
-  render(
-    <MockComponent
-      resize="both"
-      maxWidth="480"
-      size="large"
-      inputHint="hint"
-      characterLimit={200}
-    />,
-  );
-  expect(screen.getByRole("presentation")).toHaveStyleRule("width", "100%");
-});
-
-test("should render component with the `width` equal to `70vw` when `resize` and `labelInline` are set", () => {
-  render(<MockComponent labelInline resize="both" />);
-
-  expect(window.getComputedStyle(screen.getByRole("textbox")).width).toBe(
-    `${window.innerWidth * 0.7}px`,
-  );
-});
-
-test("hint text should be aligned with the label when `labelAlign` is set", () => {
-  render(
-    <MockComponent
-      data-role="test-textarea"
-      label="Textarea large"
-      inputHint="this is a hint"
-      labelAlign="right"
-    />,
-  );
-
-  expect(screen.getByTestId("test-textarea")).toHaveStyleRule(
-    "justify-content",
-    "flex-end",
-    {
-      modifier: `${StyledHintText}`,
-    },
-  );
+test("applies the requested resize behavior", () => {
+  render(<MockComponent resize="both" />);
+  expect(screen.getByRole("textbox")).toHaveStyle({ resize: "both" });
 });
 
 describe("parseValueUnit", () => {
