@@ -123,6 +123,8 @@ const ModalRoot = ({
     content = children;
   }
 
+  // React 19 exposes ref in props passed by styled wrappers. Keep the modal
+  // manager's registration ref authoritative when spreading those props.
   return (
     <StyledModal
       data-component="modal"
@@ -132,8 +134,8 @@ const ModalRoot = ({
       transitionName="modal"
       transitionTime={MODAL__ANIMATION_DURATION}
       topModalOverride={topModalOverride}
-      ref={ref}
       {...rest}
+      ref={ref}
     >
       <TransitionGroup>
         {background && (
