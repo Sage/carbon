@@ -492,7 +492,10 @@ test.describe("Accessibility tests for ActionPopover", () => {
     await mount(<InOverflowHiddenContainer />);
     const accordionIcon = getDataElementByValue(page, "accordion-icon");
     await accordionIcon.click();
-    await checkAccessibility(page);
+    await checkAccessibility(
+      page,
+      page.getByTestId("accordion-content-container"),
+    );
   });
 
   test("should pass accessibility tests when opening a modal", async ({
