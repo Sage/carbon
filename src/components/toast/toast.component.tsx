@@ -159,7 +159,10 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
         return;
       }
 
-      timer.current = setTimeout(() => onDismiss(), +timeout);
+      const dismissalTimer = setTimeout(() => onDismiss(), +timeout);
+      timer.current = dismissalTimer;
+
+      return () => clearTimeout(dismissalTimer);
     }, [onDismiss, open, timeout]);
 
     useEffect(() => {
