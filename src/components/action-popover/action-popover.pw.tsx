@@ -84,7 +84,7 @@ test("should close opened submenu by keyboard event when another submenu is open
     .getByRole("listitem")
     .filter({ hasText: "Business Sub Menu Item" });
 
-  await businessItem.press("Enter");
+  await businessItem.getByRole("button", { name: /Business/ }).press("Enter");
 
   await expect(businessSubmenuItem).toBeVisible();
 
@@ -94,7 +94,7 @@ test("should close opened submenu by keyboard event when another submenu is open
     .getByRole("listitem")
     .filter({ hasText: "Email Sub Menu Item" });
 
-  await emailItem.click();
+  await emailItem.getByRole("button", { name: /Email/ }).click();
 
   await expect(emailSubmenuItem).toBeVisible();
 
