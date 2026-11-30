@@ -1,0 +1,26 @@
+name: Install React CI dependencies
+description: Install and verify a locked React 18 or 19 dependency tree
+inputs:
+  react-version:
+    description: React major version (18 or 19)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prepare React lockfile
+      shell: bash
+      env:
+        REACT_MAJOR: ${{ inputs.react-version }}
+      run: node .github/actions/install-react/configure-react.mjs prepare "$REACT_MAJOR"
+
+    - name: Install locked dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Verify installed React versions
+      shell: bash
+      env:
+        REACT_MAJOR: ${{ inputs.react-version }}
+      run: |
+        node .github/actions/install-react/configure-react.mjs verify "$REACT_MAJOR"
+        npm ls react react-dom @types/react @types/react-dom --depth=0
