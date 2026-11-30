@@ -39,51 +39,13 @@ import Loader from "carbon-react/lib/components/loader/__next__";
 
 The `Loader` component offers three loading types: `standalone` (default), `ring` and `star`.
 
-#### Standalone
-
-<Canvas of={LoaderStories.Standalone} />
-
-#### Ring
-
-<Canvas of={LoaderStories.Ring} />
-
-#### Star
-
-<Canvas of={LoaderStories.Star} />
+<Canvas of={LoaderStories.Playground} />
 
 ### Loader Variants
 
-#### Standalone variants
+Use the Playground controls to explore the available variants for each loader type.
 
-The `standalone` loader type comes with two variants: `typical` (default) and `ai`.
-
-#### Typical
-
-<Canvas of={LoaderStories.StandaloneTypicalVariant} />
-
-#### A.I.
-
-<Canvas of={LoaderStories.StandaloneAiVariant} />
-
-#### Ring variants
-
-The `ring` loader type comes with four variants: `stacked` (default), `inline`, `ai-stacked` and `ai-inline`.
-
-#### Stacked
-
-<Canvas of={LoaderStories.RingStackedVariant} />
-
-#### Inline
-
-<Canvas of={LoaderStories.RingInlineVariant} />
-
-#### A.I. Stacked
-
-<Canvas of={LoaderStories.RingAiStackedVariant} />
-
-#### A.I. Inline
-
-<Canvas of={LoaderStories.RingAiInlineVariant} />
+<Canvas of={LoaderStories.Playground} />
 
 ### Loader Sizes
 
@@ -120,33 +82,11 @@ You can use the `inverse` prop to render the Loader's standalone and ring types 
 
 <Canvas of={LoaderStories.RingAiInlineVariantInversed} />
 
-### Is Tracked
+### Tracked and state examples
 
-When the `isTracked` prop is set to `true`, the ring will become tracked, for specific use cases where wait/loading times are predictable.
+Use the Playground controls to explore tracked, success and error states, as well as animation time and motion settings.
 
-<Canvas of={LoaderStories.RingIsTracked} />
-
-#### Success State
-
-When the loader is tracked the prop `isSuccess` can be passed to display the success state
-
-<Canvas of={LoaderStories.SuccessState} />
-
-#### Error State
-
-When the loader is tracked the prop `isError` can be passed to display the error state
-
-<Canvas of={LoaderStories.ErrorState} />
-
-### Animation time
-
-The `animationTime` prop can also be set to any number, which will extend the animation time to that number in seconds.
-
-<Canvas of={LoaderStories.AnimationTime} />
-
-### Disable Motion
-
-<Canvas of={LoaderStories.DisabledMotion} />
+<Canvas of={LoaderStories.Playground} />
 
 ### Inside Buttons
 
