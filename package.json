@@ -199,7 +199,7 @@
     "lexical": "0.38.2",
     "lodash": "^4.17.21",
     "prop-types": "^15.8.1",
-    "react-day-picker": "~9.3.2",
+    "react-day-picker": "~9.4.4",
     "react-transition-group": "^4.4.5",
     "styled-system": "^5.1.5"
   },
