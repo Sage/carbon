@@ -1,7 +1,7 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useContext, useRef } from "react";
 import { type CSSProperties } from "styled-components";
 import { type TagProps } from "../../../__internal__/utils/helpers/tags";
-import guid from "../../../__internal__/utils/helpers/guid";
 import StyledOptionRow from "./option-row.style";
 import SelectListContext from "../__internal__/select-list/select-list.context";
 
@@ -61,7 +61,8 @@ const OptionRow = React.forwardRef(
     }: OptionRowProps,
     ref: React.ForwardedRef<HTMLTableRowElement>,
   ) => {
-    const internalIdRef = useRef(id || guid());
+    const hydrationId1 = useStableId();
+    const internalIdRef = useRef(id || hydrationId1);
 
     const handleClick = () => {
       if (disabled) {

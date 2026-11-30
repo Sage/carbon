@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { PaddingProps } from "styled-system";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
@@ -5,7 +6,6 @@ import { TableBorderSize, TableCellAlign } from "..";
 
 import StyledFlatTableHeader from "./flat-table-header.style";
 import { useStrictFlatTableContext } from "../__internal__/strict-flat-table.context";
-import guid from "../../../__internal__/utils/helpers/guid";
 import useTableCell from "../__internal__/use-table-cell";
 
 type SortType = "ascending" | "descending" | "none";
@@ -45,7 +45,8 @@ export const FlatTableHeader = ({
   ...rest
 }: FlatTableHeaderProps) => {
   const ref = useRef<HTMLTableCellElement>(null);
-  const internalId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(id || hydrationId1);
   const { colorTheme } = useStrictFlatTableContext();
   const { leftPosition, rightPosition, makeCellSticky } = useTableCell(
     internalId.current,

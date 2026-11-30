@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { MarginProps } from "styled-system";
 import tagComponent, {
@@ -7,7 +8,6 @@ import Fieldset from "../../../__internal__/fieldset/__next__/fieldset.component
 import { filterStyledSystemMarginProps } from "../../../style/utils";
 import { RadioButtonGroupProvider } from "../___internal___/radio-button-group.context";
 import StyledRadioButtonGroupContent from "./radio-button-group.style";
-import guid from "../../../__internal__/utils/helpers/guid";
 
 export interface RadioButtonGroupProps extends MarginProps, TagProps {
   /**
@@ -130,7 +130,8 @@ export const RadioButtonGroup = ({
   info,
   ...rest
 }: RadioButtonGroupProps) => {
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const uniqueId = id || internalId.current;
 
   return (

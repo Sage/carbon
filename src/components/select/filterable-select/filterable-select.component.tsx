@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import type {
   SelectOptionElement,
   SelectOptionProps,
@@ -14,7 +15,6 @@ import {
 import SelectTextbox, {
   FormInputPropTypes,
 } from "../__internal__/select-textbox";
-import guid from "../../../__internal__/utils/helpers/guid";
 import withFilter from "../__internal__/utils/with-filter.hoc";
 import StyledSelect from "../select.style";
 import SelectList, {
@@ -140,7 +140,8 @@ export const FilterableSelect = React.forwardRef<
     ref,
   ) => {
     const [activeDescendantId, setActiveDescendantId] = useState<string>("");
-    const selectListId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const selectListId = useRef(hydrationId1);
     const containerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
     const isMouseDownReported = useRef(false);
@@ -156,7 +157,8 @@ export const FilterableSelect = React.forwardRef<
       string | Record<string, unknown> | undefined
     >("");
     const [filterText, setFilterText] = useState("");
-    const inputId = useRef(id || guid());
+    const hydrationId2 = useStableId();
+    const inputId = useRef(id || hydrationId2);
     const { labelId } = useInputAccessibility({
       id: inputId.current,
       label,

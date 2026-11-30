@@ -1,5 +1,5 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
-import guid from "../utils/helpers/guid";
 
 interface TooltipProviderProps {
   /** The position to display the tooltip */
@@ -31,7 +31,8 @@ export const TooltipProvider = ({
   disabled,
   target,
 }: TooltipProviderProps) => {
-  const tooltipId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const tooltipId = useRef(hydrationId1);
 
   return (
     <TooltipContext.Provider

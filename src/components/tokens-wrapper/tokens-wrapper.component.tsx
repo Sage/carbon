@@ -1,6 +1,6 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import styled, { createGlobalStyle } from "styled-components";
-import guid from "../../__internal__/utils/helpers/guid";
 import TokensWrapperContext from "./__internal__/context";
 import STATIC_TOKENS_CSS from "./__internal__/static-tokens";
 import useModeSwitcher from "./__internal__/hooks/useModeSwitcher";
@@ -49,7 +49,8 @@ export const TokensWrapper = ({
   modeOverride,
   overrides,
 }: TokenWrapperProps) => {
-  const wrapperId = useRef<string>(guid());
+  const hydrationId1 = useStableId();
+  const wrapperId = useRef<string>(hydrationId1);
   const modePreference = useModeSwitcher(modeOverride);
   const { current: wrapperIdValue } = wrapperId;
 

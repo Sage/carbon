@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, { useContext, useRef, useEffect, ReactNode } from "react";
 import { MarginProps } from "styled-system";
@@ -12,7 +13,6 @@ import CheckboxGroupContext from "./__internal__/checkbox-group.context";
 
 import ErrorBorder from "../../__internal__/error-border/error-border.style";
 import ValidationMessage from "../../__internal__/validation-message/__next__";
-import guid from "../../__internal__/utils/helpers/guid";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import FieldsetContext from "../fieldset/__internal__/fieldset.context";
 import type { CheckboxSizes } from "./checkbox-group/checkbox-group.component";
@@ -146,7 +146,8 @@ export const Checkbox = React.forwardRef(
     }: CheckboxProps,
     ref: React.ForwardedRef<HTMLInputElement>,
   ) => {
-    const internalId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const internalId = useRef(hydrationId1);
     const internalInputRef = useRef<HTMLInputElement | null>(null);
     const uniqueId = id || internalId.current;
 

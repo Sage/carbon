@@ -1,6 +1,6 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import getInertProps from "../../../__internal__/utils/helpers/get-inert-props";
 import React, { useContext, useRef } from "react";
-import guid from "../../../__internal__/utils/helpers/guid";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import StyledOption from "./option.style";
 import SelectListContext from "../__internal__/select-list/select-list.context";
@@ -89,7 +89,8 @@ const Option = React.forwardRef(
   ) => {
     const selectListContext = useContext(SelectListContext);
     let isSelected = selectListContext.currentOptionsListIndex === index;
-    const internalIdRef = useRef(id || guid());
+    const hydrationId1 = useStableId();
+    const internalIdRef = useRef(id || hydrationId1);
     const {
       variant: _variant,
       borderColor: _borderColor,

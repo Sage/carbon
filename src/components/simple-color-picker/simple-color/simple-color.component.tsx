@@ -1,6 +1,6 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 
-import guid from "../../../__internal__/utils/helpers/guid";
 import tagComponent from "../../../__internal__/utils/helpers/tags/tags";
 import {
   StyledSimpleColor,
@@ -53,7 +53,8 @@ export const SimpleColor = React.forwardRef<HTMLInputElement, SimpleColorProps>(
       ...rest
     } = props;
 
-    const { current: inputId } = useRef(id || guid());
+    const hydrationId1 = useStableId();
+    const { current: inputId } = useRef(id || hydrationId1);
 
     return (
       <StyledSimpleColor

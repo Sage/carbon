@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import type {
   SelectOptionElement,
   SelectOptionProps,
@@ -17,7 +18,6 @@ import {
 import SelectTextbox, {
   FormInputPropTypes,
 } from "../__internal__/select-textbox";
-import guid from "../../../__internal__/utils/helpers/guid";
 import withFilter from "../__internal__/utils/with-filter.hoc";
 import SelectList, {
   ListPlacement,
@@ -139,8 +139,10 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     ref,
   ) => {
     const [activeDescendantId, setActiveDescendantId] = useState<string>("");
-    const selectListId = useRef(guid());
-    const accessibilityLabelId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const selectListId = useRef(hydrationId1);
+    const hydrationId2 = useStableId();
+    const accessibilityLabelId = useRef(hydrationId2);
     const containerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
     const isInputFocused = useRef(false);
@@ -156,7 +158,8 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     >("");
     const [filterText, setFilterText] = useState("");
     const [placeholderOverride, setPlaceholderOverride] = useState<string>();
-    const inputId = useRef(id || guid());
+    const hydrationId3 = useStableId();
+    const inputId = useRef(id || hydrationId3);
     const { labelId } = useInputAccessibility({
       id: inputId.current,
       label,

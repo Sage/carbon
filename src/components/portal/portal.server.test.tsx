@@ -6,3 +6,8 @@ test("when rendering `Portal` component in a server-side environment, a React po
   const view = renderToString(<Portal>Hello world</Portal>);
   expect(view).not.toMatch(/Hello world/);
 });
+
+test("reproduces its generated entrance ID across server renders", () => {
+  const render = () => renderToString(<Portal>Content</Portal>);
+  expect(render()).toBe(render());
+});

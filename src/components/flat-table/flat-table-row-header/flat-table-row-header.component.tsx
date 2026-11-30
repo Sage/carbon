@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useCallback, useRef } from "react";
 import { PaddingProps } from "styled-system";
 import { TableBorderSize, TableCellAlign } from "..";
@@ -7,7 +8,6 @@ import {
   StyledFlatTableRowHeader,
   StyledFlatTableRowHeaderContent,
 } from "./flat-table-row-header.style";
-import guid from "../../../__internal__/utils/helpers/guid";
 import tagComponent, {
   TagProps,
 } from "../../../__internal__/utils/helpers/tags/tags";
@@ -52,7 +52,8 @@ export const FlatTableRowHeader = ({
   id,
   ...rest
 }: FlatTableRowHeaderProps) => {
-  const internalId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(id || hydrationId1);
 
   const {
     leftPosition,

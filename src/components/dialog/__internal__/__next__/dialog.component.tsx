@@ -1,3 +1,4 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, {
   useRef,
   useImperativeHandle,
@@ -25,7 +26,6 @@ import Modal, { ModalProps } from "../../../../__internal__/modal";
 import FullScreenHeading from "../../../../__internal__/full-screen-heading";
 
 import FocusTrap from "../../../../__internal__/focus-trap";
-import createGuid from "../../../../__internal__/utils/helpers/guid";
 import tagComponent, {
   TagProps,
 } from "../../../../__internal__/utils/helpers/tags";
@@ -202,8 +202,10 @@ export const Dialog = forwardRef<DialogHandle, DialogProps>(
     const headingRef = useRef(null);
     const titleRef = useRef(null);
     const footerRef = useRef<HTMLDivElement>(null);
-    const { current: titleId } = useRef(createGuid());
-    const { current: subtitleId } = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const { current: titleId } = useRef(hydrationId1);
+    const hydrationId2 = useStableId();
+    const { current: subtitleId } = useRef(hydrationId2);
 
     const isTopModal = useModalAria(containerRef);
 

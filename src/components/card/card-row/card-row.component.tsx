@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { PaddingProps } from "styled-system";
 import { filterStyledSystemPaddingProps } from "../../../style/utils";
@@ -6,7 +7,6 @@ import tagComponent, {
   TagProps,
 } from "../../../__internal__/utils/helpers/tags/tags";
 import { useCardContext } from "../__internal__/card.context";
-import guid from "../../../__internal__/utils/helpers/guid";
 
 export interface CardRowProps extends PaddingProps, TagProps {
   /** Child nodes */
@@ -16,7 +16,8 @@ export interface CardRowProps extends PaddingProps, TagProps {
 /** @deprecated `CardRow` has been deprecated. */
 const CardRow = ({ children, ...rest }: CardRowProps) => {
   const { spacing } = useCardContext();
-  const id = useRef(guid());
+  const hydrationId1 = useStableId();
+  const id = useRef(hydrationId1);
 
   return (
     <StyledCardRow

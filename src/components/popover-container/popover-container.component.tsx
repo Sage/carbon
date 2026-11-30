@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, {
@@ -25,7 +26,6 @@ import {
 } from "./popover-container.style";
 import Icon from "../icon";
 import Popover from "../../__internal__/popover";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import { filterStyledSystemPaddingProps } from "../../style/utils";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
 import Events from "../../__internal__/utils/helpers/events";
@@ -287,7 +287,8 @@ export const PopoverContainer = forwardRef<
     const [popoverReference, setPopoverReference] =
       useState<HTMLDivElement | null>(null);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
-    const guid = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const guid = useRef(hydrationId1);
     const popoverContentNodeRef = useRef<HTMLDivElement>(null);
     const popoverContainerId = title
       ? `PopoverContainer_${guid.current}`

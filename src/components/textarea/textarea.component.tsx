@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   useRef,
@@ -20,7 +21,6 @@ import {
   InputGroupContext,
 } from "../../__internal__/input-behaviour";
 import InputIconToggle from "../../__internal__/input-icon-toggle";
-import guid from "../../__internal__/utils/helpers/guid";
 import StyledTextarea, {
   StyledTextareaFieldLine,
   StyledTextareaInput,
@@ -289,7 +289,8 @@ export const Textarea = React.forwardRef(
       getDefaultMinHeightBySize(size),
     );
 
-    const { current: id } = useRef(idProp || guid());
+    const hydrationId1 = useStableId();
+    const { current: id } = useRef(idProp || hydrationId1);
 
     const internalRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -457,7 +458,8 @@ export const Textarea = React.forwardRef(
 
     const hasIconInside = !!(inputIcon || (validationId && !validationOnLabel));
 
-    const hintId = useRef(guid());
+    const hydrationId2 = useStableId();
+    const hintId = useRef(hydrationId2);
     const inputHintId = inputHint ? hintId.current : undefined;
 
     const describedByArray = validationMessagePositionTop

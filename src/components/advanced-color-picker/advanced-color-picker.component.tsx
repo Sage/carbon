@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { MarginProps } from "styled-system";
 import {
@@ -10,7 +11,6 @@ import {
 import { SimpleColorPicker, SimpleColor } from "../simple-color-picker";
 import Events from "../../__internal__/utils/helpers/events";
 import { filterStyledSystemMarginProps } from "../../style/utils";
-import guid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import { Dt, Dd } from "../definition-list";
 import { ModalProps } from "../../__internal__/modal";
@@ -89,7 +89,8 @@ export const AdvancedColorPicker = ({
   const [selectedColorRef, setSelectedColorRef] =
     useState<HTMLInputElement | null>(null);
 
-  const descriptionId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const descriptionId = useRef(hydrationId1);
   const l = useLocale();
 
   const simpleColorPickerData = useRef<{

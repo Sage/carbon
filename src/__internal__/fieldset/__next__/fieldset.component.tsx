@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 /**
  * Internal Fieldset component used as base for any grouped inputs.
  *
@@ -16,7 +17,6 @@ import {
 import ErrorBorder from "../../error-border/error-border.style";
 import ValidationMessage from "../../validation-message/__next__";
 import HintText from "../../hint-text";
-import guid from "../../utils/helpers/guid";
 import { filterStyledSystemMarginProps } from "../../../style/utils";
 
 export interface FieldsetProps extends MarginProps {
@@ -61,7 +61,8 @@ const Fieldset = ({
   size = "medium",
   ...rest
 }: FieldsetProps) => {
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const uniqueId = id || internalId.current;
 
   const legendHintId = legendHint ? `${uniqueId}-hint` : undefined;

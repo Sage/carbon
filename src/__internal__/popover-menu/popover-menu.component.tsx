@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useEffect,
@@ -19,7 +20,6 @@ import {
   setFocus,
   type TypeaheadHandler,
 } from "./hooks";
-import guid from "../utils/helpers/guid";
 import {
   PopoverMenuContext,
   PopoverMenuContextProps,
@@ -458,7 +458,8 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const internalListRef = useRef<HTMLUListElement | null>(null);
   const combinedListRef = combineRefs(listRef, internalListRef);
-  const listId = useRef(id ?? `popover-menu-wrapper-${guid()}`);
+  const hydrationId1 = useStableId();
+  const listId = useRef(id ?? `popover-menu-wrapper-${hydrationId1}`);
   const menuTreeId = parentMenuTreeId ?? listId.current;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const combinedWrapperRef = combineRefs(wrapperRef, ref);

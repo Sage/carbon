@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   useRef,
   forwardRef,
@@ -21,7 +22,6 @@ import {
 } from "../../style/utils";
 import useChildButtons from "../../hooks/__internal__/useChildButtons";
 import useAdaptiveSidebarModalFocus from "../../hooks/__internal__/useAdaptiveSidebarModalFocus";
-import guid from "../../__internal__/utils/helpers/guid";
 import { PopoverMenu } from "../../__internal__/popover-menu";
 import combineRefs from "../../__internal__/utils/helpers/combine-refs";
 import MultiActionButtonContext from "./__internal__/multi-action-button.context";
@@ -95,7 +95,8 @@ export const MultiActionButton = forwardRef<
   ) => {
     const buttonRef = useRef<HTMLButtonElement>(null);
     const { isInTable } = useContext(TableBodyContext);
-    const submenuId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const submenuId = useRef(hydrationId1);
 
     useImperativeHandle<MultiActionButtonHandle, MultiActionButtonHandle>(
       ref,

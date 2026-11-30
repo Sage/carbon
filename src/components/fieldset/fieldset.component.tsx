@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { MarginProps } from "styled-system";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
@@ -12,7 +13,6 @@ import FieldsetContext from "./__internal__/fieldset.context";
 import ErrorBorder from "../../__internal__/error-border/error-border.style";
 import ValidationMessage from "../../__internal__/validation-message/__next__";
 import HintText from "../../__internal__/hint-text";
-import guid from "../../__internal__/utils/helpers/guid";
 import useRegisterValidationToTabs from "../../hooks/__internal__/useRegisterValidationToTabs/useRegisterValidationToTabs";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 
@@ -55,7 +55,8 @@ export const Fieldset = ({
   orientation = "vertical",
   ...rest
 }: FieldsetProps) => {
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const uniqueId = id || internalId.current;
 
   const legendHintId = legendHint ? `${uniqueId}-hint` : undefined;

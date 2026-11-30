@@ -1,3 +1,4 @@
+import useStableId from "../../../../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useEffect,
@@ -30,7 +31,6 @@ import ResultsAnnouncement from "../../../../../__internal__/results-announcemen
 import useLocale from "../../../../../hooks/__internal__/useLocale";
 import useModalManager from "../../../../../hooks/__internal__/useModalManager";
 import isExpectedOption from "../../utils/is-expected-option";
-import guid from "../../../../../__internal__/utils/helpers/guid";
 import useSelectListVirtualization, {
   type SelectVirtualRow,
 } from "./use-select-list-virtualization";
@@ -317,7 +317,8 @@ const SelectList = ({
     return () => list.removeEventListener("scroll", handleScroll);
   }, [open, onListScrollBottom]);
 
-  const listId = useRef(id ?? `select-list-${guid()}`).current;
+  const hydrationId1 = useStableId();
+  const listId = useRef(id ?? `select-list-${hydrationId1}`).current;
   const groups = useMemo(
     () => buildOptionGroups(children, selectedValue),
     [children, selectedValue],

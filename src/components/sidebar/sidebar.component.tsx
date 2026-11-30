@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, { useRef, RefObject } from "react";
 import { PaddingProps, WidthProps } from "styled-system";
@@ -8,7 +9,6 @@ import Button from "../button/__next__";
 import FocusTrap from "../../__internal__/focus-trap";
 import SidebarHeader, { SidebarSubHeader } from "./__internal__/sidebar-header";
 import SidebarContent from "./__internal__/sidebar-content";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import { filterStyledSystemPaddingProps } from "../../style/utils";
 import tagComponent, {
@@ -187,8 +187,10 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
       useMediaQuery(`screen and (max-width: ${smallScreenBreakpoint})`),
     );
 
-    const { current: headerId } = useRef<string>(createGuid());
-    const { current: subHeaderId } = useRef<string>(createGuid());
+    const hydrationId1 = useStableId();
+    const { current: headerId } = useRef<string>(hydrationId1);
+    const hydrationId2 = useStableId();
+    const { current: subHeaderId } = useRef<string>(hydrationId2);
 
     const sidebarRef = useRef<HTMLDivElement | null>(null);
 

@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import type {
   SelectOptionElement,
   SelectOptionProps,
@@ -28,7 +29,6 @@ import NextSelectList, {
   SelectListOnSelectData,
 } from "../__internal__/select-list/__next__";
 import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
-import guid from "../../../__internal__/utils/helpers/guid";
 import getNextChildByText from "../__internal__/utils/get-next-child-by-text";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
 import isNavigationKey from "../__internal__/utils/is-navigation-key";
@@ -220,7 +220,8 @@ export const SimpleSelect = React.forwardRef<
     },
     ref,
   ) => {
-    const selectListId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const selectListId = useRef(hydrationId1);
     const containerRef = useRef<HTMLDivElement>(null);
     const filterTimer = useRef<number | undefined>(undefined);
     const isMouseDownReported = useRef<boolean>(undefined);
@@ -233,7 +234,8 @@ export const SimpleSelect = React.forwardRef<
     const [selectedValue, setSelectedValue] = useState<
       string | Record<string, unknown> | undefined
     >(value);
-    const inputId = useRef(id || guid());
+    const hydrationId2 = useStableId();
+    const inputId = useRef(id || hydrationId2);
     const { labelId } = useInputAccessibility({
       id: inputId.current,
       label,

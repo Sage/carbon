@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { MarginProps } from "styled-system";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
@@ -9,7 +10,6 @@ import Events from "../../__internal__/utils/helpers/events";
 import { TooltipContext } from "../../__internal__/tooltip-provider";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import { TooltipPositions } from "../tooltip/tooltip.config";
-import guid from "../../__internal__/utils/helpers/guid";
 
 /**
  * @deprecated The `Help` component has been deprecated and will be removed in a future release. There is no
@@ -72,7 +72,8 @@ export const Help = ({
   type = "help",
   ...rest
 }: HelpProps): React.JSX.Element => {
-  const defaultTooltipId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const defaultTooltipId = useRef(hydrationId1);
   const helpElement = useRef<HTMLDivElement>(null);
   const [isTooltipVisible, updateTooltipVisible] = useState(false);
   const { helpAriaLabel } = useContext(TooltipContext);

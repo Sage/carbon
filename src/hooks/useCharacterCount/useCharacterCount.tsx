@@ -1,6 +1,6 @@
+import useStableId from "../__internal__/useStableId";
 import React, { useMemo, useRef, useEffect, useState } from "react";
 import CharacterCount from "../../__internal__/character-count";
-import guid from "../../__internal__/utils/helpers/guid";
 import useDebounce from "../__internal__/useDebounce";
 
 const useCharacterCount = (
@@ -26,7 +26,8 @@ const useCharacterCount = (
     }
   }, [value, characterLimit, updateDebouncedValue]);
 
-  const hintId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const hintId = useRef(hydrationId1);
   const isOverLimit = useMemo(() => {
     if (value && isCharacterLimitValid) {
       return value.length > characterLimit;

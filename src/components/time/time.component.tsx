@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useImperativeHandle,
@@ -9,7 +10,6 @@ import { MarginProps } from "styled-system";
 import { ValidationProps } from "../../__internal__/validations";
 import { TagProps } from "../../__internal__/utils/helpers/tags";
 import { Sizes } from "../../__internal__/legacy-input/input-presentation.component";
-import guid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import tagComponent from "../../__internal__/utils/helpers/tags/tags";
 import { filterStyledSystemMarginProps } from "../../style/utils";
@@ -151,8 +151,10 @@ const Time = React.forwardRef<TimeHandle, TimeProps>(
       error: minutesError,
       warning: minutesWarning,
     } = minutesInputProps;
-    const internalHrsId = useRef(hoursInputId || guid());
-    const internalMinsId = useRef(minutesInputId || guid());
+    const hydrationId1 = useStableId();
+    const internalHrsId = useRef(hoursInputId || hydrationId1);
+    const hydrationId2 = useStableId();
+    const internalMinsId = useRef(minutesInputId || hydrationId2);
     const internalId = useRef(
       `${internalHrsId.current}-${internalMinsId.current}`,
     );

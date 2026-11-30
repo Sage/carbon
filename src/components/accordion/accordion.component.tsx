@@ -1,9 +1,9 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { SpaceProps } from "styled-system";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
 
 import useResizeObserver from "../../hooks/__internal__/useResizeObserver";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import Events from "../../__internal__/utils/helpers/events";
 import {
   StyledAccordionContainer,
@@ -224,7 +224,8 @@ export const Accordion = React.forwardRef<
       [handleKeyboardAccessibility, index, toggleAccordion],
     );
 
-    const guid = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const guid = useRef(hydrationId1);
     const accordionId = id || `Accordion_${guid.current}`;
     const headerId = `AccordionHeader_${guid.current}`;
     const contentId = `AccordionContent_${guid.current}`;

@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import combineRefs from "../../__internal__/utils/helpers/combine-refs";
 import React, {
   useState,
@@ -14,7 +15,6 @@ import { ValidationProps } from "../../__internal__/validations";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import StyledNumeralDate from "./numeral-date.style";
 import TextInput from "../textbox/__internal__/__next__";
-import guid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import Locale from "../../locales/locale";
 import Fieldset from "../../__internal__/fieldset/__next__/fieldset.component";
@@ -349,8 +349,16 @@ export const NumeralDate = forwardRef<NumeralDateHandle, NumeralDateProps>(
   ) => {
     const locale = useLocale();
 
-    const { current: uniqueId } = useRef(id || guid());
-    const defaultInputIds = useRef({ dd: guid(), mm: guid(), yyyy: guid() });
+    const hydrationId1 = useStableId();
+    const { current: uniqueId } = useRef(id || hydrationId1);
+    const hydrationId2 = useStableId();
+    const hydrationId3 = useStableId();
+    const hydrationId4 = useStableId();
+    const defaultInputIds = useRef({
+      dd: hydrationId2,
+      mm: hydrationId3,
+      yyyy: hydrationId4,
+    });
 
     const actualInputIds = {
       dd: inputIds?.day ?? defaultInputIds.current.dd,

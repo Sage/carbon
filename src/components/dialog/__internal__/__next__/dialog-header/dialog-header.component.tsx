@@ -1,10 +1,10 @@
+import useStableId from "../../../../../hooks/__internal__/useStableId";
 import React, { forwardRef, useRef, useContext } from "react";
 import { StyledSubtitle } from "../dialog.style";
 import Box from "../../../../box";
 import Icon, { IconColor } from "../../../../icon";
 import { IconType } from "../../../../icon/icon-type";
 import Typography from "../../../../typography";
-import createGuid from "../../../../../__internal__/utils/helpers/guid";
 
 /** @internal Context for passing IDs from Dialog to DialogHeader */
 export const DialogHeadingStatusContext = React.createContext<{
@@ -67,8 +67,10 @@ const DialogHeadingStatus: DialogHeadingStatusComponent = forwardRef<
   const context = useContext(DialogHeadingStatusContext);
 
   // Always call hooks unconditionally at the top level
-  const generatedTitleId = useRef(context?.titleId || createGuid()).current;
-  const generatedSubtitleId = useRef(createGuid()).current;
+  const hydrationId1 = useStableId();
+  const generatedTitleId = useRef(context?.titleId || hydrationId1).current;
+  const hydrationId2 = useStableId();
+  const generatedSubtitleId = useRef(hydrationId2).current;
 
   // Use context IDs if available, otherwise use generated ones
   const titleId = context?.titleId || generatedTitleId;

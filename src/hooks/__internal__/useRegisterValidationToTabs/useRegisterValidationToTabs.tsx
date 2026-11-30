@@ -1,10 +1,13 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { getWindow } from "../../../__internal__/dom/globals";
 import type {
   TabsContextProps,
   TabContextProps,
 } from "../../../components/tabs/__next__/tabs.types";
 import { TabsContext } from "../../../components/tabs/__next__/tabs.context";
 import { TabContext } from "../../../components/tabs/__next__/tab.context";
+
+const useIsomorphicLayoutEffect = getWindow() ? useLayoutEffect : useEffect;
 
 const useRegisterValidationToTabs = (
   error: boolean,
@@ -16,7 +19,7 @@ const useRegisterValidationToTabs = (
   const { setErrors, setWarnings } = useContext<TabsContextProps>(TabsContext);
   const { tabId } = useContext<TabContextProps>(TabContext);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     isMounted.current = true;
 
     return () => {

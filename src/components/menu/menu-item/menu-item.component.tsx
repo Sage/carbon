@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, {
   useRef,
   useEffect,
@@ -28,7 +29,6 @@ import Submenu from "../__internal__/submenu/submenu.component";
 import SubmenuContext, {
   SubmenuContextProps,
 } from "../__internal__/submenu/submenu.context";
-import guid from "../../../__internal__/utils/helpers/guid";
 import Icon, { IconType } from "../../icon";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import MenuItemVariantContext from "../__internal__/menu-item-variant.context";
@@ -184,7 +184,8 @@ export const MenuItem = forwardRef<
       "You should not pass `children` when `submenu` is an empty string",
     );
 
-    const menuItemId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const menuItemId = useRef(hydrationId1);
 
     const {
       inFullscreenView,
