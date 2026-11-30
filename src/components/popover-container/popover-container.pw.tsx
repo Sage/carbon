@@ -100,10 +100,11 @@ test.describe("Check props of Popover Container component", () => {
       const openButton = page.getByRole("button");
       await openButton.click();
 
-      const popoverTitle = page.getByText("Cover Button");
-      await popoverTitle.waitFor();
+      const popoverContainer = page.getByRole("dialog", {
+        name: "Cover Button",
+      });
 
-      await checkAccessibility(page);
+      await checkAccessibility(page, popoverContainer);
     });
   });
 });
