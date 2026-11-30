@@ -247,3 +247,57 @@ test("should maintain the state of any child items if items are added or removed
 
   jest.useRealTimers();
 });
+
+test("preserves keyed item state when items before the last item are reordered", async () => {
+  const StatefulItem = ({ name }: { name: string }) => {
+    const [count, setCount] = useState(0);
+    return (
+      <MenuItem onClick={() => setCount((value) => value + 1)}>
+        {name} - {count}
+      </MenuItem>
+    );
+  };
+  const renderMenu = (names: string[]) => (
+    <CarbonProvider>
+      <Menu>
+        <MenuFullscreen isOpen onClose={() => {}}>
+          {names.map((name) => (
+            <StatefulItem key={name} name={name} />
+          ))}
+        </MenuFullscreen>
+      </Menu>
+    </CarbonProvider>
+  );
+  const user = userEvent.setup();
+  const { rerender } = render(renderMenu(["Alpha", "Beta", "Gamma"]));
+  await user.click(screen.getByRole("button", { name: "Alpha - 0" }));
+
+  rerender(renderMenu(["Beta", "Alpha", "Gamma"]));
+
+  expect(screen.getByRole("button", { name: "Alpha - 1" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Beta - 0" })).toBeInTheDocument();
+  expect(
+    screen
+      .getAllByRole("button")
+      .slice(1)
+      .map((item) => item.textContent),
+  ).toEqual(["Beta - 0", "Alpha - 1", "Gamma - 0"]);
+});
+
+test("renders text and numeric children with dividers", () => {
+  render(
+    <CarbonProvider>
+      <Menu>
+        <MenuFullscreen isOpen onClose={() => {}}>
+          {"Section"}
+          {0}
+          <MenuItem href="#">Last item</MenuItem>
+        </MenuFullscreen>
+      </Menu>
+    </CarbonProvider>,
+  );
+
+  expect(screen.getByRole("dialog")).toHaveTextContent("Section0Last item");
+  expect(screen.getByRole("link", { name: "Last item" })).toBeInTheDocument();
+  expect(screen.getAllByTestId("divider")).toHaveLength(2);
+});
