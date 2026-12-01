@@ -143,7 +143,7 @@ test("allows consumers to override DayPicker renderers", async () => {
     "custom-calendar",
   );
   screen
-    .getAllByRole("cell")
+    .getAllByRole("gridcell")
     .forEach((day) => expect(day).not.toHaveClass("undefined"));
   expect(screen.getByText("Custom footer")).toBeVisible();
   expect(screen.getAllByTestId("custom-weekday")).toHaveLength(7);

@@ -7,6 +7,7 @@ import {
   ToastWhenOtherModalRenders,
   ToastWithConditionalContent,
   ToastAllAlign,
+  ToastTimeoutUnmount,
 } from "./components.test-pw";
 import {
   toastComponent,
@@ -45,6 +46,7 @@ test.describe("Toast component", () => {
   test("should close by pressing ESC key", async ({ mount, page }) => {
     await mount(<ToastComponent />);
 
+    await expect(toastComponent(page)).toBeFocused();
     await page.keyboard.press("Escape");
 
     await expect(toastComponent(page)).toBeHidden();
@@ -215,7 +217,7 @@ test.describe("check events for Toast component", () => {
       />,
     );
     await closeIconButton(page).click();
-    expect(callbackCount).toBe(1);
+    await expect.poll(() => callbackCount).toBe(1);
   });
 
   test("should call onDismiss callback when a ESC event is triggered", async ({
@@ -230,10 +232,11 @@ test.describe("check events for Toast component", () => {
         }}
       />,
     );
+    await expect(toastComponent(page)).toBeFocused();
     await page.keyboard.press("Escape");
 
     await expect(page.getByText("Toast")).toBeHidden();
-    expect(callbackCount).toBe(1);
+    await expect.poll(() => callbackCount).toBe(1);
   });
 });
 
@@ -297,4 +300,17 @@ test.describe("Accessibility tests for Toast component", () => {
     // check accessibility when first toast is open and has defined content
     await checkAccessibility(page, toastComponent(page));
   });
+});
+
+test("cancels a pending dismissal when Toast unmounts in Strict Mode", async ({
+  mount,
+  page,
+}) => {
+  await page.clock.install();
+  await mount(<ToastTimeoutUnmount />);
+  await page.getByRole("button", { name: "Unmount toast" }).click();
+  await page.clock.fastForward(60001);
+  await expect(
+    page.getByRole("status", { name: "Dismissal count" }),
+  ).toHaveText("0");
 });

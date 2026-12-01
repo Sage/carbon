@@ -1,10 +1,10 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useEffect, useRef, useContext, useState } from "react";
 import styled, { css } from "styled-components";
 
 import SafePortal from "./__internal__/safe-portal";
 import StyledPortalEntrance from "./portal.style";
 
-import guid from "../../__internal__/utils/helpers/guid";
 import applyBaseTheme from "../../style/themes/apply-base-theme";
 import CarbonScopedTokensProvider from "../../style/design-tokens/carbon-scoped-tokens-provider/carbon-scoped-tokens-provider.component";
 import TokensWrapperContext from "../tokens-wrapper/__internal__/context/tokens-wrapper.context";
@@ -46,7 +46,8 @@ export const Portal = ({
   onReposition,
   inertOptOut,
 }: PortalProps) => {
-  const { current: internalId } = useRef(guid());
+  const hydrationId1 = useStableId();
+  const { current: internalId } = useRef(hydrationId1);
   const id = externalId ?? internalId;
   const entranceRef = useRef<HTMLDivElement>(null);
   const { wrapperId } = useContext(TokensWrapperContext);

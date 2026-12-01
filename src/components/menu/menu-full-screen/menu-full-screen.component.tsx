@@ -69,10 +69,10 @@ const MenuFullscreenRoot = ({
     flattenedChildren.map((child, index) => {
       if (index < flattenedChildren.length - 1) {
         return (
-          <>
+          <React.Fragment key={React.isValidElement(child) ? child.key : index}>
             {child}
             <MenuDivider data-role="divider" />
-          </>
+          </React.Fragment>
         );
       }
 

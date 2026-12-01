@@ -1,3 +1,4 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, {
   useRef,
   useImperativeHandle,
@@ -25,7 +26,6 @@ import Modal, { ModalProps } from "../../../../__internal__/modal";
 import FullScreenHeading from "../../../../__internal__/full-screen-heading";
 
 import FocusTrap from "../../../../__internal__/focus-trap";
-import createGuid from "../../../../__internal__/utils/helpers/guid";
 import tagComponent, {
   TagProps,
 } from "../../../../__internal__/utils/helpers/tags";
@@ -83,11 +83,14 @@ export interface DialogProps extends ModalProps, TagProps {
   /* Disables the focus trap when the dialog is open */
   disableFocusTrap?: boolean;
   /** an optional array of refs to containers whose content should also be reachable by tabbing from the dialog */
-  focusableContainers?: RefObject<HTMLElement>[];
+  focusableContainers?: Readonly<RefObject<HTMLElement | null>>[];
   /** Optional selector to identify the focusable elements, if not provided a default selector is used */
   focusableSelectors?: string;
   /** Optional reference to an element meant to be focused on open */
-  focusFirstElement?: RefObject<HTMLElement> | HTMLElement | null;
+  focusFirstElement?:
+    | Readonly<RefObject<HTMLElement | null>>
+    | HTMLElement
+    | null;
   /** Footer content to be rendered at the bottom of the dialog */
   footer?: React.ReactNode;
   /** Change the background color of the content to grey */
@@ -199,8 +202,10 @@ export const Dialog = forwardRef<DialogHandle, DialogProps>(
     const headingRef = useRef(null);
     const titleRef = useRef(null);
     const footerRef = useRef<HTMLDivElement>(null);
-    const { current: titleId } = useRef(createGuid());
-    const { current: subtitleId } = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const { current: titleId } = useRef(hydrationId1);
+    const hydrationId2 = useStableId();
+    const { current: subtitleId } = useRef(hydrationId2);
 
     const isTopModal = useModalAria(containerRef);
 

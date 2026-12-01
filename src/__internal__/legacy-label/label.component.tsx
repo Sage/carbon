@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useState, useContext, useRef } from "react";
 import { TooltipPositions } from "../../components/tooltip/tooltip.config";
 import Help from "../../components/help";
@@ -11,7 +12,6 @@ import StyledIconWrapper from "./icon-wrapper.style";
 import { InputContext, InputGroupContext } from "../input-behaviour";
 import { ValidationProps } from "../validations";
 import { IconType } from "../../components/icon";
-import createGuid from "../../__internal__/utils/helpers/guid";
 
 export interface LabelProps
   extends ValidationProps,
@@ -96,7 +96,8 @@ export const Label = ({
   const { onMouseEnter, onMouseLeave } = useContext(InputContext);
   const { onMouseEnter: onGroupMouseEnter, onMouseLeave: onGroupMouseLeave } =
     useContext(InputGroupContext);
-  const guid = useRef(createGuid());
+  const hydrationId1 = useStableId();
+  const guid = useRef(hydrationId1);
 
   const handleMouseEnter = () => {
     if (onMouseEnter) onMouseEnter();

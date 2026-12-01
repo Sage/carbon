@@ -25,6 +25,8 @@ test.describe("Time component", () => {
     mount,
     page,
   }) => {
+    // Run each deferred blur check before moving focus again.
+    await page.clock.install();
     let count = 0;
     const onBlurCb = () => {
       count += 1;
@@ -39,16 +41,20 @@ test.describe("Time component", () => {
     await hoursInput.focus();
     await page.keyboard.press("Tab");
     await expect(minutesInput).toBeFocused();
+    await page.clock.runFor(1);
     expect(count).toBe(0);
     await page.keyboard.press("Tab");
     await expect(minutesInput).not.toBeFocused();
-    expect(count).toBe(1);
+    await page.clock.runFor(1);
+    await expect.poll(() => count).toBe(1);
   });
 
   test("should only call onBlur when the user navigates via shift tabbing and neither input is focused", async ({
     mount,
     page,
   }) => {
+    // Run each deferred blur check before moving focus again.
+    await page.clock.install();
     let count = 0;
     const onBlurCb = () => {
       count += 1;
@@ -63,10 +69,12 @@ test.describe("Time component", () => {
     await minutesInput.focus();
     await page.keyboard.press("Shift+Tab");
     await expect(hoursInput).toBeFocused();
+    await page.clock.runFor(1);
     expect(count).toBe(0);
     await page.keyboard.press("Shift+Tab");
     await expect(hoursInput).not.toBeFocused();
-    expect(count).toBe(1);
+    await page.clock.runFor(1);
+    await expect.poll(() => count).toBe(1);
   });
 
   (Object.keys(sizeMap) as Array<keyof typeof sizeMap>).forEach((size) => {

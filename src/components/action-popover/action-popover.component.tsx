@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   forwardRef,
   useCallback,
@@ -17,7 +18,6 @@ import {
   PopoverControlProps,
   PopoverMenuProps,
 } from "../../__internal__/popover-menu";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import Events from "../../__internal__/utils/helpers/events";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
 import useAdaptiveSidebarModalFocus from "../../hooks/__internal__/useAdaptiveSidebarModalFocus";
@@ -137,7 +137,8 @@ export const ActionPopover = forwardRef<
     const l = useLocale();
     const [isOpen, setOpenState] = useState(false);
     const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
-    const [guid] = useState(createGuid());
+    const hydrationId1 = useStableId();
+    const [guid] = useState(hydrationId1);
     const buttonRef = useRef<HTMLDivElement>(null);
     const { isInTable } = useContext(TableBodyContext);
 
@@ -307,7 +308,7 @@ export const ActionPopover = forwardRef<
     );
 
     const renderControl = (
-      controlRef: React.RefObject<HTMLElement>,
+      controlRef: Readonly<React.RefObject<HTMLElement | null>>,
       controlProps: PopoverControlProps,
     ) => {
       const commonProps: RenderButtonProps = {
@@ -342,7 +343,9 @@ export const ActionPopover = forwardRef<
       return (
         <Button
           {...controlProps}
-          ref={controlRef as React.RefObject<HTMLButtonElement>}
+          ref={
+            controlRef as Readonly<React.RefObject<HTMLButtonElement | null>>
+          }
           aria-label={
             ariaLabel ||
             (checkChildrenForString(resolvedButtonLabel)

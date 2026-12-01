@@ -1,7 +1,7 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, { useContext, useRef } from "react";
 import styled from "styled-components";
 import { PopoverMenuContext, MenuHeadingContext } from "../../contexts";
-import guid from "../../../utils/helpers/guid";
 import type { TagProps } from "../../../utils/helpers/tags";
 
 const StyledMenuHeadingWithIcon = styled.div<{ $size: string }>`
@@ -72,7 +72,8 @@ const MenuItemHeading = ({
   "data-role": dataRole,
 }: MenuItemHeadingProps) => {
   const { size } = useContext(PopoverMenuContext);
-  const headingId = useRef(`popover-menu-heading-${guid()}`);
+  const hydrationId1 = useStableId();
+  const headingId = useRef(`popover-menu-heading-${hydrationId1}`);
 
   const textProps = { "data-element": "text", id: headingId.current };
 

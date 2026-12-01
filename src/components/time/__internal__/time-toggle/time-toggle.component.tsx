@@ -1,5 +1,5 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, { useRef, useCallback } from "react";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import { TagProps } from "../../../../__internal__/utils/helpers/tags";
 import { ToggleValue } from "../../time.component";
 import useLocale from "../../../../hooks/__internal__/useLocale";
@@ -30,7 +30,8 @@ const Toggle = ({
   const locale = useLocale();
   const amText = locale.time.amText();
   const pmText = locale.time.pmText();
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const { wrapperProps, amToggleProps, pmToggleProps } =
     toggleProps || /* istanbul ignore next */ {};
 

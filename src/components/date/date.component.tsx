@@ -1,3 +1,5 @@
+import useStableId from "../../hooks/__internal__/useStableId";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   useCallback,
   useContext,
@@ -22,7 +24,6 @@ import DateRangeContext, {
   InputName,
 } from "../date-range/__internal__/date-range.context";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
-import guid from "../../__internal__/utils/helpers/guid";
 import tagComponent from "../../__internal__/utils/helpers/tags/tags";
 import FieldsetContext from "../fieldset/__internal__/fieldset.context";
 import DatePickerTrigger from "./__internal__/date-picker-trigger/date-picker-trigger.component";
@@ -211,8 +212,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       formats,
       value,
     });
-    const [pickerTabGuardId] = useState(() => guid());
-    const [pickerId] = useState(() => `date-picker-${guid()}`);
+    const hydrationId1 = useStableId();
+    const [pickerTabGuardId] = useState(() => hydrationId1);
+    const hydrationId2 = useStableId();
+    const [pickerId] = useState(() => `date-picker-${hydrationId2}`);
     const showValidationMessageOnTop =
       validationMessagePositionTopContext ?? validationMessagePositionTop;
 
@@ -359,18 +362,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       isBlurBlocked.current = true;
     };
 
-    const assignInput = useCallback(
-      (inputElement: HTMLInputElement) => {
+    const assignInternalInput = useCallback(
+      (inputElement: HTMLInputElement | null) => {
         internalInputRef.current = inputElement;
-        parentRef.current = inputElement?.parentElement;
-
-        if (ref) {
-          if (typeof ref === "function") {
-            ref(inputElement);
-          } else {
-            ref.current = inputElement;
-          }
-        }
+        parentRef.current = inputElement?.parentElement ?? null;
 
         if (
           inputName &&
@@ -382,8 +377,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           });
         }
       },
-      [inputName, inputRefMap, setInputRefMap, ref, setOpen],
+      [inputName, inputRefMap, setInputRefMap, setOpen],
     );
+
+    const assignInput = useCombinedRefs(assignInternalInput, ref);
 
     const marginProps = filterStyledSystemMarginProps(rest);
 

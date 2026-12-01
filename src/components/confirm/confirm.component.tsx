@@ -1,6 +1,6 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 
-import createGuid from "../../__internal__/utils/helpers/guid";
 import Dialog, { DialogProps } from "../dialog";
 import { StyledConfirmButtons, StyledConfirmHeading } from "./confirm.style";
 import Button from "../button/button.component";
@@ -102,8 +102,10 @@ export const Confirm = ({
 }: ConfirmProps) => {
   const l = useLocale();
 
-  const { current: titleId } = useRef(createGuid());
-  const { current: subtitleId } = useRef(createGuid());
+  const hydrationId1 = useStableId();
+  const { current: titleId } = useRef(hydrationId1);
+  const hydrationId2 = useStableId();
+  const { current: subtitleId } = useRef(hydrationId2);
   const ariaProps = {
     "aria-labelledby": ariaLabelledBy,
     "aria-describedby": ariaDescribedBy,

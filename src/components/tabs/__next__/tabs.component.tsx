@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, {
   forwardRef,
   useCallback,
@@ -30,7 +31,6 @@ import useLocale from "../../../hooks/__internal__/useLocale";
 import Icon from "../../icon";
 import { TabProvider } from "./tab.context";
 import usePrevious from "../../../hooks/__internal__/usePrevious";
-import guid from "../../../__internal__/utils/helpers/guid";
 import tagComponent from "../../../__internal__/utils/helpers/tags";
 import extractTextFromNode from "../../../__internal__/utils/helpers/extract-text";
 
@@ -280,9 +280,12 @@ export const TabList = forwardRef<TabsHandle, TabListProps>(
       setActiveTab,
       size,
     } = useTabs();
-    const idLeftNav = useRef(guid());
-    const idRightNav = useRef(guid());
-    const idTabList = useRef(guid());
+    const hydrationId1 = useStableId();
+    const idLeftNav = useRef(hydrationId1);
+    const hydrationId2 = useStableId();
+    const idRightNav = useRef(hydrationId2);
+    const hydrationId3 = useStableId();
+    const idTabList = useRef(hydrationId3);
     const locale = useLocale();
 
     useImperativeHandle(ref, () => ({
@@ -507,7 +510,8 @@ export const Tabs = ({
   size = "medium",
   ...rest
 }: TabsProps) => {
-  const id = useRef(guid());
+  const hydrationId4 = useStableId();
+  const id = useRef(hydrationId4);
 
   return (
     <TabsProvider

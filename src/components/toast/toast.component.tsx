@@ -1,3 +1,5 @@
+import useStableId from "../../hooks/__internal__/useStableId";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   forwardRef,
   useCallback,
@@ -22,7 +24,6 @@ import IconButton from "../icon-button";
 import Events from "../../__internal__/utils/helpers/events";
 import useLocale from "../../hooks/__internal__/useLocale";
 import useModalManager from "../../hooks/__internal__/useModalManager";
-import guid from "../../__internal__/utils/helpers/guid";
 import Typography from "../typography";
 
 /**
@@ -114,8 +115,10 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
     const isNotice = variant === "notice";
     const isNotification = variant === "notification";
     const locale = useLocale();
-    const toastIconId = useRef(guid());
-    const toastContentId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const toastIconId = useRef(hydrationId1);
+    const hydrationId2 = useStableId();
+    const toastContentId = useRef(hydrationId2);
 
     const toastRef = useRef<HTMLDivElement | null>(null);
     const timer = useRef<null | ReturnType<typeof setTimeout>>(null);
@@ -129,10 +132,7 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
       toastContentId.current
     }`;
 
-    let refToPass = toastRef;
-    if (ref && typeof ref === "object" && "current" in ref) {
-      refToPass = ref;
-    }
+    const refToPass = useCombinedRefs(toastRef, ref);
 
     const dismissToast = useCallback(
       (ev: KeyboardEvent) => {
@@ -147,7 +147,7 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
     useModalManager({
       open,
       closeModal: dismissToast,
-      modalRef: refToPass,
+      modalRef: toastRef,
       topModalOverride: true,
     });
 
@@ -159,7 +159,10 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
         return;
       }
 
-      timer.current = setTimeout(() => onDismiss(), +timeout);
+      const dismissalTimer = setTimeout(() => onDismiss(), +timeout);
+      timer.current = dismissalTimer;
+
+      return () => clearTimeout(dismissalTimer);
     }, [onDismiss, open, timeout]);
 
     useEffect(() => {

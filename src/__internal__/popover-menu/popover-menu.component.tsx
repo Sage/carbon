@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useEffect,
@@ -19,7 +20,6 @@ import {
   setFocus,
   type TypeaheadHandler,
 } from "./hooks";
-import guid from "../utils/helpers/guid";
 import {
   PopoverMenuContext,
   PopoverMenuContextProps,
@@ -120,7 +120,7 @@ export interface PopoverMenuProps<TRef extends FocusableHandle = HTMLElement>
   open: boolean;
   /** The element that the popover menu is anchored to */
   popoverControl: (
-    ref: React.RefObject<TRef>,
+    ref: Readonly<React.RefObject<TRef | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   size?: PopoverMenuContextProps["size"];
@@ -161,7 +161,9 @@ export interface PopoverMenuProps<TRef extends FocusableHandle = HTMLElement>
   /** Strategy used to position the popover */
   popoverStrategy?: PopoverProps["popoverStrategy"];
   /** Override default control reference for popover */
-  controlReference?: React.RefObject<HTMLDivElement | HTMLLIElement>;
+  controlReference?: Readonly<
+    React.RefObject<HTMLDivElement | HTMLLIElement | null>
+  >;
   /** Treat only the reference and menu as inside for click-away handling. */
   clickAwayWithinReference?: boolean;
   /** Set the custom max-height of the menu list */
@@ -263,7 +265,9 @@ const focusControl = (handle: FocusableHandle | HTMLElement | null) => {
 interface MenuProps {
   open: boolean;
   placement: PopoverMenuProps["placement"];
-  controlWrapperRef: React.RefObject<HTMLDivElement | HTMLLIElement>;
+  controlWrapperRef: Readonly<
+    React.RefObject<HTMLDivElement | HTMLLIElement | null>
+  >;
   size: PopoverMenuContextProps["size"];
   listRef: React.Ref<HTMLUListElement>;
   listboxAriaLabelledBy?: string;
@@ -271,7 +275,7 @@ interface MenuProps {
   children: React.ReactNode;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   middleware: PopoverProps["middleware"];
-  scrollRef: React.RefObject<HTMLDivElement>;
+  scrollRef: Readonly<React.RefObject<HTMLDivElement | null>>;
   menuTreeId: string;
   listId: string;
   disablePortal?: boolean;
@@ -357,8 +361,8 @@ interface ControlProps<TRef extends FocusableHandle = HTMLElement> {
   isButtonMenu?: boolean;
   isSubmenu?: boolean;
   popoverControl: PopoverMenuProps<TRef>["popoverControl"];
-  controlRef: React.RefObject<TRef>;
-  controlWrapperRef: React.RefObject<HTMLDivElement>;
+  controlRef: Readonly<React.RefObject<TRef | null>>;
+  controlWrapperRef: Readonly<React.RefObject<HTMLDivElement | null>>;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   listId: string;
   "aria-activedescendant"?: string;
@@ -448,12 +452,14 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) => {
   const controlWrapperRef = useRef<HTMLDivElement | null>(null);
-  const popoverReference: React.RefObject<HTMLDivElement | HTMLLIElement> =
-    controlReference ?? controlWrapperRef;
+  const popoverReference: Readonly<
+    React.RefObject<HTMLDivElement | HTMLLIElement | null>
+  > = controlReference ?? controlWrapperRef;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const internalListRef = useRef<HTMLUListElement | null>(null);
   const combinedListRef = combineRefs(listRef, internalListRef);
-  const listId = useRef(id ?? `popover-menu-wrapper-${guid()}`);
+  const hydrationId1 = useStableId();
+  const listId = useRef(id ?? `popover-menu-wrapper-${hydrationId1}`);
   const menuTreeId = parentMenuTreeId ?? listId.current;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const combinedWrapperRef = combineRefs(wrapperRef, ref);
@@ -464,6 +470,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   const controlRef = useRef<TRef>(null);
   const onCloseRef = useRef(onClose);
   const focusDismissalRequested = useRef(false);
+  const initialFocusHandled = useRef(false);
   const lastClickAwayEvent = useRef<Event | null>(null);
   const highlightedSelection = useRef<HTMLElement | null>(null);
   const direction = useRef<"up" | "down" | null>(null);
@@ -491,6 +498,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
         ?.getAttribute("data-menu-tree-id") === menuTreeId;
 
     let hasFocusedMenu = isWithinMenu(ownerDocument.activeElement);
+    initialFocusHandled.current = hasFocusedMenu;
 
     const checkFocusAfterMove = (event: FocusEvent) => {
       ownerWindow.cancelAnimationFrame(frame);
@@ -544,6 +552,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
       const withinMenu = isWithinMenu(event.target);
       if (withinMenu) {
         hasFocusedMenu = true;
+        initialFocusHandled.current = true;
       } else if (hasFocusedMenu) {
         checkFocusAfterMove(event);
       }
@@ -576,6 +585,8 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
 
   const handleMenuClose = useCallback(
     (ev?: Event) => {
+      initialFocusHandled.current = true;
+      if (isButtonMenu && !isSubmenu) focusDismissalRequested.current = true;
       const shouldRestoreTabOrder =
         isButtonMenu &&
         !isSubmenu &&
@@ -634,11 +645,13 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
       }
 
       lastClickAwayEvent.current = ev;
+      initialFocusHandled.current = true;
+      if (isButtonMenu && !isSubmenu) focusDismissalRequested.current = true;
       // Keep the document listener attached while closing a submenu during
       // click bubbling, so its inside-click marker is consumed by this event.
       onCloseRef.current(ev);
     },
-    [open],
+    [open, isButtonMenu, isSubmenu],
   );
 
   const handleClickInside = useClickAwayListener(handleClickAway);
@@ -717,6 +730,8 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   const handleMainWrapperKeyDown = useCallback(
     (ev: KeyboardEvent) => {
       if (open && ev.key === "Escape") {
+        initialFocusHandled.current = true;
+        if (isButtonMenu && !isSubmenu) focusDismissalRequested.current = true;
         ev.preventDefault();
         ev.stopPropagation();
         if (isSubmenu) {
@@ -728,7 +743,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
         }
       }
     },
-    [open, onClose, isSubmenu, handleSubmenuParentFocus],
+    [open, onClose, isButtonMenu, isSubmenu, handleSubmenuParentFocus],
   );
 
   useEffect(() => {
@@ -829,12 +844,20 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
 
     if (open && isButtonMenu && !isSubmenu) {
       rafId = requestAnimationFrame(() => {
+        const openingDirection = direction.current;
+        direction.current = null;
+
+        // Focus may already have entered this menu tree (including a portalled
+        // submenu), or closing may have restored it elsewhere. Do not let this
+        // delayed initial focus override that newer destination.
+        if (initialFocusHandled.current) return;
+        initialFocusHandled.current = true;
+
         const items = scrollRef.current?.querySelectorAll(
           buttonMenuItemQuerySelector(false),
         );
         const itemToFocus =
-          direction.current === "up" ? items?.[items.length - 1] : items?.[0];
-        direction.current = null;
+          openingDirection === "up" ? items?.[items.length - 1] : items?.[0];
 
         /* istanbul ignore else */
         if (itemToFocus) {

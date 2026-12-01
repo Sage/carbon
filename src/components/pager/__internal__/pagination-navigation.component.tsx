@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useEffect, useState, useRef } from "react";
 import useLocale from "../../../hooks/__internal__/useLocale";
 
@@ -12,7 +13,6 @@ import Textbox from "../../textbox";
 import Button from "../../button/__next__";
 import Icon from "../../icon";
 import Typography from "../../typography";
-import guid from "../../../__internal__/utils/helpers/guid";
 
 type PaginationButtonRef = HTMLButtonElement | HTMLAnchorElement;
 
@@ -86,7 +86,8 @@ const PaginationNavigation = ({
   >(currentPage);
   const previousRef = useRef<PaginationButtonRef>(null);
   const nextRef = useRef<PaginationButtonRef>(null);
-  const { current: currentPageDescriptionId } = useRef(guid());
+  const hydrationId1 = useStableId();
+  const { current: currentPageDescriptionId } = useRef(hydrationId1);
 
   const hasNavigationButtons = totalPages > 1;
   const showFirst = currentPage > 1 && showFirstAndLastButtons;

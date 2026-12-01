@@ -1,3 +1,4 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useEffect,
@@ -15,7 +16,6 @@ import Events from "../../../../__internal__/utils/helpers/events";
 import { useStrictMenuContext } from "../strict-menu.context";
 import { characterNavigation } from "../keyboard-navigation";
 import SubmenuContext from "./submenu.context";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import {
   SCROLLABLE_BLOCK,
   SCROLLABLE_BLOCK_PARENT,
@@ -96,7 +96,8 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
     const [submenuRef, setSubmenuRef] = useState<
       HTMLUListElement | HTMLDivElement | null
     >(null);
-    const submenuId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const submenuId = useRef(hydrationId1);
 
     const { inFullscreenView, openSubmenuId, setOpenSubmenuId, menuVariant } =
       useStrictMenuContext();

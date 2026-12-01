@@ -1,8 +1,8 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import { flip, offset } from "@floating-ui/dom";
 import React, { useCallback, useRef, useState } from "react";
 
 import Popover from "../../../../__internal__/popover";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import Logger from "../../../../__internal__/utils/logger";
 import StyledDatePickerDialog, {
   DatePickerDescription,
@@ -64,11 +64,14 @@ export const DatePicker = ({
   } = useDatePickerLocale();
 
   const pickerRef = useRef<HTMLDivElement>(null);
+  const hydrationId1 = useStableId();
+  const hydrationId2 = useStableId();
+  const hydrationId3 = useStableId();
   const [{ monthSelectId, yearSelectId, pickerDescriptionId }] = useState(
     () => ({
-      monthSelectId: `date-picker-month-${guid()}`,
-      yearSelectId: `date-picker-year-${guid()}`,
-      pickerDescriptionId: `date-picker-description-${guid()}`,
+      monthSelectId: `date-picker-month-${hydrationId1}`,
+      yearSelectId: `date-picker-year-${hydrationId2}`,
+      pickerDescriptionId: `date-picker-description-${hydrationId3}`,
     }),
   );
 

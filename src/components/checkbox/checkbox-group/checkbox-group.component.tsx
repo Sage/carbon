@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { MarginProps } from "styled-system";
 import tagComponent, {
@@ -7,7 +8,6 @@ import Fieldset from "../../../__internal__/fieldset/__next__/fieldset.component
 import { filterStyledSystemMarginProps } from "../../../style/utils";
 import CheckboxGroupContext from "../__internal__/checkbox-group.context";
 import StyledCheckboxGroupContent from "./checkbox-group.style";
-import guid from "../../../__internal__/utils/helpers/guid";
 
 export type CheckboxSizes = "small" | "medium" | "large";
 export interface CheckboxGroupProps extends MarginProps, TagProps {
@@ -106,7 +106,8 @@ export const CheckboxGroup = ({
   validationMessagePositionTop = true,
   ...rest
 }: CheckboxGroupProps) => {
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const uniqueId = id || internalId.current;
 
   return (

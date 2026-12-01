@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useContext, useRef } from "react";
 import styled, { css } from "styled-components";
 import {
@@ -5,7 +6,6 @@ import {
   MenuItemContext,
   PopoverMenuContext,
 } from "../contexts";
-import guid from "../../utils/helpers/guid";
 import combineRefs from "../../utils/helpers/combine-refs";
 import {
   menuItemLayout,
@@ -74,13 +74,13 @@ export const MenuOptionItemBase = ({
 }: MenuOptionItemProps) => {
   const { size, isSubmenu } = useContext(PopoverMenuContext);
   const { headingId } = useContext(MenuHeadingContext) ?? {};
-  const itemId = useRef(id ?? `popover-menu-item-${guid()}`).current;
+  const hydrationId1 = useStableId();
+  const itemId = useRef(id ?? `popover-menu-item-${hydrationId1}`).current;
   const ref = useRef<HTMLLIElement | null>(null);
   const describedBy = [ariaDescribedBy, headingId].filter(Boolean).join(" ");
 
   return (
     <StyledMenuOptionItem
-      ref={combineRefs(ref, measureElement)}
       id={itemId}
       data-component={`popover-${isSubmenu ? "submenu" : "menu"}-item`}
       className={[`popover-menu-item${disabled ? "-disabled" : ""}`, className]
@@ -94,6 +94,7 @@ export const MenuOptionItemBase = ({
       aria-selected={selected && !disabled}
       aria-disabled={disabled}
       {...rest}
+      ref={combineRefs(ref, measureElement)}
       aria-describedby={describedBy || undefined}
     >
       <MenuItemContext.Provider value={{ isDisabled: !!disabled }}>

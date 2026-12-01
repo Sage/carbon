@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, {
@@ -25,7 +26,6 @@ import {
 } from "./popover-container.style";
 import Icon from "../icon";
 import Popover from "../../__internal__/popover";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import { filterStyledSystemPaddingProps } from "../../style/utils";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
 import Events from "../../__internal__/utils/helpers/events";
@@ -57,7 +57,7 @@ export interface RenderOpenProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label"?: string;
   id?: string;
   "aria-expanded": boolean;
@@ -105,7 +105,7 @@ export interface RenderCloseProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label": string;
   closeButtonDataProps?: Pick<TagProps, "data-role" | "data-element">;
 }
@@ -154,7 +154,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    * `({isOpen, data-element, onClick, ref, aria-label}) => ()`
    *
    */
-  renderOpenComponent?: (args: RenderOpenProps) => JSX.Element;
+  renderOpenComponent?: (args: RenderOpenProps) => React.JSX.Element;
   /**
    * A function that will render the close component.
    *
@@ -162,7 +162,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    *
    * `({data-element, tabIndex, onClick, ref, aria-label}) => ()`
    */
-  renderCloseComponent?: (args: RenderCloseProps) => JSX.Element;
+  renderCloseComponent?: (args: RenderCloseProps) => React.JSX.Element;
   /** The content of the popover-container */
   children?: React.ReactNode;
   /**
@@ -283,10 +283,12 @@ export const PopoverContainer = forwardRef<
     const [isOpenInternal, setIsOpenInternal] = useState(false);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const openButtonRef = useRef<HTMLButtonElement>(null);
+    const handledEscapeRef = useRef(false);
     const [popoverReference, setPopoverReference] =
       useState<HTMLDivElement | null>(null);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
-    const guid = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const guid = useRef(hydrationId1);
     const popoverContentNodeRef = useRef<HTMLDivElement>(null);
     const popoverContainerId = title
       ? `PopoverContainer_${guid.current}`
@@ -342,12 +344,26 @@ export const PopoverContainer = forwardRef<
         );
 
         if (!eventIsFromSelectInput && isOpen && Events.isEscKey(ev)) {
+          handledEscapeRef.current = true;
           closePopover(ev);
           openButtonRef.current?.focus({ preventScroll: true });
         }
       },
       [closePopover, isOpen],
     );
+
+    const handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!ev.repeat) handledEscapeRef.current = false;
+    };
+
+    const handleKeyUpCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (handledEscapeRef.current && Events.isEscKey(ev)) {
+        handledEscapeRef.current = false;
+        // Modal dismissal runs on keyup. The popover already handled this
+        // press on keydown and moved focus back to its trigger.
+        ev.stopPropagation();
+      }
+    };
 
     useEffect(() => {
       document.addEventListener("keydown", handleEscKey);
@@ -550,6 +566,8 @@ export const PopoverContainer = forwardRef<
     return (
       <PopoverContainerWrapperStyle
         onMouseDown={handleClick}
+        onKeyDownCapture={handleKeyDownCapture}
+        onKeyUpCapture={handleKeyUpCapture}
         $hasFullWidth={hasFullWidth}
         {...tagComponent("popover-container", rest)}
       >

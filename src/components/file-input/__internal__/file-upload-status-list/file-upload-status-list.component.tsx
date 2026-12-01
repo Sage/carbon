@@ -1,5 +1,5 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import FileUploadStatus, {
   type FileUploadStatusProps,
 } from "../file-upload-status";
@@ -41,9 +41,12 @@ const FileUploadStatusList = ({
   onPreviewActivate,
   announceInitialErrors,
 }: FileUploadStatusListProps) => {
-  const labelId = useRef(guid());
-  const statusSummaryId = useRef(guid());
-  const errorSummaryId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const labelId = useRef(hydrationId1);
+  const hydrationId2 = useStableId();
+  const statusSummaryId = useRef(hydrationId2);
+  const hydrationId3 = useStableId();
+  const errorSummaryId = useRef(hydrationId3);
 
   return (
     <StyledFileUploadStatusListContainer $multiple={multiple}>

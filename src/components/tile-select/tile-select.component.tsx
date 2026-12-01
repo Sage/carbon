@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useState, useEffect, useRef } from "react";
 import { MarginProps } from "styled-system";
 
@@ -5,7 +6,6 @@ import tagComponent, {
   TagProps,
 } from "../../__internal__/utils/helpers/tags/tags";
 import useLocale from "../../hooks/__internal__/useLocale";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import Button from "../button";
 import Box from "../box";
 import Accordion from "./__internal__/accordion";
@@ -74,7 +74,7 @@ export interface TileSelectProps extends MarginProps, TagProps {
   /** Type of the TileSelect input */
   type?: "radio" | "checkbox";
   /** Render prop that allows overriding the default action button. */
-  customActionButton?: (onClick: () => void) => JSX.Element;
+  customActionButton?: (onClick: () => void) => React.JSX.Element;
   /** An additional help info icon rendered next to the action button */
   actionButtonAdornment?: React.ReactNode;
   /** footer of the TileSelect */
@@ -86,7 +86,10 @@ export interface TileSelectProps extends MarginProps, TagProps {
   /** Components to render in the TileSelect Accordion */
   accordionContent?: React.ReactNode;
   /** Callback to toggle expanded state of TileSelect Accordion */
-  accordionControl?: (controlId: string, contentId: string) => JSX.Element;
+  accordionControl?: (
+    controlId: string,
+    contentId: string,
+  ) => React.JSX.Element;
   /** Flag to control the open state of TileSelect Accordion */
   accordionExpanded?: boolean;
 }
@@ -165,7 +168,8 @@ const TileSelect = React.forwardRef<HTMLInputElement, TileSelectProps>(
       }
     }, [disabled, hasFocus]);
 
-    const guid = useRef(createGuid());
+    const hydrationId1 = useStableId();
+    const guid = useRef(hydrationId1);
     const contentId = `AccordionContent_${guid.current}`;
     const controlId = `AccordionControl_${guid.current}`;
 

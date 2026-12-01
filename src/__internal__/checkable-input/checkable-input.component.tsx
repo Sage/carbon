@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 /**
  * Checkable Input Component
  *
@@ -20,7 +21,6 @@ import {
 import HiddenCheckableInput, {
   CommonHiddenCheckableInputProps,
 } from "./hidden-checkable-input.component";
-import guid from "../utils/helpers/guid";
 import Label from "../label";
 import HintText from "../hint-text";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -85,7 +85,8 @@ const CheckableInput = React.forwardRef(
     }: CheckableInputProps,
     ref: React.ForwardedRef<HTMLInputElement>,
   ) => {
-    const { current: id } = useRef(inputId || guid());
+    const hydrationId1 = useStableId();
+    const { current: id } = useRef(inputId || hydrationId1);
     const inputHintId = inputHint ? `${id}-hint` : undefined;
 
     const progressiveDisclosureId = progressiveDisclosure

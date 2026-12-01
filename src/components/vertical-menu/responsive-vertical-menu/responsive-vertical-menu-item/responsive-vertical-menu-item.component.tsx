@@ -1,3 +1,4 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, {
   createContext,
   forwardRef,
@@ -24,7 +25,6 @@ import { IncreaseDepth, useDepth } from "../__internal__/depth.context";
 import { useResponsiveVerticalMenu } from "../responsive-vertical-menu.context";
 
 import Icon, { IconType } from "../../../icon";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import Events from "../../../../__internal__/utils/helpers/events";
 
 type AriaCurrent = Pick<
@@ -266,7 +266,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
       if (onClick && !href) {
         return (
           <StyledResponsiveMenuActionButton
-            ref={ref as RefObject<HTMLButtonElement>}
+            ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
             {...sharedProps}
           >
             {menuItemContent}
@@ -276,7 +276,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
 
       return (
         <StyledResponsiveMenuActionLink
-          ref={ref as RefObject<HTMLAnchorElement>}
+          ref={ref as Readonly<RefObject<HTMLAnchorElement | null>>}
           {...sharedProps}
         >
           {menuItemContent}
@@ -307,7 +307,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
                   handleKeyDown(e);
                 }
               }}
-              ref={ref as RefObject<HTMLButtonElement>}
+              ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
               responsive={responsiveMode}
               tabIndex={responsiveDisplay ? -1 : 0}
               type="button"
@@ -394,7 +394,8 @@ export const ResponsiveVerticalMenuItem = ({
   const depth = useDepth();
   const itemRef = useRef<HTMLElement>(null);
 
-  const uniqueId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const uniqueId = useRef(id || hydrationId1);
 
   return (
     <BaseItem

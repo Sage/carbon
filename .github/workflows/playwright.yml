@@ -8,7 +8,7 @@ on:
 
 jobs:
   playwright-tests:
-    name: "Run Playwright tests"
+    name: "Run Playwright tests with React ${{ matrix.react }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})"
     timeout-minutes: 30
     runs-on: ubuntu-latest
     container:
@@ -16,6 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        react: ["18", "19"]
         shardIndex: [1, 2, 3, 4, 5, 6, 7, 8]
         shardTotal: [8]
     steps:
@@ -25,22 +26,23 @@ jobs:
         with:
           node-version-file: .nvmrc
           check-latest: true
-      
+
       - name: Cache central NPM modules
         uses: actions/cache@v5
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-node-react-${{ matrix.react }}-${{ hashFiles('package-lock.json', '.github/actions/install-react/react-19-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-
+            ${{ runner.os }}-node-react-${{ matrix.react }}-
 
       - name: Update npm to 11.21.3
         run: npm install -g npm@11.21.3
 
-      - name: Install dependencies
-        run: |
-          npm ci
-          npx playwright --version
+      - uses: ./.github/actions/install-react
+        with:
+          react-version: ${{ matrix.react }}
+
+      - run: npx playwright --version
 
       - name: Run Playwright tests
         run: npm run test:ct -- --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
@@ -49,42 +51,53 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: blob-report-${{ matrix.shardIndex }}
+          name: blob-report-react-${{ matrix.react }}-${{ matrix.shardIndex }}
           path: blob-report
           retention-days: 1
 
   merge-reports:
-    name: "Merge reports from all shards"
+    name: "Merge React ${{ matrix.react }} reports from all shards"
     if: ${{ !cancelled() }}
     needs: [playwright-tests]
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ["18", "19"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
+          # Playwright 1.55 report loading is validated on Node 24.
+          node-version: "24"
           check-latest: true
 
       - name: Update npm to 11.21.3
         run: npm install -g npm@11.21.3
 
-      - name: Install dependencies
-        run: npm ci
+      - uses: ./.github/actions/install-react
+        with:
+          react-version: ${{ matrix.react }}
 
       - name: Download blob reports from GitHub Actions Artifacts
         uses: actions/download-artifact@v7
         with:
           path: all-blob-reports
-          pattern: blob-report-*
+          pattern: blob-report-react-${{ matrix.react }}-*
           merge-multiple: true
 
       - name: Merge into HTML Report
-        run: npx playwright merge-reports --config=playwright-ct.config.ts --reporter=html --reporter=./playwright/support/accessibility-reporter.ts ./all-blob-reports
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+        run: npx playwright merge-reports --config=playwright-ct.config.ts --reporter=html,./playwright/support/accessibility-reporter.ts ./all-blob-reports
+
+      - name: Verify HTML report
+        run: test -f playwright-report/index.html
 
       - name: Upload HTML report
         uses: actions/upload-artifact@v6
         with:
-          name: html-report--attempt-${{ github.run_attempt }}
+          name: html-report-react-${{ matrix.react }}--attempt-${{ github.run_attempt }}
           path: playwright-report
           retention-days: 14
 
@@ -92,6 +105,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: accessibility-report--attempt-${{ github.run_attempt }}
+          name: accessibility-report-react-${{ matrix.react }}--attempt-${{ github.run_attempt }}
           path: playwright/test-report/accessibility-report.*
           retention-days: 14

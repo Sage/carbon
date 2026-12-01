@@ -1,3 +1,9 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
+import type {
+  SelectOptionElement,
+  SelectOptionProps,
+} from "../__internal__/utils/option-element.types";
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import React, {
   useState,
   useEffect,
@@ -5,7 +11,6 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import type { HTMLAttributes } from "react";
 
 import {
   filterOutStyledSystemSpacingProps,
@@ -24,7 +29,6 @@ import NextSelectList, {
   SelectListOnSelectData,
 } from "../__internal__/select-list/__next__";
 import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
-import guid from "../../../__internal__/utils/helpers/guid";
 import getNextChildByText from "../__internal__/utils/get-next-child-by-text";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
 import isNavigationKey from "../__internal__/utils/is-navigation-key";
@@ -97,7 +101,7 @@ export interface SimpleSelectProps
   /** @deprecated `leftChildren` no longer has any effect in SimpleSelect. */
   leftChildren?: TextInputProps["leftChildren"];
   /** @deprecated `inert` is no longer applied by SimpleSelect. */
-  inert?: HTMLAttributes<HTMLInputElement>["inert"];
+  inert?: boolean | string;
   /** @deprecated `multiColumn` no longer enables multi-column options in SimpleSelect. */
   multiColumn?: boolean;
   /** A callback that is triggered when a user scrolls to the bottom of the list */
@@ -216,12 +220,13 @@ export const SimpleSelect = React.forwardRef<
     },
     ref,
   ) => {
-    const selectListId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const selectListId = useRef(hydrationId1);
     const containerRef = useRef<HTMLDivElement>(null);
     const filterTimer = useRef<number | undefined>(undefined);
-    const isMouseDownReported = useRef<boolean>();
-    const isTimerCounting = useRef<boolean>();
-    const filterText = useRef<string>();
+    const isMouseDownReported = useRef<boolean>(undefined);
+    const isTimerCounting = useRef<boolean>(undefined);
+    const filterText = useRef<string>(undefined);
     const suppressRefocusOnSelect = useRef<boolean>(false);
     const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
     const [isOpen, setOpenState] = useState(false);
@@ -229,7 +234,8 @@ export const SimpleSelect = React.forwardRef<
     const [selectedValue, setSelectedValue] = useState<
       string | Record<string, unknown> | undefined
     >(value);
-    const inputId = useRef(id || guid());
+    const hydrationId2 = useStableId();
+    const inputId = useRef(id || hydrationId2);
     const { labelId } = useInputAccessibility({
       id: inputId.current,
       label,
@@ -240,7 +246,7 @@ export const SimpleSelect = React.forwardRef<
     const childOptions = useMemo(
       () => React.Children.toArray(children),
       [children],
-    ) as React.ReactElement[];
+    ) as SelectOptionElement[];
 
     const typeaheadOptions = useMemo(
       () =>
@@ -274,7 +280,7 @@ export const SimpleSelect = React.forwardRef<
       (newFilterText: string) => {
         const previousIndex = typeaheadOptions.findIndex(
           (child) =>
-            React.isValidElement(child) &&
+            React.isValidElement<SelectOptionProps>(child) &&
             isExpectedOption(child, selectedValue),
         );
         const match = getNextChildByText(
@@ -369,7 +375,7 @@ export const SimpleSelect = React.forwardRef<
       const matchingOption = childOptions.find((child) =>
         isExpectedOption(child, selectedValue),
       );
-      let newText = "";
+      let newText: string | undefined = "";
 
       if (matchingOption) {
         newText = matchingOption.props.text;
@@ -477,21 +483,7 @@ export const SimpleSelect = React.forwardRef<
       setOpenState(false);
     }, []);
 
-    const assignInput = useCallback<React.RefCallback<HTMLInputElement>>(
-      (element) => {
-        if (!element) return;
-
-        setTextboxRef(element);
-
-        if (!ref) return;
-        if (typeof ref === "function") {
-          ref(element);
-        } else {
-          ref.current = element;
-        }
-      },
-      [ref],
-    );
+    const assignInput = useCombinedRefs(ref, setTextboxRef);
 
     function getTextboxProps() {
       return {

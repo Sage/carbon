@@ -1,7 +1,7 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { type CSSProperties } from "styled-components";
 import { type TagProps } from "../../../__internal__/utils/helpers/tags";
-import guid from "../../../__internal__/utils/helpers/guid";
 import Logger from "../../../__internal__/utils/logger";
 import StyledOptionGroupHeader from "./option-group-header.style";
 import Icon, { IconProps } from "../../icon";
@@ -33,7 +33,8 @@ const OptionGroupHeader = React.forwardRef(
     { label, icon, style, id, children, ...rest }: OptionGroupHeaderProps,
     ref: React.ForwardedRef<HTMLDivElement>,
   ) => {
-    const internalIdRef = useRef(id || guid());
+    const hydrationId1 = useStableId();
+    const internalIdRef = useRef(id || hydrationId1);
 
     if (!(children || label)) {
       Logger.warn(

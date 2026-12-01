@@ -1,3 +1,4 @@
+import useStableId from "../../../../../hooks/__internal__/useStableId";
 import React, {
   useCallback,
   useEffect,
@@ -30,7 +31,6 @@ import ResultsAnnouncement from "../../../../../__internal__/results-announcemen
 import useLocale from "../../../../../hooks/__internal__/useLocale";
 import useModalManager from "../../../../../hooks/__internal__/useModalManager";
 import isExpectedOption from "../../utils/is-expected-option";
-import guid from "../../../../../__internal__/utils/helpers/guid";
 import useSelectListVirtualization, {
   type SelectVirtualRow,
 } from "./use-select-list-virtualization";
@@ -135,11 +135,13 @@ export interface NextSelectListProps {
   selectedValue?: string | Record<string, unknown>;
   /** Renders the control (e.g. the Select textbox) that the list is anchored to */
   popoverControl: (
-    ref: React.RefObject<HTMLInputElement>,
+    ref: Readonly<React.RefObject<HTMLInputElement | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   /** Override the default control reference used for positioning */
-  controlReference?: React.RefObject<HTMLDivElement | HTMLLIElement>;
+  controlReference?: Readonly<
+    React.RefObject<HTMLDivElement | HTMLLIElement | null>
+  >;
   /** Custom styles applied to the control wrapper element */
   controlWrapperStyle?: CSSObject;
   /** Accessible label for the listbox */
@@ -168,13 +170,14 @@ export interface NextSelectListProps {
 const isOptionElement = (
   child: React.ReactNode,
 ): child is React.ReactElement<OptionProps> =>
-  React.isValidElement(child) &&
+  React.isValidElement<React.PropsWithChildren>(child) &&
   (child.type === Option || child.type === ActionOption);
 
 const isOptionGroupHeaderElement = (
   child: React.ReactNode,
 ): child is React.ReactElement<OptionGroupHeaderProps> =>
-  React.isValidElement(child) && child.type === OptionGroupHeader;
+  React.isValidElement<React.PropsWithChildren>(child) &&
+  child.type === OptionGroupHeader;
 
 interface OptionRow extends SelectVirtualRow {
   option?: React.ReactElement<OptionProps>;
@@ -202,7 +205,7 @@ const buildOptionGroups = (
       return;
     }
     React.Children.forEach(nodes, (child) => {
-      if (!React.isValidElement(child)) return;
+      if (!React.isValidElement<React.PropsWithChildren>(child)) return;
       const key = `${prefix}${child.key === null ? fallbackIndex : `$${child.key}`}`;
       if (child.type === React.Fragment) {
         visit(child.props.children, `${key}/`);
@@ -314,7 +317,8 @@ const SelectList = ({
     return () => list.removeEventListener("scroll", handleScroll);
   }, [open, onListScrollBottom]);
 
-  const listId = useRef(id ?? `select-list-${guid()}`).current;
+  const hydrationId1 = useStableId();
+  const listId = useRef(id ?? `select-list-${hydrationId1}`).current;
   const groups = useMemo(
     () => buildOptionGroups(children, selectedValue),
     [children, selectedValue],

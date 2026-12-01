@@ -6,6 +6,16 @@ Carbon is a [React](https://react.dev/) component library developed by Sage.
 
 Our [getting started guide](https://carbon.sage.com/?path=/docs/getting-started-installation--docs) provides instructions on how to install and use the Carbon library.
 
+## React compatibility
+
+The React 18/19 release candidate allows teams to stay on React 18 while others
+migrate to React 19. Its runtime floors are React/React DOM 18.1.0 and 19.0.0.
+See the [upgrade guide](docs/react-18-19-upgrade.mdx) for type-package guidance,
+ref and generated-ID changes, and the known styled-components SSR limitation.
+The existing React 17 peer allowance is retained for its separate removal.
+Official support follows the published release's metadata and versioned docs;
+this branch still requires final candidate validation and a prerelease trial.
+
 ## Examples
 
 See our [docs](https://carbon.sage.com/) for live examples.

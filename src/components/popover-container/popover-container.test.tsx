@@ -1,5 +1,11 @@
 import React, { useRef } from "react";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  act,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemPadding } from "../../__spec_helper__/__internal__/test-utils";
 
@@ -567,6 +573,66 @@ describe("closing the popup", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it("consumes the Escape keyup that dismissed it and allows the next Escape to reach its parent", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    await user.keyboard("{Escape}");
+
+    expect(opener).toHaveFocus();
+    expect(onParentKeyUp).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a held Escape press from reaching its parent after the popover closes", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    fireEvent.keyDown(opener, { key: "Escape" });
+    fireEvent.keyDown(opener, { key: "Escape", repeat: true });
+    fireEvent.keyUp(opener, { key: "Escape" });
+
+    expect(onParentKeyUp).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not consume unrelated keyup events while an Escape release is pending", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    fireEvent.keyDown(opener, { key: "Escape" });
+    fireEvent.keyUp(opener, { key: "Enter" });
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyUp(opener, { key: "Escape" });
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
   });
 
   it("closes popup when outside content is clicked", async () => {

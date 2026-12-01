@@ -1,7 +1,7 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import invariant from "invariant";
 
-import createGuid from "../../__internal__/utils/helpers/guid";
 import usePrevious from "../../hooks/__internal__/usePrevious";
 import Icon from "../icon";
 import {
@@ -107,7 +107,8 @@ export const Drawer = ({
     deprecatedDefaultExpandedWarn = true;
   }
 
-  const guid = useRef(createGuid());
+  const hydrationId1 = useStableId();
+  const guid = useRef(hydrationId1);
   const sidebarId = `DrawerSidebar_${guid.current}`;
   const titleId = `DrawerTitle_${guid.current}`;
   const drawerSidebarContentRef = useRef<HTMLDivElement | null>(null);

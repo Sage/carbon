@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useContext, useEffect, useState, useRef } from "react";
 import { MarginProps } from "styled-system";
 
@@ -17,7 +18,6 @@ import ErrorBorder from "../legacy-error-border/error-border.style";
 import ValidationMessage from "../validation-message";
 import HintText from "../legacy-hint-text";
 import FieldHelp from "../field-help";
-import guid from "../utils/helpers/guid";
 import useInputAccessibility from "../../hooks/__internal__/useInputAccessibility";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 
@@ -104,7 +104,8 @@ const Fieldset = ({
   const [ref, setRef] = useState<HTMLFieldSetElement | null>(null);
   const [isFocused, setFocus] = useState(false);
 
-  const internalId = useRef(guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(hydrationId1);
   const uniqueId = id || internalId.current;
   const inputHintId = inputHint ? `${uniqueId}-hint` : undefined;
 

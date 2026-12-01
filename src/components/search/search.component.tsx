@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, {
   useEffect,
   useRef,
@@ -28,7 +29,6 @@ import {
 } from "../../__internal__/popover-menu";
 import combineRefs from "../../__internal__/utils/helpers/combine-refs";
 import ResultsAnnouncement from "../../__internal__/results-announcement/results-announcement.component";
-import guid from "../../__internal__/utils/helpers/guid";
 
 const AssistiveHint = styled.span`
   display: none;
@@ -214,7 +214,8 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
     ref,
   ) => {
     const locale = useLocale();
-    const assistiveHintId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const assistiveHintId = useRef(hydrationId1);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
@@ -371,7 +372,7 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
       inputWidthOverride,
     }: {
       ref?: React.Ref<HTMLInputElement>;
-      containerRef?: React.RefObject<HTMLDivElement>;
+      containerRef?: Readonly<React.RefObject<HTMLDivElement | null>>;
       popoverControlProps?: PopoverControlProps;
       inputWidthOverride?: number;
     } = {}) => (

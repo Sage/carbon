@@ -75,6 +75,14 @@ When updating your pull request after receiving comments as part of a pier revie
 
 ## Semantic Versioning
 
+React compatibility changes must preserve the React 18/19 matrix and pass strict
+consumer declaration checks. See [the React CI setup](.github/actions/install-react/README.md)
+and the [React 18/19 release review](rfcs/text/react-19-support/api-review.md).
+The existing React 17 peer allowance is removed separately. Review public type
+narrowing, minimum versions and observable generated markup as well as exported
+names. Include migration guidance in release notes and a `BREAKING CHANGE:`
+footer for breaking changes; do not rewrite pushed commits to add it.
+
 Carbon uses [semantic versioning](https://semver.org/) - we release major versions for breaking changes, minor versions for new features or non-essential changes, and patch versions for critical bugfixes.
 
 We automate our release process by standardising our git commit messages using the [`conventional-commits`](https://www.conventionalcommits.org/) format, and the [`semantic-release`](https://www.npmjs.com/package/semantic-release) package - which uses commit messages to determine the next version number, generate release notes, and publish a new version.

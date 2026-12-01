@@ -8,6 +8,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 - [Quick start](#quick-start)
 - [Importing components](#importing-components)
+- [Server rendering and generated IDs](#server-rendering-and-generated-ids)
 - [Globals](#globals)
   - [Global styles](#global-styles)
   - [Theming](#theming)
@@ -15,6 +16,10 @@ import { Meta } from "@storybook/addon-docs/blocks";
   - [Validation](#validation)
   - [PropTypes Support Removed](#proptypes-support-removed)
   
+For the React 18/19 release candidate, also read the
+[upgrade guide](./?path=/docs/getting-started-react-18-and-19--docs). It records the
+supported runtime floors, type changes and the known SSR limitation.
+
 ## Quick start
 
 A basic project `index.(jsx|tsx)` file would resemble this example:
@@ -62,6 +67,25 @@ import Textbox from "carbon-react/lib/components/textbox";
 **Important:** Only import components from their index paths as shown above. Any files such as component, context or style files are implementation details and should not be imported directly. 
 These files may change or be removed at any time without notice, so importing from them directly could break your application unexpectedly.
 Always refer to the documented import paths for each component.
+
+## Server rendering and generated IDs
+
+With React 18 and 19, Carbon uses React-generated IDs for internal labels,
+validation messages, hints and portal relationships. These IDs are opaque: their
+format may change between React versions. Supply an explicit `id` or `name` when
+your application needs a predictable value, and give each instance a unique ID.
+
+Render the same component tree and initial props on the server and client. When
+hydrating multiple roots on one page, provide a different `identifierPrefix` for
+each root and use the same prefix for its server render and `hydrateRoot` call.
+See [React's hydration guidance](https://react.dev/reference/react-dom/client/hydrateRoot).
+
+Collect Carbon's styled-components styles with a `ServerStyleSheet` for each
+server request, include those styles in the HTML, and seal the sheet after
+rendering. Include the same providers and token settings on both sides. See
+[styled-components server rendering](https://styled-components.com/docs/advanced#server-side-rendering).
+Portals mount their content in the browser; a server-rendered portal entrance
+is a placeholder, rather than server-rendered modal content.
 
 ## Globals
 

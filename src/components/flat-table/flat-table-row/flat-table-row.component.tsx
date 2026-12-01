@@ -1,3 +1,5 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import React, {
   useContext,
   useEffect,
@@ -16,7 +18,6 @@ import StyledFlatTableRow from "./flat-table-row.style";
 import DrawerSidebarContext from "../../drawer/__internal__/drawer-sidebar.context";
 import FlatTableRowHeader from "../flat-table-row-header";
 import { useStrictFlatTableContext } from "../__internal__/strict-flat-table.context";
-import guid from "../../../__internal__/utils/helpers/guid";
 import FlatTableRowContext from "./__internal__/flat-table-row.context";
 import SubRowProvider, { SubRowContext } from "./__internal__/sub-row-provider";
 import { buildPositionMap } from "../__internal__";
@@ -78,7 +79,8 @@ export const FlatTableRow = React.forwardRef<
     }: FlatTableRowProps,
     ref,
   ) => {
-    const internalId = useRef(id ? String(id) : guid());
+    const hydrationId1 = useStableId();
+    const internalId = useRef(id ? String(id) : hydrationId1);
     const [isExpanded, setIsExpanded] = useState(expanded);
     const rowRef = useRef<HTMLTableRowElement | null>(null);
     const firstColumnExpandable = expandableArea === "firstColumn";
@@ -294,15 +296,7 @@ export const FlatTableRow = React.forwardRef<
       ref: !!draggableProps ? rowRef : null,
     });
 
-    const assignRefs = (node: HTMLTableRowElement | null) => {
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
-
-      rowRef.current = node;
-    };
+    const assignRefs = useCombinedRefs(rowRef, ref);
 
     return (
       <>

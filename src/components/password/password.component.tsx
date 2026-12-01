@@ -1,7 +1,7 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef, useState } from "react";
 import HiddenAriaLive from "./password.style";
 import Button from "../button/__next__/button.component";
-import guid from "../../__internal__/utils/helpers/guid";
 import tagComponent from "../../__internal__/utils/helpers/tags/tags";
 import useLocale from "../../hooks/__internal__/useLocale";
 import Divider from "../divider";
@@ -27,7 +27,8 @@ export const Password = ({
 }: PasswordProps) => {
   void characterLimit;
 
-  const internalInputId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const internalInputId = useRef(id || hydrationId1);
   const l = useLocale();
 
   const [passwordShown, setPasswordShown] = useState(false);

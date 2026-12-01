@@ -1,3 +1,4 @@
+import useStableId from "../../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 
 import LegacyTextbox, { CommonTextboxProps } from "../../../textbox";
@@ -7,7 +8,6 @@ import useLocale from "../../../../hooks/__internal__/useLocale";
 import { ValidationProps } from "../../../../__internal__/validations";
 import combineRefs from "../../../../__internal__/utils/helpers/combine-refs";
 import SelectTextboxContext from "./__internal__/select-textbox.context";
-import guid from "../../../../__internal__/utils/helpers/guid";
 import type { SimpleSelectProps } from "../../simple-select";
 
 export interface FormInputPropTypes
@@ -294,7 +294,8 @@ const SelectTextbox = React.forwardRef(
       .join(" ");
 
     const isSimpleSelect = selectType === "simple";
-    const internalPrefixId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const internalPrefixId = useRef(hydrationId1);
     const contextPrefixId =
       isSimpleSelect && prefix ? internalPrefixId.current : undefined;
 

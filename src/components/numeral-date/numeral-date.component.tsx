@@ -1,3 +1,5 @@
+import useStableId from "../../hooks/__internal__/useStableId";
+import combineRefs from "../../__internal__/utils/helpers/combine-refs";
 import React, {
   useState,
   useRef,
@@ -13,7 +15,6 @@ import { ValidationProps } from "../../__internal__/validations";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import StyledNumeralDate from "./numeral-date.style";
 import TextInput from "../textbox/__internal__/__next__";
-import guid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import Locale from "../../locales/locale";
 import Fieldset from "../../__internal__/fieldset/__next__/fieldset.component";
@@ -348,8 +349,16 @@ export const NumeralDate = forwardRef<NumeralDateHandle, NumeralDateProps>(
   ) => {
     const locale = useLocale();
 
-    const { current: uniqueId } = useRef(id || guid());
-    const defaultInputIds = useRef({ dd: guid(), mm: guid(), yyyy: guid() });
+    const hydrationId1 = useStableId();
+    const { current: uniqueId } = useRef(id || hydrationId1);
+    const hydrationId2 = useStableId();
+    const hydrationId3 = useStableId();
+    const hydrationId4 = useStableId();
+    const defaultInputIds = useRef({
+      dd: hydrationId2,
+      mm: hydrationId3,
+      yyyy: hydrationId4,
+    });
 
     const actualInputIds = {
       dd: inputIds?.day ?? defaultInputIds.current.dd,
@@ -445,22 +454,6 @@ export const NumeralDate = forwardRef<NumeralDateHandle, NumeralDateProps>(
       ? internalMessage + warning
       : warning;
 
-    const handleRef = (
-      element: HTMLInputElement | null,
-      index: number,
-      inputRef: React.ForwardedRef<HTMLInputElement> | undefined,
-    ) => {
-      refs.current[index] = element;
-      if (!inputRef) {
-        return;
-      }
-      if (typeof inputRef === "function") {
-        inputRef(element);
-      } else {
-        inputRef.current = element;
-      }
-    };
-
     const renderInputs = () => {
       return (
         <StyledNumeralDate $size={size}>
@@ -482,6 +475,10 @@ export const NumeralDate = forwardRef<NumeralDateHandle, NumeralDateProps>(
                 break;
             }
 
+            const combinedRef = combineRefs<HTMLInputElement>((element) => {
+              refs.current[index] = element;
+            }, inputRef);
+
             const maxWidth =
               datePart === "yyyy" ? WIDTHS.year[size] : WIDTHS.default[size];
 
@@ -502,7 +499,7 @@ export const NumeralDate = forwardRef<NumeralDateHandle, NumeralDateProps>(
                   inputMode="numeric"
                   onChange={(e) => handleChange(e, datePart)}
                   onBlur={handleBlur}
-                  ref={(element) => handleRef(element, index, inputRef)}
+                  ref={combinedRef}
                   maxWidth={maxWidth}
                   required={required}
                   my={0} // prevents any form spacing being applied

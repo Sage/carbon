@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { PaddingProps } from "styled-system";
 
@@ -8,7 +9,6 @@ import {
   StyledCellContent,
 } from "./flat-table-cell.style";
 import Icon from "../../icon";
-import guid from "../../../__internal__/utils/helpers/guid";
 import useTableCell from "../__internal__/use-table-cell";
 
 export interface FlatTableCellProps extends PaddingProps, TagProps {
@@ -48,7 +48,8 @@ export const FlatTableCell = ({
   "data-role": dataRole,
   ...rest
 }: FlatTableCellProps) => {
-  const internalId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(id || hydrationId1);
 
   const {
     leftPosition,

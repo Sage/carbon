@@ -1,3 +1,4 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { MarginProps } from "styled-system";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
@@ -9,7 +10,6 @@ import Events from "../../__internal__/utils/helpers/events";
 import { TooltipContext } from "../../__internal__/tooltip-provider";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import { TooltipPositions } from "../tooltip/tooltip.config";
-import guid from "../../__internal__/utils/helpers/guid";
 
 /**
  * @deprecated The `Help` component has been deprecated and will be removed in a future release. There is no
@@ -18,7 +18,7 @@ import guid from "../../__internal__/utils/helpers/guid";
  */
 export interface HelpProps extends MarginProps, TagProps {
   /** Overrides the default 'as' attribute of the Help component */
-  as?: keyof JSX.IntrinsicElements;
+  as?: keyof React.JSX.IntrinsicElements;
   /** Aria label */
   ariaLabel?: string;
   /** The message to be displayed within the tooltip */
@@ -71,8 +71,9 @@ export const Help = ({
   tooltipPosition = "top",
   type = "help",
   ...rest
-}: HelpProps): JSX.Element => {
-  const defaultTooltipId = useRef(guid());
+}: HelpProps): React.JSX.Element => {
+  const hydrationId1 = useStableId();
+  const defaultTooltipId = useRef(hydrationId1);
   const helpElement = useRef<HTMLDivElement>(null);
   const [isTooltipVisible, updateTooltipVisible] = useState(false);
   const { helpAriaLabel } = useContext(TooltipContext);

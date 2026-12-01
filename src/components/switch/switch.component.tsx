@@ -1,8 +1,8 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useRef } from "react";
 import { MarginProps } from "styled-system";
 
 import { TagProps } from "../../__internal__/utils/helpers/tags/tags";
-import guid from "../../__internal__/utils/helpers/guid";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import useLocale from "../../hooks/__internal__/useLocale";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -162,11 +162,14 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
     const effectiveProcessingLabel =
       processingLabel ?? locale.switch.processingLabel();
 
-    const internalId = useRef(guid());
+    const hydrationId1 = useStableId();
+    const internalId = useRef(hydrationId1);
     const inputId = id || internalId.current;
 
-    const labelId = useRef(`${guid()}-label`);
-    const inputHintId = useRef(`${guid()}-hint`);
+    const hydrationId2 = useStableId();
+    const labelId = useRef(`${hydrationId2}-label`);
+    const hydrationId3 = useStableId();
+    const inputHintId = useRef(`${hydrationId3}-hint`);
 
     const effectiveInputHint = inputHint ?? labelHelp;
 

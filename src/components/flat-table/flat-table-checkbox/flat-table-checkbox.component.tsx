@@ -1,3 +1,4 @@
+import useStableId from "../../../hooks/__internal__/useStableId";
 import React, { useCallback, useContext, useRef } from "react";
 import StyledFlatTableCheckbox from "./flat-table-checkbox.style";
 import { Checkbox } from "../../checkbox";
@@ -5,7 +6,6 @@ import Events from "../../../__internal__/utils/helpers/events/events";
 import tagComponent, {
   TagProps,
 } from "../../../__internal__/utils/helpers/tags";
-import guid from "../../../__internal__/utils/helpers/guid";
 import FlatTableRowContext from "../flat-table-row/__internal__/flat-table-row.context";
 
 export interface FlatTableCheckboxProps extends TagProps {
@@ -39,7 +39,8 @@ export const FlatTableCheckbox = ({
   ...rest
 }: FlatTableCheckboxProps) => {
   const ref = useRef<HTMLTableCellElement>(null);
-  const internalId = useRef(id || guid());
+  const hydrationId1 = useStableId();
+  const internalId = useRef(id || hydrationId1);
   const { leftPositions, rightPositions } = useContext(FlatTableRowContext);
 
   const leftPosition = leftPositions[internalId.current];

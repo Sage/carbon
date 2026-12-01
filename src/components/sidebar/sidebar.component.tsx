@@ -1,4 +1,6 @@
-import React, { useCallback, useRef, RefObject } from "react";
+import useStableId from "../../hooks/__internal__/useStableId";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
+import React, { useRef, RefObject } from "react";
 import { PaddingProps, WidthProps } from "styled-system";
 
 import type { ModalProps } from "../../__internal__/modal";
@@ -7,7 +9,6 @@ import Button from "../button/__next__";
 import FocusTrap from "../../__internal__/focus-trap";
 import SidebarHeader, { SidebarSubHeader } from "./__internal__/sidebar-header";
 import SidebarContent from "./__internal__/sidebar-content";
-import createGuid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import { filterStyledSystemPaddingProps } from "../../style/utils";
 import tagComponent, {
@@ -112,7 +113,7 @@ export interface SidebarProps
   /** Makes the footer stick to the bottom of the Sidebar when content scrolls. */
   stickyFooter?: boolean;
   /** an optional array of refs to containers whose content should also be reachable by tabbing from the sidebar */
-  focusableContainers?: RefObject<HTMLElement>[];
+  focusableContainers?: Readonly<RefObject<HTMLElement | null>>[];
   /** Optional selector to identify the focusable elements, if not provided a default selector is used */
   focusableSelectors?: string;
   /** Padding to be set on the Sidebar header */
@@ -186,20 +187,14 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
       useMediaQuery(`screen and (max-width: ${smallScreenBreakpoint})`),
     );
 
-    const { current: headerId } = useRef<string>(createGuid());
-    const { current: subHeaderId } = useRef<string>(createGuid());
+    const hydrationId1 = useStableId();
+    const { current: headerId } = useRef<string>(hydrationId1);
+    const hydrationId2 = useStableId();
+    const { current: subHeaderId } = useRef<string>(hydrationId2);
 
     const sidebarRef = useRef<HTMLDivElement | null>(null);
 
-    const setRefs = useCallback(
-      (reference: HTMLDivElement) => {
-        sidebarRef.current = reference;
-        if (!ref) return;
-        if (typeof ref === "object") ref.current = reference;
-        if (typeof ref === "function") ref(reference);
-      },
-      [ref],
-    );
+    const setRefs = useCombinedRefs(sidebarRef, ref);
 
     const isTopModal = useModalAria(sidebarRef, hidden);
 

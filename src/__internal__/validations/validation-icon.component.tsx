@@ -1,7 +1,7 @@
+import useStableId from "../../hooks/__internal__/useStableId";
 import React, { useContext, useRef, useState } from "react";
 import invariant from "invariant";
 import { MarginProps } from "styled-system";
-import guid from "../utils/helpers/guid";
 import Icon from "../../components/icon";
 import Tooltip from "../../components/tooltip";
 import ValidationIconStyle from "./validation-icon.style";
@@ -76,7 +76,8 @@ export const ValidationIcon = ({
   tooltipFlipOverrides,
   ...rest
 }: ValidationIconProps) => {
-  const validationTooltipId = useRef(tooltipId || guid());
+  const hydrationId1 = useStableId();
+  const validationTooltipId = useRef(tooltipId || hydrationId1);
   const flipBehaviourCheck =
     Array.isArray(tooltipFlipOverrides) &&
     tooltipFlipOverrides.every((override) =>

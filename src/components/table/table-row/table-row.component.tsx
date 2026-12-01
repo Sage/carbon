@@ -1,3 +1,4 @@
+import getInertProps from "../../../__internal__/utils/helpers/get-inert-props";
 import React, {
   ReactNode,
   useState,
@@ -80,7 +81,7 @@ interface DecorateFirstCellProps {
   /**
    * The ref object for the drag handle within the table cell.
    */
-  dragHandleRef: React.RefObject<HTMLSpanElement>;
+  dragHandleRef: Readonly<React.RefObject<HTMLSpanElement | null>>;
   /**
    * The IDs of the sub-rows controlled by this table cell when it is expandable.
    */
@@ -98,10 +99,10 @@ const decorateFirstCell = (
   }: DecorateFirstCellProps,
 ) => {
   /* istanbul ignore if */
-  if (!React.isValidElement(cell)) return [];
+  if (!React.isValidElement<TableCellProps>(cell)) return [];
 
   return [
-    React.cloneElement(cell as React.ReactElement<TableCellProps>, {
+    React.cloneElement(cell, {
       dragHandleRef: isDraggable ? dragHandleRef : undefined,
       isDraggable,
       isExpandable,
@@ -215,7 +216,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
           $isSubRowVisible={isSubRow ? isSubRowVisible : undefined}
           $shouldClipSubRow={isSubRow ? shouldClipSubRow : undefined}
           aria-hidden={isSubRow && !isSubRowVisible ? "true" : undefined}
-          inert={isSubRow && !isSubRowVisible ? "true" : undefined}
+          {...getInertProps(isSubRow && !isSubRowVisible)}
         >
           {decoratedChildren}
         </StyledTableRow>
