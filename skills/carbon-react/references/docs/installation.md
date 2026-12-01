@@ -9,6 +9,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 - [Try Carbon](#try-carbon)
 - [Starting a new Carbon project](#starting-a-new-carbon-project)
   - [Peer dependencies](#peer-dependencies)
+  - [Known SSR limitation](#known-ssr-limitation)
   - [Fonts and icons](#fonts-and-icons)
 
 ## Try Carbon
@@ -51,6 +52,22 @@ by Carbon's declarations.
 Consumer declaration checks with `skipLibCheck: false` pass on Node 24 and 26 with
 `module: "ESNext"` / `moduleResolution: "Bundler"`, or with
 `module: "NodeNext"` / `moduleResolution: "NodeNext"`.
+
+### Known SSR limitation
+
+With styled-components 5.3.11, React 18 development Strict Mode hydration can
+leave `createGlobalStyle` CSS in the document after the global-style component
+unmounts. This can leave stale styling, including global reset or token rules.
+The issue also reproduces without Carbon.
+
+The same cleanup checks passed with React 18 production hydration, React 18
+hydration without Strict Mode, and React 19 Strict Mode hydration. This is a
+known limitation of the React 18 development Strict Mode SSR/hydration path;
+these results do not establish compatibility for every Strict Mode scenario.
+
+The dependency fix is deferred. Carbon does not ship a patched styled-components
+runtime or require consumers to apply a patch. SSR consumers should account for
+this limitation when evaluating global-style cleanup in development.
 
 ### Fonts and icons
 

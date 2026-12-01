@@ -102,6 +102,30 @@ Current peers allow React `^18.0.0`, while this baseline exercises only 18.3.1. 
 
 Later update installation documentation, peer declarations and repository guidance alongside the separate React 17 removal. This audit changes none of those support declarations.
 
+## Deferred styling dependency issue (2026-12-01)
+
+Subsequent consumer validation reproduced a styled-components 5.3.11 global CSS
+cleanup defect during React 18 development Strict Mode hydration, including in
+an independent application without Carbon. Removing a `createGlobalStyle`
+component can leave a server-rendered rule behind. React 18 production and
+non-Strict hydration controls, and React 19 Strict Mode hydration checks, passed.
+
+A local styled-components source backport passed the targeted consumer matrix
+and Carbon's full Jest suite on React 18 and 19. It remains an unpublished spike;
+Carbon does not ship this peer dependency fix. Delivering it would require an
+upstream release or an explicitly maintained distribution, rather than a Carbon
+peer-range change alone.
+
+Decision: accept and document this scoped SSR/hydration limitation for now. It is
+not a blocker for the React 18/19 support work, but prevents an unrestricted
+Strict Mode compatibility claim for the affected configuration. SSR usage is
+limited among current consumers, and removing styled-components is intended in
+the short to medium term. Do not introduce a fork or consumer patch requirement
+as part of this upgrade. Revisit if consumers report material impact or as part
+of the styled-components removal; no revisit date is scheduled.
+
+The consumer-facing limitation is recorded in `docs/installation.mdx`.
+
 ## Drawbacks
 
 Ref compatibility helpers require careful cleanup and ref-identity tests. Supporting two React/type versions adds CI and consumer-fixture maintenance. Source counts identify likely work but cannot establish its size until the React 19 compiler and runtime diagnostics are available.
