@@ -1,20 +1,33 @@
-# React 19 support baseline and inventory
+# React 18 and 19 compatibility and release preparation
 
 - Start Date: 2026-11-27
-- Status: Spike, baseline and inventory complete; React 19 execution pending
+- Status: Compatibility implementation and targeted integration validation complete; final release validation and consuming-team prerelease trial pending
 - Baseline: Carbon 164.1.0, commit [`6b3626c`](https://github.com/Sage/carbon/commit/6b3626c6ea16a5051d621b58e8a2666e469408dc)
 
 ## Summary
 
 Support React 18 and React 19 in the same Carbon release so consuming teams can migrate independently. Removing React 17 support is separate work.
 
-The initial audit points towards targeted ref, type and tooling changes. Existing hooks, `forwardRef` and `useImperativeHandle` can remain. This branch records the findings and the unchanged React 18 baseline; it does not declare React 19 support or implement compatibility fixes.
+The branch implements targeted ref, type, JSX-transform, focus and hydration
+changes and adds a React 18/19 CI matrix. Existing hooks, `forwardRef` and
+`useImperativeHandle` remain. Published support is not declared by this RFC:
+final candidate validation and a consuming-team prerelease trial remain.
+
+The candidate peer ranges are `^17.0.2 || ^18.1.0 || ^19.0.0` for React and React
+DOM. React 17 removal is separate. The React 18 floor increase requires a major
+release. Review the [public API decisions](./react-19-support/api-review.md),
+[draft release notes](./react-19-support/release-notes.md) and
+[consumer migration guide](../../docs/react-18-19-upgrade.mdx).
+
+The original audit below is retained as a dated snapshot of Carbon 164.1.0, not
+as an up-to-date list of failures or unfinished implementation work. The later
+styling decision, skip review and release-gate sections describe subsequent work.
 
 ## Motivation
 
 Carbon consumers need time to move to React 19 without maintaining separate Carbon implementations. The spike should establish which changes are necessary, preserve existing component contracts and provide repeatable checks against both React versions.
 
-## Baseline checks
+## Baseline checks (historical: 2026-11-27)
 
 The audit covers 1,787 tracked JavaScript and TypeScript files under `src`, including 966 production files after excluding tests, stories and spec helpers. Syntax-tree counts exclude comments and generated files. Additional searches cover Storybook, Playwright, documentation and CI configuration.
 
@@ -34,7 +47,7 @@ The baseline does not cover browser component execution, a Storybook build, Node
 
 Exact commands, environment and failed test names are in [baseline results](./react-19-support/baseline.json). Source locations and locked dependency peer ranges are in the [inventory](./react-19-support/inventory.json). These are dated audit snapshots; category counts overlap and are not an effort estimate or compiler diagnostics.
 
-## Detailed findings
+## Detailed findings (historical: 2026-11-27)
 
 ### Ref interoperability
 
@@ -163,7 +176,7 @@ Ref compatibility helpers require careful cleanup and ref-identity tests. Suppor
 - Move every component to React 19's ref-as-prop API: incompatible with the requirement to keep React 18 consumers working.
 - Upgrade all React integrations immediately: broadens the change without evidence that every dependency needs an upgrade. Use the diagnostic failures to justify individual changes.
 
-## Adoption strategy
+## Original adoption strategy (historical)
 
 1. Investigate or explicitly track the existing popover-menu focus failures as the React 18 comparison baseline.
 2. Create an isolated React 19 runtime/type setup and collect installation, type, build and test failures before fixing them.
@@ -175,14 +188,20 @@ Ref compatibility helpers require careful cleanup and ref-identity tests. Suppor
 
 Existing component APIs and common React hooks remain the migration baseline. Document supported React versions and the tested upgrade path, with consumer changes only where verified incompatibilities require them.
 
-## Unresolved questions
+## Release readiness
 
-- What causes the existing submenu focus failures, and why do two extra cases fail in isolation?
-- Which React 19 minor versions form the initial supported/tested range?
-- Will React 18 support retain its current minimum of 18.0.0?
-- Which identified type patterns produce actual diagnostics with React 19 types?
-- Can ref compatibility be handled centrally, or do component-specific behaviours need separate changes?
-- Do browser and consumer checks reveal dependency upgrades beyond peer-range acceptance?
+Implementation, minimum-version investigation, published-declaration consumer
+checks and representative ref/focus/hydration/transition/style validation have
+been completed. The original submenu focus and type errors were addressed.
+The 15 skipped Playwright cases have been reviewed and restored. The accepted
+styling limitation above remains documented.
+
+Support/release guidance and the public API review are prepared. Before
+publication, complete the [remaining release gates](./react-19-support/api-review.md#remaining-release-gates):
+final candidate builds/types/full Jest coverage/Playwright and required visual
+checks, normal tarball-consumer smoke checks, hosted CI confirmation and a
+consuming-team prerelease trial. Coordinate the separately planned React 17
+removal with the final metadata. No version/date or publication is assigned here.
 
 ## References
 

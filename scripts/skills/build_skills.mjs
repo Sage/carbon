@@ -96,6 +96,7 @@ const componentMetadataDir = path.join(repoRoot, "docs", "component-metadata");
 const docsReferenceFiles = [
   "docs/usage.mdx",
   "docs/installation.mdx",
+  "docs/react-18-19-upgrade.mdx",
   "docs/recommended-practices.mdx",
   "docs/usage-with-routing.mdx",
   "docs/extending-styles-using-styled-components.mdx",
@@ -1471,6 +1472,7 @@ function extractMdxExamples(content) {
 function renderSkillRootContent() {
   const docsByUse = new Map([
     ["installation.md", "installation and configuration"],
+    ["react-18-19-upgrade.md", "React 18/19 migration and known limitations"],
     ["usage.md", "package setup and basic use"],
     ["recommended-practices.md", "project-wide conventions"],
     ["usage-with-routing.md", "routing integration"],

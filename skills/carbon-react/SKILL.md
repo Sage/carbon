@@ -13,6 +13,7 @@ Load references only when needed:
 
 - `references/docs/usage.md`: package setup and basic use.
 - `references/docs/installation.md`: installation and configuration.
+- `references/docs/react-18-19-upgrade.md`: React 18/19 migration and known limitations.
 - `references/docs/recommended-practices.md`: project-wide conventions.
 - `references/docs/usage-with-routing.md`: routing integration.
 - `references/docs/extending-styles-using-styled-components.md`: style extension.

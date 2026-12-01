@@ -9,6 +9,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 - [Try Carbon](#try-carbon)
 - [Starting a new Carbon project](#starting-a-new-carbon-project)
   - [Peer dependencies](#peer-dependencies)
+  - [Upgrading from an earlier Carbon release](#upgrading-from-an-earlier-carbon-release)
   - [Known SSR limitation](#known-ssr-limitation)
   - [Fonts and icons](#fonts-and-icons)
 
@@ -35,7 +36,7 @@ npm install carbon-react
 You will need to install the following dependencies in your project, as they are required for Carbon to work:
 
 ```shell
-npm install @sage/design-tokens@^4.0 @sage/design-tokens-fusion@npm:@sage/design-tokens@17.7.0 react@^18.1.0 react-dom@^18.1.0 styled-components@^5.3.11
+npm install @sage/design-tokens@^4.17.0 react@^18.1.0 react-dom@^18.1.0 styled-components@^5.3.11
 ```
 
 React runtime minimums are **18.1.0** and **19.0.0**. Use matching
@@ -52,6 +53,14 @@ by Carbon's declarations.
 Consumer declaration checks with `skipLibCheck: false` pass on Node 24 and 26 with
 `module: "ESNext"` / `moduleResolution: "Bundler"`, or with
 `module: "NodeNext"` / `moduleResolution: "NodeNext"`.
+
+### Upgrading from an earlier Carbon release
+
+See [React 18 and 19](./?path=/docs/getting-started-react-18-and-19--docs) before
+adopting the release candidate. React 18.0 is outside its peer range. The guide
+covers scoped JSX types, nullable refs, deprecated inert props, generated IDs and
+interaction fixes. React 17 removal remains separate; its existing peer allowance
+has not been removed by this work.
 
 ### Known SSR limitation
 
@@ -74,7 +83,7 @@ this limitation when evaluating global-style cleanup in development.
 Carbon uses **Sage UI** font by default, or a fallback Sans-Serif font if it cannot find it. **Carbon does not come with Sage UI built in**, so make sure you have `@sage/design-tokens` installed as it provides the font assets:
 
 ```shell
-npm install @sage/design-tokens@^4.0
+npm install @sage/design-tokens@^4.17.0
 ```
 
 For icons, Carbon comes with its own icon font out of the box, **CarbonIcons**, which is utilised by many Carbon components.

@@ -16,6 +16,10 @@ import { Meta } from "@storybook/addon-docs/blocks";
   - [Validation](#validation)
   - [PropTypes Support Removed](#proptypes-support-removed)
   
+For the React 18/19 release candidate, also read the
+[upgrade guide](./?path=/docs/getting-started-react-18-and-19--docs). It records the
+supported runtime floors, type changes and the known SSR limitation.
+
 ## Quick start
 
 A basic project `index.(jsx|tsx)` file would resemble this example:
