@@ -42,80 +42,23 @@ import Textbox from "carbon-react/lib/components/textbox";
 
 ## Examples
 
-### Default
+### Playground
 
-<Canvas of={TextboxStories.Default} />
+Use the Playground controls to explore the available Textbox props and configurations.
 
-### With inputHint
-
-When the `inputHint` prop is passed, please use a full stop `.` at the end. This forces a pause
-before any other announcements, this well help screen reader users understand the hint fully.
-
-<Canvas of={TextboxStories.WithInputHint} />
-
-### Character counter
-
-If you use the `inputHint` prop to provide the user with a hint before the input, please use a full stop `.` at the end,
-as it forces a pause before any other announcements, this well help screen reader users understand the hint fully.
-
-<Canvas of={TextboxStories.CharacterCounter} />
+<Canvas of={TextboxStories.Playground} />
 
 ### Character counter with translations
 
-Various translations can be applied to both the visually hidden hint message, and the character
-counter below the input.
+Various translations can be applied to both the visually hidden hint message and the character counter below the input.
 
-These translations have been split up to include a number which represents the current character count which
-is over/under the set `characterLimit`. Please see below how this has been achieved with a French translation.
-Include the formatted number count wherever makes sense for the language you're translating too.
+These translations include a number representing the current character count above or below the `characterLimit`. The following example demonstrates French translations.
 
 <Canvas of={TextboxStories.CharacterCounterTranslations} />
-
-### Prefix
-
-<Canvas of={TextboxStories.Prefix} />
 
 ### Sizes
 
 <Canvas of={TextboxStories.Sizes} />
-
-### Margins
-
-<Canvas of={TextboxStories.Margins} />
-
-### Disabled
-
-<Canvas of={TextboxStories.Disabled} />
-
-### ReadOnly
-
-<Canvas of={TextboxStories.ReadOnly} />
-
-### With custom maxWidth
-
-<Canvas of={TextboxStories.WithCustomMaxWidth} />
-
-### Required
-
-You can use the `required` prop to indicate if the field is mandatory.
-
-<Canvas of={TextboxStories.Required} />
-
-### With labelInline
-
-Use the `labelInline` prop to display the label on the same horizontal row as the input.
-
-<Canvas of={TextboxStories.WithLabelInline} />
-
-### With custom labelWidth and inputWidth
-
-<Canvas of={TextboxStories.WithCustomLabelWidthAndInputWidth} />
-
-### With fieldHelp (legacy)
-
-**Note:** This is a legacy feature and will only render if the `validationRedesignOptIn` feature flag on an ancestor [CarbonProvider](../?path=/docs/carbon-provider--docs) is *false*.
-
-<Canvas of={TextboxStories.WithFieldHelp} />
 
 ## Validation States
 
