@@ -126,6 +126,33 @@ of the styled-components removal; no revisit date is scheduled.
 
 The consumer-facing limitation is recorded in `docs/installation.mdx`.
 
+## Playwright skip review (2026-12-01)
+
+The 15 previously skipped cases expand from ten test declarations across five
+component files. Re-enabling the original tests in isolated React 18.3.1 and
+19.3.1 checkouts produced the same result on each: 12 passed and three failed.
+Both used the unmodified styled-components 5.3.11 peer. The failures and further
+coverage review did not identify a React-major-specific component defect.
+
+| Area | Cases | Finding and restored coverage |
+| --- | --- | --- |
+| Alert / Confirm | 2 | The final dialog selector also matched the closing alert/confirm. Select the fullscreen dialog by accessible role/name, and wait for natural focus before sending Tab at each modal level. Preserve override priority and keyboard trapping assertions. |
+| DuellingPicklist | 5 | Original transfer, empty-list, count/label and Space/Enter removal assertions passed on both majors. Re-enable them without changing the assertions. |
+| Pages | 6 | Initial-index tests used a controlled fixture whose zero index overrode the initial value; the old assertion could match an outgoing page. Use an uncontrolled initial-index fixture and check one current page. Controlled-index checks wait for modal focus. Character tests now use the entire strings rather than destructuring the first character. |
+| FlatTable sticky columns | 1 | Original fixed-column viewport assumptions failed on both majors. Check actual horizontal scrolling, left/right pinning and return to the initial positions, after fonts load. Allow the existing two-pixel layout tolerance for rounding adjacent sticky-column offsets. |
+| FlatTable accessibility | 1 | The previously reported FE-5766 contrast failure did not reproduce in the current configuration. Re-enable the original scan with no rule exclusions or selection-state workaround. |
+
+All 15 cases are restored. On each React major, the restored cases passed ten
+repetitions (150 passes), all five affected files passed (288 tests), and source
+type checks passed. Browser warnings and page errors were captured; none were
+reported in either passing matrix. Both matrices disabled retries and had zero
+skips. This review covers the configured Chromium component
+test environment; it does not replace final full-suite release validation or
+establish compatibility with every browser, SSR framework or Strict Mode path.
+The separately documented styled-components SSR/hydration limitation remains
+deferred. No production component, dependency or public API change is required
+for this skip review.
+
 ## Drawbacks
 
 Ref compatibility helpers require careful cleanup and ref-identity tests. Supporting two React/type versions adds CI and consumer-fixture maintenance. Source counts identify likely work but cannot establish its size until the React 19 compiler and runtime diagnostics are available.
