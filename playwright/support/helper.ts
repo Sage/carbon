@@ -22,10 +22,99 @@ export const getStyle = async (
   );
 };
 
+/**
+ * Waits for the animations on this one element to finish.
+ * Ignores its parents, children and the rest of the page, so use
+ * `waitForPageAnimationEnd` for overlays like Modals.
+ * Never finishes if the element has an infinite animation.
+ */
 export const waitForAnimationEnd = (locator: Locator) =>
   locator.evaluate((element) =>
     Promise.all(element.getAnimations().map((animation) => animation.finished)),
   );
+
+// Same as Playwright's default expect timeout (5s), and well below the 30s test timeout.
+const ANIMATION_SETTLE_TIMEOUT_MS = 5000;
+
+// Quiet period after everything has finished, to catch animations that start late or are chained
+const ANIMATION_QUIET_MS = 50;
+
+/**
+ * Waits until nothing on the page is animating or transitioning.
+ * Call it before an accessibility scan: axe reads the colours on screen,
+ * so scanning mid-fade can report false contrast errors.
+ * Infinite animations (e.g. loaders) and paused ones are ignored.
+ * Throws if the page is still animating after `timeout` ms.
+ */
+export const waitForPageAnimationEnd = async (
+  page: Page,
+  timeout = ANIMATION_SETTLE_TIMEOUT_MS,
+) => {
+  const { settled, running } = await page.evaluate(
+    async ({ timeoutMs, quietMs }) => {
+      const isActive = (animation: Animation) =>
+        animation.effect !== null &&
+        (animation.playState === "running" || animation.pending) &&
+        animation.effect.getComputedTiming().iterations !== Infinity;
+      const sleep = (ms: number) =>
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, ms);
+        });
+
+      // Uses timers and `finished` promises only, as requestAnimationFrame does not fire in throttled pages
+      const getActiveAnimations = () =>
+        document.getAnimations().filter(isActive);
+      const waitForNoActiveAnimations = async () => {
+        do {
+          while (getActiveAnimations().length) {
+            // Re-check on a timer too, as a paused animation's `finished` never resolves
+            await Promise.race([
+              Promise.allSettled(
+                getActiveAnimations().map((animation) => animation.finished),
+              ),
+              sleep(quietMs),
+            ]);
+          }
+          // Quiet period to catch animations that start late or are chained
+          await sleep(quietMs);
+        } while (getActiveAnimations().length);
+      };
+
+      // The deadline means we never wait forever
+      const isSettled = await Promise.race([
+        waitForNoActiveAnimations().then(() => true),
+        sleep(timeoutMs).then(() => false),
+      ]);
+      // Lists what is still animating, e.g. "div[data-component=dialog] opacity", for the timeout error
+      const running = isSettled
+        ? []
+        : getActiveAnimations().map((animation) => {
+            const { target, pseudoElement } =
+              animation.effect as KeyframeEffect;
+            const component = target?.getAttribute("data-component");
+            const identifier = component
+              ? `[data-component=${component}]`
+              : (target?.id && `#${target.id}`) ||
+                (target?.classList[0] && `.${target.classList[0]}`) ||
+                "";
+            const name =
+              (animation as CSSTransition).transitionProperty ??
+              (animation as CSSAnimation).animationName ??
+              (animation.id || "unnamed");
+            return `${target?.tagName.toLowerCase()}${identifier}${pseudoElement ?? ""} ${name}`;
+          });
+
+      return { settled: isSettled, running };
+    },
+    { timeoutMs: timeout, quietMs: ANIMATION_QUIET_MS },
+  );
+
+  if (!settled) {
+    throw new Error(
+      `Animations did not settle within ${timeout}ms before the accessibility scan. Still running: ${running.join(", ") || "none"}`,
+    );
+  }
+};
 
 /**
  * Check the accessibility rules for an element.
@@ -47,8 +136,9 @@ export const checkAccessibility = async (
 
   if (locator) {
     await locator.waitFor();
-    await waitForAnimationEnd(locator);
   }
+
+  await waitForPageAnimationEnd(page);
 
   const accessibilityScanResults = await new AxeBuilder({ page })
     .withTags([
