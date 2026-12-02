@@ -6,7 +6,44 @@ import {
   Default,
   CoverButton,
   PopoverContainerOverlappingAdaptiveSidebar,
+  PopoverContainerInDialog,
 } from "./components.test-pw";
+
+for (const controlled of [false, true]) {
+  test(`Escape dismisses only the popover before its parent dialog (controlled=${controlled})`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(<PopoverContainerInDialog controlled={controlled} />);
+    const dialogOpener = page.getByRole("button", {
+      name: "Open parent dialog",
+    });
+    await dialogOpener.click();
+    const dialog = page.getByRole("dialog", {
+      name: "Parent dialog",
+      exact: true,
+    });
+    const popoverOpener = dialog.getByRole("button", { name: "Actions" });
+    await popoverOpener.click();
+    const popover = page.getByRole("dialog", {
+      name: "Inner popover",
+      exact: true,
+    });
+    await expect(popover).toBeVisible();
+    await popover.getByRole("textbox", { name: "Popover field" }).focus();
+
+    await page.keyboard.press("Escape");
+
+    await expect(popover).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await expect(popoverOpener).toBeFocused();
+
+    await page.keyboard.press("Escape");
+
+    await expect(dialog).toBeHidden();
+    await expect(dialogOpener).toBeFocused();
+  });
+}
 
 test.describe("Check props of Popover Container component", () => {
   test("should not close when an option is selected from a Select component inside", async ({

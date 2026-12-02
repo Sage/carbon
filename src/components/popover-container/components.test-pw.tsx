@@ -4,6 +4,47 @@ import { Select, Option } from "../select";
 import AdaptiveSidebar from "../adaptive-sidebar";
 import { GlobalHeaderProvider } from "../global-header/__internal__/global-header.context";
 import PopoverContainer from "./popover-container.component";
+import Button from "../button";
+import Dialog from "../dialog";
+import CarbonProvider from "../carbon-provider";
+import TokensWrapper from "../tokens-wrapper";
+
+export const PopoverContainerInDialog = ({
+  controlled,
+}: {
+  controlled: boolean;
+}) => {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  return (
+    <React.StrictMode>
+      <TokensWrapper>
+        <CarbonProvider>
+          <Button onClick={() => setDialogOpen(true)}>
+            Open parent dialog
+          </Button>
+          <Dialog
+            open={dialogOpen}
+            title="Parent dialog"
+            onCancel={() => setDialogOpen(false)}
+          >
+            <PopoverContainer
+              title="Inner popover"
+              {...(controlled && {
+                open: popoverOpen,
+                onOpen: () => setPopoverOpen(true),
+                onClose: () => setPopoverOpen(false),
+              })}
+            >
+              <input aria-label="Popover field" />
+            </PopoverContainer>
+          </Dialog>
+        </CarbonProvider>
+      </TokensWrapper>
+    </React.StrictMode>
+  );
+};
 
 export const Default = ({ title, open }: { title?: string; open: boolean }) => (
   <PopoverContainer title={title} open={open} />
