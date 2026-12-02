@@ -45,7 +45,7 @@ const DraggableItem = ({
   "data-element": dataElement,
   "data-role": dataRole = "draggable-item",
   ...rest
-}: DraggableItemProps): JSX.Element => {
+}: DraggableItemProps): React.JSX.Element => {
   const id = String(idProp);
   const ref = useRef<HTMLDivElement>(null);
   const [customDragHandle, setCustomDragHandle] = useState<HTMLElement | null>(

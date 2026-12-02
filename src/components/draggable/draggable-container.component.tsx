@@ -113,7 +113,7 @@ const DraggableContainer = ({
   minHeight,
   maxHeight,
   ...rest
-}: DraggableContainerProps): JSX.Element => {
+}: DraggableContainerProps): React.JSX.Element => {
   const childNodes = React.Children.toArray(children);
   const group = useDraggableContainerGroup();
   const [contextId] = useState(() => Symbol("draggable-container"));
