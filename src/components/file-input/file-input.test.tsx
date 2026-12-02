@@ -513,6 +513,104 @@ test("keeps the drop zone and renders named current and previous lists", () => {
   expect(screen.getAllByRole("listitem")).toHaveLength(3);
 });
 
+test("displays a zero file count in multiple-file mode", () => {
+  render(<FileInput onChange={() => {}} multiple />);
+
+  expect(screen.getByText("0 files uploaded")).toBeVisible();
+});
+
+test("displays the uploading file count in multiple-file mode", () => {
+  render(
+    <FileInput
+      onChange={() => {}}
+      multiple
+      uploadStatus={[
+        {
+          status: "uploading",
+          filename: "first.pdf",
+          onCancel: () => {},
+        },
+        {
+          status: "uploading",
+          filename: "second.pdf",
+          onCancel: () => {},
+        },
+      ]}
+    />,
+  );
+
+  expect(screen.getByText("2 files uploading")).toBeVisible();
+});
+
+test("only counts uploading files in the uploading file count", () => {
+  render(
+    <FileInput
+      onChange={() => {}}
+      multiple
+      uploadStatus={[
+        {
+          status: "uploading",
+          filename: "uploading.pdf",
+          onCancel: () => {},
+        },
+        {
+          status: "error",
+          filename: "failed.pdf",
+          onRemove: () => {},
+        },
+      ]}
+    />,
+  );
+
+  expect(screen.getByText("1 file uploading")).toBeVisible();
+});
+
+test("displays the uploaded file count in multiple-file mode", () => {
+  render(
+    <FileInput
+      onChange={() => {}}
+      multiple
+      uploadStatus={[
+        {
+          status: "completed",
+          filename: "first.pdf",
+          onDelete: () => {},
+        },
+        {
+          status: "completed",
+          filename: "second.pdf",
+          onDelete: () => {},
+        },
+      ]}
+    />,
+  );
+
+  expect(screen.getByText("2 files uploaded")).toBeVisible();
+});
+
+test("only counts completed files in the uploaded file count", () => {
+  render(
+    <FileInput
+      onChange={() => {}}
+      multiple
+      uploadStatus={[
+        {
+          status: "completed",
+          filename: "uploaded.pdf",
+          onDelete: () => {},
+        },
+        {
+          status: "error",
+          filename: "failed.pdf",
+          onRemove: () => {},
+        },
+      ]}
+    />,
+  );
+
+  expect(screen.getByText("1 file uploaded")).toBeVisible();
+});
+
 test("shows an error summary when any of multiple current files fails", () => {
   const { rerender } = render(
     <FileInput

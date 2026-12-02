@@ -101,6 +101,10 @@ interface Locale {
     fileUploadStatus?: () => string;
     requiredDescription?: () => string;
     currentFiles?: (count: number) => string;
+    fileCount?: {
+      uploading: (count: number) => string;
+      uploaded: (count: number) => string;
+    };
     currentFilesProgressSummary?: (counts: CurrentFileProgressCounts) => string;
     currentFilesErrorSummary?: (counts: CurrentFileStatusCounts) => string;
     previouslyUploadedFiles?: (count: number) => string;
