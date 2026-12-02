@@ -28,6 +28,11 @@ const cleanGlobals = (globalObj) =>
   }, {});
  
 const gitIgnorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
+
+const jsxKeyAfterSpreadRestriction = {
+  selector: "JSXSpreadAttribute ~ JSXAttribute[name.name='key']",
+  message: "`key` must be placed before any props spread.",
+};
  
 export default defineConfig([includeIgnoreFile(gitIgnorePath), {
   ...js.configs.recommended,
@@ -317,7 +322,6 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         unnamedComponents: "arrow-function",
       },
     ],
-    "react/jsx-key": "off",
   },
 }, {
   files: ["**/*.test.*"],
@@ -341,6 +345,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     "jest-dom/prefer-to-have-attribute": "off",
     "jest/no-alias-methods": "off",
     "react/jsx-key": "off",
+    "no-restricted-syntax": ["error", jsxKeyAfterSpreadRestriction],
   },
 }, {
   ...playwright.configs["flat/recommended"],
@@ -387,6 +392,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     "no-await-in-loop": "off",
     "@typescript-eslint/no-floating-promises": "error",
     "react/jsx-key": "off",
+    "no-restricted-syntax": ["error", jsxKeyAfterSpreadRestriction],
   },
 }, ...storybook.configs["flat/recommended"], {
   files: ["**/*.stories.tsx"],
