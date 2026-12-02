@@ -57,7 +57,7 @@ export interface RenderOpenProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label"?: string;
   id?: string;
   "aria-expanded": boolean;
@@ -105,7 +105,7 @@ export interface RenderCloseProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label": string;
   closeButtonDataProps?: Pick<TagProps, "data-role" | "data-element">;
 }
