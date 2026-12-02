@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react-vite";
 
 import Box from "../box";
@@ -36,6 +36,10 @@ const ControlledColorPicker = ({
   ...args
 }: Partial<ColorPickerProps>) => {
   const [value, setValue] = useState<ColorPickerColor | "">(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
 
   return (
     <ColorPicker
