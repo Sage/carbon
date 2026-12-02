@@ -78,8 +78,7 @@ test.describe(`should render Duelling-Picklist component`, () => {
     [1, 9],
     [7, 3],
   ].forEach(([items, leftItems]) => {
-    // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-    test.skip(`should verify when ${items} item(s) are assigned that unassigned picklist has ${leftItems} items and assigned picklist has ${items} item(s)`, async ({
+    test(`should verify when ${items} item(s) are assigned that unassigned picklist has ${leftItems} items and assigned picklist has ${items} item(s)`, async ({
       mount,
       page,
     }) => {
@@ -104,8 +103,7 @@ test.describe(`should render Duelling-Picklist component`, () => {
     });
   });
 
-  // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-  test.skip(`should verify assigned picklist has 10 items when all items are added`, async ({
+  test(`should verify assigned picklist has 10 items when all items are added`, async ({
     mount,
     page,
   }) => {
@@ -182,8 +180,7 @@ test.describe(`should render Duelling-Picklist component`, () => {
   });
 
   [...keyToTrigger].forEach((pressed) => {
-    // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-    test.skip(`should verify item is removed from assigned picklist when ${pressed} key is pressed`, async ({
+    test(`should verify item is removed from assigned picklist when ${pressed} key is pressed`, async ({
       mount,
       page,
     }) => {

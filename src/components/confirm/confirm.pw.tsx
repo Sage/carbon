@@ -535,8 +535,7 @@ test.describe("should render Confirm component", () => {
   });
 });
 
-// TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-test.skip("setting the topModalOverride prop should ensure the Confirm is rendered on top of any others", async ({
+test("setting the topModalOverride prop should ensure the Confirm is rendered on top of any others", async ({
   mount,
   page,
 }) => {
@@ -547,8 +546,10 @@ test.skip("setting the topModalOverride prop should ensure the Confirm is render
   const dialogConfirmBtn = dialog.getByRole("button").last();
   const dialogTextbox = page.getByLabel("Confirm textbox");
 
+  await expect(page.getByLabel("Sidebar textbox")).toBeAttached();
   await waitForAnimationEnd(dialog);
-  await dialog.press("Tab");
+  await expect(dialog).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(dialogTextbox).toBeFocused();
   await dialogTextbox.press("Tab");
   await expect(dialogCancelBtn).toBeFocused();
@@ -561,7 +562,8 @@ test.skip("setting the topModalOverride prop should ensure the Confirm is render
   const sidebarTextbox = page.getByLabel("Sidebar textbox");
 
   await waitForAnimationEnd(sidebar);
-  await sidebar.press("Tab");
+  await expect(sidebar).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(sidebarClose).toBeFocused();
   await sidebarClose.press("Tab");
   await expect(sidebarTextbox).toBeFocused();
@@ -569,12 +571,16 @@ test.skip("setting the topModalOverride prop should ensure the Confirm is render
   await expect(sidebarClose).toBeFocused();
   await sidebarClose.press("Enter");
 
-  const dialogFullscreen = getDataElementByValue(page, "dialog");
+  const dialogFullscreen = page.getByRole("dialog", {
+    name: "Dialog fullscreen",
+    exact: true,
+  });
   const dialogFullscreenClose = dialogFullscreen.getByLabel("Close");
   const dialogFullscreenTextbox = page.getByLabel("Fullscreen textbox");
 
   await waitForAnimationEnd(dialogFullscreen);
-  await dialogFullscreen.press("Tab");
+  await expect(dialogFullscreen).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(dialogFullscreenClose).toBeFocused();
   await dialogFullscreenClose.press("Tab");
   await expect(dialogFullscreenTextbox).toBeFocused();

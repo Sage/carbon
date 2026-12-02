@@ -118,6 +118,7 @@
     "browserslist": "^4.28.1",
     "chromatic": "^18.1.0",
     "conventional-changelog-conventionalcommits": "^8.0.0",
+    "conventional-commits-filter": "^6.0.1",
     "core-js": "^3.45.1",
     "css-loader": "^6.8.1",
     "dayjs": "^1.11.10",

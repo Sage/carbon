@@ -7,7 +7,7 @@ import {
   generateHTMLWithInlineStyles,
   validateUrl,
 } from "./helpers";
-import { act } from "react";
+import { act } from "@testing-library/react";
 import { $createParagraphNode, $createTextNode, $getRoot } from "lexical";
 
 describe("createEmpty", () => {
