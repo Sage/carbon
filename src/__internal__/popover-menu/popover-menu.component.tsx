@@ -120,7 +120,7 @@ export interface PopoverMenuProps<TRef extends FocusableHandle = HTMLElement>
   open: boolean;
   /** The element that the popover menu is anchored to */
   popoverControl: (
-    ref: React.RefObject<TRef>,
+    ref: Readonly<React.RefObject<TRef | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   size?: PopoverMenuContextProps["size"];
@@ -271,7 +271,7 @@ interface MenuProps {
   children: React.ReactNode;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   middleware: PopoverProps["middleware"];
-  scrollRef: React.RefObject<HTMLDivElement>;
+  scrollRef: Readonly<React.RefObject<HTMLDivElement | null>>;
   menuTreeId: string;
   listId: string;
   disablePortal?: boolean;
@@ -357,7 +357,7 @@ interface ControlProps<TRef extends FocusableHandle = HTMLElement> {
   isButtonMenu?: boolean;
   isSubmenu?: boolean;
   popoverControl: PopoverMenuProps<TRef>["popoverControl"];
-  controlRef: React.RefObject<TRef>;
+  controlRef: Readonly<React.RefObject<TRef | null>>;
   controlWrapperRef: React.RefCallback<HTMLDivElement>;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   listId: string;

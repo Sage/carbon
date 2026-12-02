@@ -137,7 +137,7 @@ export interface NextSelectListProps {
   selectedValue?: string | Record<string, unknown>;
   /** Renders the control (e.g. the Select textbox) that the list is anchored to */
   popoverControl: (
-    ref: React.RefObject<HTMLInputElement>,
+    ref: Readonly<React.RefObject<HTMLInputElement | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   /** Override the default control element used for positioning */

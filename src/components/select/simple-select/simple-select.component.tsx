@@ -221,9 +221,9 @@ export const SimpleSelect = React.forwardRef<
     const [containerElement, setContainerElement] =
       useState<HTMLDivElement | null>(null);
     const filterTimer = useRef<number | undefined>(undefined);
-    const isMouseDownReported = useRef<boolean>();
-    const isTimerCounting = useRef<boolean>();
-    const filterText = useRef<string>();
+    const isMouseDownReported = useRef<boolean | undefined>(undefined);
+    const isTimerCounting = useRef<boolean | undefined>(undefined);
+    const filterText = useRef<string | undefined>(undefined);
     const suppressRefocusOnSelect = useRef<boolean>(false);
     const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
     const [isOpen, setOpenState] = useState(false);
