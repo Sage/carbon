@@ -115,7 +115,7 @@ const Input = React.forwardRef<
       ...rest
     }: InputProps,
     ref,
-  ): JSX.Element => {
+  ): React.JSX.Element => {
     const context = useContext(InputContext);
     const groupContext = useContext(InputGroupContext);
     const deferredTimeout = useRef<null | ReturnType<typeof setTimeout>>(null);

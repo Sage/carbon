@@ -45,7 +45,7 @@ const AnchorNavigation = ({
   "aria-labelledby": ariaLabelledby,
   "data-element": dataElement,
   "data-role": dataRole,
-}: AnchorNavigationProps): JSX.Element => {
+}: AnchorNavigationProps): React.JSX.Element => {
   const [selectedItem, setSelectedItem] = useState<HTMLAnchorElement | null>(
     null,
   );
