@@ -7,6 +7,7 @@ import {
   ToastWhenOtherModalRenders,
   ToastWithConditionalContent,
   ToastAllAlign,
+  ToastTimeoutUnmount,
 } from "./components.test-pw";
 import {
   toastComponent,
@@ -297,4 +298,17 @@ test.describe("Accessibility tests for Toast component", () => {
     // check accessibility when first toast is open and has defined content
     await checkAccessibility(page, toastComponent(page));
   });
+});
+
+test("cancels a pending dismissal when Toast unmounts in Strict Mode", async ({
+  mount,
+  page,
+}) => {
+  await page.clock.install();
+  await mount(<ToastTimeoutUnmount />);
+  await page.getByRole("button", { name: "Unmount toast" }).click();
+  await page.clock.fastForward(60001);
+  await expect(
+    page.getByRole("status", { name: "Dismissal count" }),
+  ).toHaveText("0");
 });
