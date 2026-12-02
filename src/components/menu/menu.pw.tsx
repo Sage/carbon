@@ -269,6 +269,9 @@ test.describe("Event tests for Menu component", () => {
   }) => {
     await mount(<MenuFullScreenBackgroundScrollTest />);
 
+    const dialog = page.getByRole("dialog", { name: "Fullscreen menu" });
+    await expect(dialog).toBeFocused();
+
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -286,6 +289,9 @@ test.describe("Event tests for Menu component", () => {
     page,
   }) => {
     await mount(<MenuFullScreenBackgroundScrollTest />);
+
+    const dialog = page.getByRole("dialog", { name: "Fullscreen menu" });
+    await expect(dialog).toBeFocused();
 
     await continuePressingSHIFTTAB(page, 3);
 
