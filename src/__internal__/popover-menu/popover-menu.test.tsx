@@ -1940,6 +1940,11 @@ describe("PopoverMenu - button menu", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "Button label" }));
+      // Opening schedules focus on the first item for the next animation frame.
+      // Wait for that before opening a submenu so it cannot steal submenu focus.
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus();
+      });
       const parentItem = screen.getByRole("button", { name: "Item 2" });
       await user.click(parentItem);
 
