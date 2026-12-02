@@ -1,3 +1,15 @@
+## [164.1.2](https://github.com/Sage/carbon/compare/v164.1.1...v164.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **date-input:** align picker locale, disabled days, and footer layout ([b8aa42e](https://github.com/Sage/carbon/commit/b8aa42e381af9d74bf43debc97a241b2c8bb3bf7))
+
+## [164.1.1](https://github.com/Sage/carbon/compare/v164.1.0...v164.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **popover:** rendering issues on initial render ([c8ab27a](https://github.com/Sage/carbon/commit/c8ab27a00e1d75958f7b703b4bbec9137890860f))
+
 ## [164.1.0](https://github.com/Sage/carbon/compare/v164.0.0...v164.1.0) (2026-11-27)
 
 ### Features
