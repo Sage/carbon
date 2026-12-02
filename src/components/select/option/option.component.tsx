@@ -1,3 +1,4 @@
+import getInertProps from "../../../__internal__/utils/helpers/get-inert-props";
 import React, { useContext, useRef } from "react";
 import guid from "../../../__internal__/utils/helpers/guid";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
@@ -50,7 +51,9 @@ export interface OptionProps
   /**
    * @deprecated `inert` has been deprecated.
    */
-  inert?: React.HTMLAttributes<HTMLLIElement>["inert"];
+  // Preserve the deprecated prop's published any type for legacy consumers.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  inert?: any;
   /**
    * @private
    * @ignore
@@ -79,6 +82,7 @@ const Option = React.forwardRef(
       id,
       index,
       hidden,
+      inert,
       onClick,
       style,
       ...rest
@@ -129,6 +133,7 @@ const Option = React.forwardRef(
         style={style}
         isInteractive={!!value}
         {...restForLi}
+        {...getInertProps(inert)}
         data-component="option"
       >
         {children || text}
