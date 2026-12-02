@@ -132,8 +132,8 @@ const ModalRoot = ({
       transitionName="modal"
       transitionTime={MODAL__ANIMATION_DURATION}
       topModalOverride={topModalOverride}
-      ref={ref}
       {...rest}
+      ref={ref}
     >
       <TransitionGroup>
         {background && (
