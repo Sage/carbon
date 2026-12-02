@@ -1,7 +1,7 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import Typography from "../../typography";
 import { getWindow } from "../../../__internal__/dom/globals";
-import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import { useAnchorNavigationContext } from "../__internal__/anchor-navigation.context";
 import StyledNavigationItem from "./anchor-navigation-item.style";
 
@@ -35,10 +35,7 @@ const AnchorNavigationItem = React.forwardRef<
   const { isInAnchorNavigation, selectedItem, registerItem, activateItem } =
     useAnchorNavigationContext();
   const anchorRef = useRef<HTMLAnchorElement | null>(null);
-  const combinedRef = useMemo(
-    () => combineRefs(anchorRef, ref),
-    [anchorRef, ref],
-  );
+  const combinedRef = useCombinedRefs(anchorRef, ref);
   // Read the latest target on scroll, so a new ref object does not re-register the item.
   const targetRef = useRef(target);
   targetRef.current = target;
