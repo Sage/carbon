@@ -34,8 +34,22 @@ npm install carbon-react
 You will need to install the following dependencies in your project, as they are required for Carbon to work:
 
 ```shell
-npm install @sage/design-tokens@^4.0 @sage/design-tokens-fusion@npm:@sage/design-tokens@17.7.0 react@^18.0 react-dom@^18.0 styled-components@^5.3.11
+npm install @sage/design-tokens@^4.0 @sage/design-tokens-fusion@npm:@sage/design-tokens@17.7.0 react@^18.1.0 react-dom@^18.1.0 styled-components@^5.3.11
 ```
+
+For React 18 and 19, runtime minimums are **18.1.0** and **19.0.0**. Use matching
+React and React DOM versions. To use React 19, replace the React dependencies in
+the command above with `react@^19.0.0 react-dom@^19.0.0`.
+
+React 17 and React 18.0 are no longer supported. Upgrade both `react` and
+`react-dom` to at least 18.1.0 before upgrading Carbon.
+
+For TypeScript, install up-to-date definitions for the React major you use. The
+validated type baselines are `@types/react@18.3.23` with
+`@types/react-dom@18.3.7`, and `@types/react@19.0.0` with
+`@types/react-dom@19.0.0`. Runtime and type-package patch versions do not need to
+match. Older React 18 definitions can lack the scoped `React.JSX` namespace used
+by Carbon's declarations.
 
 ### Fonts and icons
 
