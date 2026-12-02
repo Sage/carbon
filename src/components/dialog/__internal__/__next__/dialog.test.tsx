@@ -846,7 +846,24 @@ describe("disableStickyOnSmallScreen", () => {
     expect(footer).toHaveStyleRule("border-radius", "0", { media });
     expect(footer).toHaveStyleRule("border-top", "none", { media });
     expect(footer).toHaveStyleRule("box-shadow", "none", { media });
-    expect(footer).toHaveStyleRule("padding-top", "0", { media });
+    expect(footer).not.toHaveStyleRule("padding-top", "0", { media });
+  });
+
+  test("footer grows with its content instead of using a fixed height", () => {
+    render(
+      <Dialog
+        open
+        title="My dialog"
+        footer={<button type="button">Save</button>}
+      >
+        Content
+      </Dialog>,
+    );
+
+    const footer = screen.getByTestId("dialog-footer");
+
+    expect(footer).toHaveStyleRule("min-height", "var(--global-size-3-xl)");
+    expect(footer).not.toHaveStyleRule("height", "var(--global-size-3-xl)");
   });
 
   test("preserves footer padding when it is not sticky", () => {
