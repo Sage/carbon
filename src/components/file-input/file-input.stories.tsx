@@ -79,6 +79,10 @@ export const Default: Story = {
   },
   argTypes: {
     multiple: { control: false },
+    onChange: { control: false },
+    uploadStatus: { control: false },
+    inputHint: { control: "text" },
+    error: { control: "text" },
   },
   render: (args) => {
     const [uploadStatus, setUploadStatus] = useState<
@@ -106,7 +110,7 @@ export const Default: Story = {
         {...args}
         onChange={onChange}
         uploadStatus={args.uploadStatus ?? uploadStatus}
-        error={args.error ?? error}
+        error={args.error === "" ? error : (args.error ?? error)}
       />
     );
   },
