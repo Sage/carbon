@@ -9,7 +9,10 @@ import { Accordion } from "../accordion";
 import SplitButton, { SplitButtonProps } from ".";
 import Button from "../button/__next__";
 import Box from "../box";
-import { checkAccessibility } from "../../../playwright/support/helper";
+import {
+  checkAccessibility,
+  waitForAnimationEnd,
+} from "../../../playwright/support/helper";
 import { splitToggleButton } from "../../../playwright/components/split-button";
 import { CHARACTERS } from "../../../playwright/support/constants";
 
@@ -199,6 +202,8 @@ test.describe("Accessibility tests", () => {
     const menu = page.getByRole("list");
     await expect(menu).toBeVisible();
 
+    // The menu's animation wait does not include the accordion fade.
+    await waitForAnimationEnd(page.getByTestId("accordion-content-container"));
     await checkAccessibility(page, menu);
   });
 });
