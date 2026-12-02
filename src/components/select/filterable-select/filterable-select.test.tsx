@@ -1,5 +1,11 @@
 import React, { useRef, useState } from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemMargin } from "../../../__spec_helper__/__internal__/test-utils";
 import {
@@ -505,6 +511,51 @@ describe("when controlled", () => {
 
     expect(screen.getByRole("combobox")).toHaveValue("red");
   });
+});
+
+test("should not trigger a React update loop when typing an unmatched string with a controlled value and inline onChange", () => {
+  const consoleError = jest
+    .spyOn(console, "error")
+    .mockImplementation(() => {});
+  const onChangeValues: unknown[] = [];
+
+  const Controlled = () => {
+    const [val, setVal] = useState("");
+    return (
+      <FilterableSelect
+        label="filterable-select"
+        value={val}
+        ref={() => {}}
+        openOnFocus
+        onChange={(ev) => {
+          onChangeValues.push(ev.target.value);
+          setVal(ev.target.value as string);
+        }}
+      >
+        <Option value="opt1" text="Client" />
+        <Option value="opt2" text="Supplier" />
+      </FilterableSelect>
+    );
+  };
+
+  render(
+    <React.StrictMode>
+      <Controlled />
+    </React.StrictMode>,
+  );
+
+  const input = screen.getByRole("combobox");
+  // batched changes make the state updater run during render rather than eagerly
+  // eslint-disable-next-line testing-library/no-unnecessary-act
+  act(() => {
+    fireEvent.change(input, { target: { value: "c" } });
+    fireEvent.change(input, { target: { value: "cz" } });
+    fireEvent.change(input, { target: { value: "czz" } });
+  });
+
+  expect(onChangeValues.length).toBeLessThan(20);
+  expect(consoleError).not.toHaveBeenCalled();
+  consoleError.mockRestore();
 });
 
 test("should call `onFocus` callback when input is focused", () => {

@@ -208,44 +208,45 @@ export const FilterableSelect = React.forwardRef<
 
     const updateValues = useCallback(
       (newFilterText: string, isDeleteEvent: boolean) => {
-        setSelectedValue(() => {
-          const trimmed = newFilterText.trimStart();
-          const match = findElementWithMatchingText(
-            trimmed,
-            children,
-          ) as React.ReactElement;
-          const isFilterCleared = isDeleteEvent && !newFilterText.length;
+        // side effects (setState calls, onChange) must not run inside a state updater function,
+        // as updaters are executed during render and can cause update loops with controlled values
+        const trimmed = newFilterText.trimStart();
+        const match = findElementWithMatchingText(
+          trimmed,
+          children,
+        ) as React.ReactElement;
+        const isFilterCleared = isDeleteEvent && !newFilterText.length;
 
-          if (!match || isFilterCleared || match.props.disabled) {
-            setTextValue(newFilterText);
-            triggerChange("", false);
+        if (!match || isFilterCleared || match.props.disabled) {
+          setTextValue(newFilterText);
+          setSelectedValue("");
+          triggerChange("", false);
 
-            return "";
-          }
+          return;
+        }
 
-          if (trimmed.length) {
-            triggerChange(match.props.value, false);
-          }
+        if (trimmed.length) {
+          triggerChange(match.props.value, false);
+        }
 
-          if (isDeleteEvent) {
-            setTextValue(newFilterText);
+        if (isDeleteEvent) {
+          setTextValue(newFilterText);
+          setSelectedValue(match.props.value);
 
-            return match.props.value;
-          }
+          return;
+        }
 
-          if (
-            trimmed.length &&
-            match.props.text?.toLowerCase().startsWith(trimmed.toLowerCase())
-          ) {
-            setTextValue(match.props.text);
-          } else {
-            setTextValue(newFilterText);
-          }
+        if (
+          trimmed.length &&
+          match.props.text?.toLowerCase().startsWith(trimmed.toLowerCase())
+        ) {
+          setTextValue(match.props.text);
+        } else {
+          setTextValue(newFilterText);
+        }
 
-          setHighlightedValue(match.props.value);
-
-          return match.props.value;
-        });
+        setHighlightedValue(match.props.value);
+        setSelectedValue(match.props.value);
       },
       [children, triggerChange],
     );
@@ -352,13 +353,10 @@ export const FilterableSelect = React.forwardRef<
     );
 
     useEffect(() => {
-      setSelectedValue((prevValue) => {
-        if (value && prevValue !== value) {
-          setMatchingText(value);
-        }
-
-        return value;
-      });
+      if (value && selectedValue !== value) {
+        setMatchingText(value);
+      }
+      setSelectedValue(value);
       setHighlightedValue(value);
 
       // prevent value update on filter change
