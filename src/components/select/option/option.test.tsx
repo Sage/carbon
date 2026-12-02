@@ -277,3 +277,20 @@ describe("when the `multiSelectValues` list is passed via context", () => {
     );
   });
 });
+
+test("renders the inert attribute when enabled and removes it when disabled", () => {
+  const { rerender } = render(
+    <ul>
+      <Option inert text="Legacy option" value="one" />
+    </ul>,
+  );
+  const option = screen.getByText("Legacy option");
+  expect(option).toHaveAttribute("inert", "");
+
+  rerender(
+    <ul>
+      <Option inert={false} text="Legacy option" value="one" />
+    </ul>,
+  );
+  expect(option).not.toHaveAttribute("inert");
+});
