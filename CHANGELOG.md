@@ -1,3 +1,21 @@
+## [164.3.0](https://github.com/Sage/carbon/compare/v164.2.1...v164.3.0) (2026-12-03)
+
+### Features
+
+* **tabs:** add subtext prop and update styles ([456d9c5](https://github.com/Sage/carbon/commit/456d9c57c04a8f49cd81ec5703963c0e81eed246))
+
+## [164.2.1](https://github.com/Sage/carbon/compare/v164.2.0...v164.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* update Day Picker declarations ([9d638cd](https://github.com/Sage/carbon/commit/9d638cd0de71e3ae5b19e82bd0f2fe3ffbe4b2c7))
+
+## [164.2.0](https://github.com/Sage/carbon/compare/v164.1.2...v164.2.0) (2026-12-03)
+
+### Features
+
+* **accordion:** support custom buttons in simple accordion ([50308f8](https://github.com/Sage/carbon/commit/50308f8956ae5cfb56049656efc095288347c1dc))
+
 ## [164.1.2](https://github.com/Sage/carbon/compare/v164.1.1...v164.1.2) (2026-12-02)
 
 ### Bug Fixes

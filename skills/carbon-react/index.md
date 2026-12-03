@@ -142,7 +142,7 @@
 - [StepSequence](components/step-sequence.md)
 - [StepSequenceItem](components/step-sequence-item.md)
 - [Switch](components/switch.md) — A control that turns a single setting on or off, with the change taking effect as soon as the user toggles it.
-- [Tab](components/tab.md)
+- [Tab](components/tab.md) (deprecated)
 - [Table](components/table.md)
 - [TableBody](components/table-body.md)
 - [TableCell](components/table-cell.md)
@@ -153,7 +153,7 @@
 - [TabListNext](components/tab-list-next.md)
 - [TabNext](components/tab-next.md)
 - [TabPanelNext](components/tab-panel-next.md)
-- [Tabs](components/tabs.md)
+- [Tabs](components/tabs.md) (deprecated)
 - [TabsHandleNext](components/tabs-handle-next.md)
 - [TabsNext](components/tabs-next.md)
 - [Textarea](components/textarea.md)

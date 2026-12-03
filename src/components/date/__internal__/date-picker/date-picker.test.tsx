@@ -95,7 +95,11 @@ test("uses a picker-provided locale for date labels and week start", () => {
   expect(
     screen.getByRole("button", { name: /Thursday, April 4th, 2019/ }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent("Sunday");
+  // Day Picker hides the weekday row from assistive technology. Check its
+  // localized content and ordering separately from the accessible date labels.
+  expect(
+    screen.getAllByRole("columnheader", { hidden: true })[0],
+  ).toHaveTextContent("Sunday");
   expect(screen.getByRole("option", { name: "January" })).toBeInTheDocument();
 });
 
@@ -111,7 +115,9 @@ test("uses a picker-provided locale for month options and weekday headers", () =
 
   expect(screen.getByRole("option", { name: "Januar" })).toBeInTheDocument();
   expect(screen.getByText("Mo", { selector: "span" })).toBeVisible();
-  expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent("Montag");
+  expect(
+    screen.getAllByRole("columnheader", { hidden: true })[0],
+  ).toHaveTextContent("Montag");
   expect(
     screen.getByRole("button", { name: /Donnerstag, 4\. April 2019/ }),
   ).toBeInTheDocument();
