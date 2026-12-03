@@ -1,3 +1,9 @@
+## [164.3.0](https://github.com/Sage/carbon/compare/v164.2.1...v164.3.0) (2026-12-03)
+
+### Features
+
+* **tabs:** add subtext prop and update styles ([456d9c5](https://github.com/Sage/carbon/commit/456d9c57c04a8f49cd81ec5703963c0e81eed246))
+
 ## [164.2.1](https://github.com/Sage/carbon/compare/v164.2.0...v164.2.1) (2026-12-03)
 
 ### Bug Fixes
