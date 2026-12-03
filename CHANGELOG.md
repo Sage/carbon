@@ -1,3 +1,14 @@
+## [164.3.1](https://github.com/Sage/carbon/compare/v164.3.0...v164.3.1) (2026-12-03)
+
+### Bug Fixes
+
+* **menu-fullscreen:** preserve child keys ([d6a83cb](https://github.com/Sage/carbon/commit/d6a83cbc7f9e926d5539738ffec12b1f7dc53308))
+* **modal:** preserve ref registration through styled wrappers ([777ffa7](https://github.com/Sage/carbon/commit/777ffa7cc20aee45ba724bdf695331033ac73079))
+* **popover-container:** preserve parent modal when Escape dismisses a popover ([8221086](https://github.com/Sage/carbon/commit/82210868d803de61affd6713f5cf8b55c118661b))
+* **popover-menu:** preserve submenu focus during deferred initialisation ([3660905](https://github.com/Sage/carbon/commit/36609051b9af67c13fd958d190ab7b728b6f621d))
+* publish transition-group types with Carbon declarations ([c0b7e82](https://github.com/Sage/carbon/commit/c0b7e823a0dbd352c06cce08eaffc20489a7dfb9))
+* **toast:** cancel pending dismissal on unmount ([aad2b23](https://github.com/Sage/carbon/commit/aad2b23636f9b14a039504e252c178f831799781))
+
 ## [164.3.0](https://github.com/Sage/carbon/compare/v164.2.1...v164.3.0) (2026-12-03)
 
 ### Features
