@@ -1,3 +1,9 @@
+## [164.2.0](https://github.com/Sage/carbon/compare/v164.1.2...v164.2.0) (2026-12-03)
+
+### Features
+
+* **accordion:** support custom buttons in simple accordion ([50308f8](https://github.com/Sage/carbon/commit/50308f8956ae5cfb56049656efc095288347c1dc))
+
 ## [164.1.2](https://github.com/Sage/carbon/compare/v164.1.1...v164.1.2) (2026-12-02)
 
 ### Bug Fixes
