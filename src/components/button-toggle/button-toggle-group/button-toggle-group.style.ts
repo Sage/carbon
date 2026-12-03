@@ -112,6 +112,6 @@ export const StyledActiveIndicator = styled.span.attrs<StyledActiveIndicatorProp
       : "var(--button-typical-toggle-bg-active)"};
     transition: ${$disableTransitions
       ? "none"
-      : "left 600ms cubic-bezier(0.22, 1, 0.36, 1), width 600ms cubic-bezier(0.22, 1, 0.36, 1)"} !important;
+      : "left 600ms cubic-bezier(0.22, 1, 0.36, 1), top 600ms cubic-bezier(0.22, 1, 0.36, 1), width 600ms cubic-bezier(0.22, 1, 0.36, 1)"};
   `}
 `;

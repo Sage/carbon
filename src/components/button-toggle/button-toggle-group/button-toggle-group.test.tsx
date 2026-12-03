@@ -421,7 +421,7 @@ describe("active indicator", () => {
       screen.getByTestId("button-toggle-active-indicator"),
     ).toHaveStyleRule(
       "transition",
-      "left 600ms cubic-bezier(0.22,1,0.36,1),width 600ms cubic-bezier(0.22,1,0.36,1) !important",
+      "left 600ms cubic-bezier(0.22,1,0.36,1),top 600ms cubic-bezier(0.22,1,0.36,1),width 600ms cubic-bezier(0.22,1,0.36,1)",
     );
   });
 
@@ -431,7 +431,7 @@ describe("active indicator", () => {
 
     expect(
       screen.getByTestId("button-toggle-active-indicator"),
-    ).toHaveStyleRule("transition", "none !important");
+    ).toHaveStyleRule("transition", "none");
   });
 
   test("hides the indicator and lets the pressed button paint its own background when not sliding", () => {
