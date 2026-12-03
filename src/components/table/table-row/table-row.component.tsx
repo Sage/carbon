@@ -16,7 +16,7 @@ import {
 import StyledTableRow from "./table-row.style";
 import { TableCellProps } from "../table-cell/table-cell.component";
 import { useDraggableRow } from "../__internal__/drag-drop";
-import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import { Transition, TransitionStatus } from "react-transition-group";
 import { BorderThickness } from "../table.component";
 import flattenChildren from "../__internal__/utils";
@@ -141,7 +141,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ) => {
     const rowRef = useRef<HTMLTableRowElement>(null);
     const dragHandleRef = useRef<HTMLSpanElement>(null);
-    const combinedRef = combineRefs(ref, rowRef);
+    const combinedRef = useCombinedRefs(ref, rowRef);
     const [uncontrolledExpanded, setUncontrolledExpanded] = useState(false);
     const isExpansionControlled = isExpanded !== undefined;
     const expanded = isExpansionControlled ? isExpanded : uncontrolledExpanded;

@@ -1,3 +1,4 @@
+import RefComposer from "../../__internal__/ref-composer/ref-composer.component";
 import React, {
   useContext,
   useRef,
@@ -16,7 +17,7 @@ import StyledSplitButton, {
 } from "./split-button.style";
 import StyledSplitButtonToggle from "./split-button-toggle.style";
 import { PopoverMenu } from "../../__internal__/popover-menu";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+
 import {
   filterStyledSystemMarginProps,
   filterOutStyledSystemSpacingProps,
@@ -246,27 +247,28 @@ export const SplitButton = forwardRef<SplitButtonHandle, SplitButtonProps>(
               matchReferenceWidth
               popoverStrategy="fixed"
               width={menuWidth}
-              popoverControl={(ref, props) => {
-                const combinedRef = combineRefs(ref, toggleButtonRef);
-                return (
-                  <StyledSplitButtonToggle
-                    {...props}
-                    aria-label={ariaLabel || locale.splitButton.ariaLabel()}
-                    data-element="toggle-button"
-                    type="button"
-                    ref={combinedRef}
-                    disabled={disabled}
-                    $displayed={showAdditionalButtons}
-                    $size={size}
-                    $variant="default"
-                    $variantType={actualVariant}
-                    onClick={handleToggleClick}
-                    isWhite={shouldRenderIsWhiteVariant}
-                  >
-                    <Icon type="dropdown" />
-                  </StyledSplitButtonToggle>
-                );
-              }}
+              popoverControl={(ref, props) => (
+                <RefComposer refs={[ref, toggleButtonRef]}>
+                  {(combinedRef) => (
+                    <StyledSplitButtonToggle
+                      {...props}
+                      aria-label={ariaLabel || locale.splitButton.ariaLabel()}
+                      data-element="toggle-button"
+                      type="button"
+                      ref={combinedRef}
+                      disabled={disabled}
+                      $displayed={showAdditionalButtons}
+                      $size={size}
+                      $variant="default"
+                      $variantType={actualVariant}
+                      onClick={handleToggleClick}
+                      isWhite={shouldRenderIsWhiteVariant}
+                    >
+                      <Icon type="dropdown" />
+                    </StyledSplitButtonToggle>
+                  )}
+                </RefComposer>
+              )}
             >
               {children}
             </PopoverMenu>
