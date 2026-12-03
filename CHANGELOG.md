@@ -1,3 +1,9 @@
+## [164.2.1](https://github.com/Sage/carbon/compare/v164.2.0...v164.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* update Day Picker declarations ([9d638cd](https://github.com/Sage/carbon/commit/9d638cd0de71e3ae5b19e82bd0f2fe3ffbe4b2c7))
+
 ## [164.2.0](https://github.com/Sage/carbon/compare/v164.1.2...v164.2.0) (2026-12-03)
 
 ### Features
