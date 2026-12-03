@@ -194,3 +194,49 @@ test("should not render the selected icon when selectedIcon on MenuItemLeading i
     "visibility: hidden",
   );
 });
+
+test.each([
+  ["small", "var(--global-size-3-xs)"],
+  ["medium", "var(--global-size-3-xs)"],
+  ["large", "var(--global-size-2-xs)"],
+] as const)(
+  "renders the selected icon glyph with the correct size when size is %s",
+  (size, token) => {
+    render(
+      <PopoverMenuContext.Provider value={{ size }}>
+        <ul>
+          <MenuItem>
+            <MenuItemLeading selectedIcon />
+            <MenuItemLabel>Menu item</MenuItemLabel>
+          </MenuItem>
+        </ul>
+      </PopoverMenuContext.Provider>,
+    );
+
+    expect(screen.getByTestId("selected-icon")).toHaveStyleRule(
+      "font-size",
+      token,
+      { modifier: "&::before" },
+    );
+  },
+);
+
+test("keeps a 20px box around the 16px selected icon when size is medium", () => {
+  render(
+    <PopoverMenuContext.Provider value={{ size: "medium" }}>
+      <ul>
+        <MenuItem>
+          <MenuItemLeading selectedIcon />
+          <MenuItemLabel>Menu item</MenuItemLabel>
+        </MenuItem>
+      </ul>
+    </PopoverMenuContext.Provider>,
+  );
+
+  const icon = screen.getByTestId("selected-icon");
+
+  expect(icon).toHaveStyle({
+    width: "var(--global-size-2-xs)",
+    height: "var(--global-size-2-xs)",
+  });
+});
