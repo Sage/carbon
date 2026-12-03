@@ -15,38 +15,38 @@ description: Carbon Box component props and usage examples.
 ## Props
 | Name | Type | Required | Literals | Deprecated | Deprecation reason | Description | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| alignContent | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| alignItems | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| alignSelf | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| alignContent | ResponsiveValue<CSS.Property.AlignContent> \| undefined | No |  |  |  |  |  |
+| alignItems | ResponsiveValue<CSS.Property.AlignItems> \| undefined | No |  |  |  |  |  |
+| alignSelf | ResponsiveValue<CSS.Property.AlignSelf> \| undefined | No |  |  |  |  |  |
 | as | keyof JSX.IntrinsicElements \| React.ComponentType<any> \| undefined | No |  |  |  | Set the element rendered by the Box component. Only `div` and `span` will be supported in the future. |  |
-| bottom | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| bottom | ResponsiveValue<CSS.Property.Bottom<CSSLength>> \| undefined | No |  |  |  |  |  |
 | boxSizing | BoxSizing \| undefined | No | content-box \| border-box |  |  | Set the box-sizing attribute of the Box component |  |
 | children | React.ReactNode | No |  |  |  | Content to be rendered inside the Box component |  |
 | columnGap | Gap \| undefined | No |  |  |  | Column gap, an integer multiplier of the base spacing constant (8px) or any valid CSS string." |  |
-| display | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flex | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flexBasis | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flexDirection | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flexGrow | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flexShrink | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| flexWrap | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| display | ResponsiveValue<CSS.Property.Display> \| undefined | No |  |  |  |  |  |
+| flex | ResponsiveValue<CSS.Property.Flex<CSSLength>> \| undefined | No |  |  |  |  |  |
+| flexBasis | ResponsiveValue<CSS.Property.FlexBasis<CSSLength>> \| undefined | No |  |  |  |  |  |
+| flexDirection | ResponsiveValue<CSS.Property.FlexDirection> \| undefined | No |  |  |  |  |  |
+| flexGrow | ResponsiveValue<CSS.Property.FlexGrow> \| undefined | No |  |  |  |  |  |
+| flexShrink | ResponsiveValue<CSS.Property.FlexShrink> \| undefined | No |  |  |  |  |  |
+| flexWrap | ResponsiveValue<CSS.Property.FlexWrap> \| undefined | No |  |  |  |  |  |
 | gap | Gap \| undefined | No |  |  |  | Gap, an integer multiplier of the base spacing constant (8px) or any valid CSS string." |  |
-| gridArea | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridAutoColumns | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridAutoFlow | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridAutoRows | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridColumn | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridRow | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridTemplateAreas | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridTemplateColumns | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| gridTemplateRows | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| height | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| gridArea | ResponsiveValue<CSS.Property.GridArea> \| undefined | No |  |  |  |  |  |
+| gridAutoColumns | ResponsiveValue<CSS.Property.GridAutoColumns<CSSLength>> \| undefined | No |  |  |  |  |  |
+| gridAutoFlow | ResponsiveValue<CSS.Property.GridAutoFlow> \| undefined | No |  |  |  |  |  |
+| gridAutoRows | ResponsiveValue<CSS.Property.GridAutoRows<CSSLength>> \| undefined | No |  |  |  |  |  |
+| gridColumn | ResponsiveValue<CSS.Property.GridColumn> \| undefined | No |  |  |  |  |  |
+| gridRow | ResponsiveValue<CSS.Property.GridRow> \| undefined | No |  |  |  |  |  |
+| gridTemplateAreas | ResponsiveValue<CSS.Property.GridTemplateAreas> \| undefined | No |  |  |  |  |  |
+| gridTemplateColumns | ResponsiveValue<CSS.Property.GridTemplateColumns<CSSLength>> \| undefined | No |  |  |  |  |  |
+| gridTemplateRows | ResponsiveValue<CSS.Property.GridTemplateRows<CSSLength>> \| undefined | No |  |  |  |  |  |
+| height | ResponsiveValue<CSS.Property.Height<CSSLength>> \| undefined | No |  |  |  |  |  |
 | hidden | boolean \| undefined | No |  |  |  | Whether the component is hidden from view. In this state, the component will not be visible to users but will remain in the HTML document |  |
 | id | string \| undefined | No |  |  |  | Set the ID attribute of the Box component |  |
-| justifyContent | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| justifyItems | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| justifySelf | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| left | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| justifyContent | ResponsiveValue<CSS.Property.JustifyContent> \| undefined | No |  |  |  |  |  |
+| justifyItems | ResponsiveValue<CSS.Property.JustifyItems> \| undefined | No |  |  |  |  |  |
+| justifySelf | ResponsiveValue<CSS.Property.JustifySelf> \| undefined | No |  |  |  |  |  |
+| left | ResponsiveValue<CSS.Property.Left<CSSLength>> \| undefined | No |  |  |  |  |  |
 | m | SpacingProperty | No |  |  |  |  |  |
 | margin | SpacingProperty | No |  |  |  |  |  |
 | marginBottom | SpacingProperty | No |  |  |  |  |  |
@@ -55,21 +55,21 @@ description: Carbon Box component props and usage examples.
 | marginTop | SpacingProperty | No |  |  |  |  |  |
 | marginX | SpacingProperty | No |  |  |  |  |  |
 | marginY | SpacingProperty | No |  |  |  |  |  |
-| maxHeight | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| maxWidth | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| maxHeight | ResponsiveValue<CSS.Property.MaxHeight<CSSLength>> \| undefined | No |  |  |  |  |  |
+| maxWidth | ResponsiveValue<CSS.Property.MaxWidth<CSSLength>> \| undefined | No |  |  |  |  |  |
 | mb | SpacingProperty | No |  |  |  |  |  |
-| minHeight | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| minWidth | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| minHeight | ResponsiveValue<CSS.Property.MinHeight<CSSLength>> \| undefined | No |  |  |  |  |  |
+| minWidth | ResponsiveValue<CSS.Property.MinWidth<CSSLength>> \| undefined | No |  |  |  |  |  |
 | ml | SpacingProperty | No |  |  |  |  |  |
 | mr | SpacingProperty | No |  |  |  |  |  |
 | mt | SpacingProperty | No |  |  |  |  |  |
 | mx | SpacingProperty | No |  |  |  |  |  |
 | my | SpacingProperty | No |  |  |  |  |  |
-| order | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| overflow | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| order | ResponsiveValue<CSS.Property.Order> \| undefined | No |  |  |  |  |  |
+| overflow | ResponsiveValue<CSS.Property.Overflow> \| undefined | No |  |  |  |  |  |
 | overflowWrap | OverflowWrap \| undefined | No | break-word \| anywhere |  |  | String to set Box content break strategy. Note "anywhere" is not supported in Safari |  |
-| overflowX | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| overflowY | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| overflowX | ResponsiveValue<CSS.Property.OverflowX> \| undefined | No |  |  |  |  |  |
+| overflowY | ResponsiveValue<CSS.Property.OverflowY> \| undefined | No |  |  |  |  |  |
 | p | SpacingProperty | No |  |  |  |  |  |
 | padding | SpacingProperty | No |  |  |  |  |  |
 | paddingBottom | SpacingProperty | No |  |  |  |  |  |
@@ -80,17 +80,17 @@ description: Carbon Box component props and usage examples.
 | paddingY | SpacingProperty | No |  |  |  |  |  |
 | pb | SpacingProperty | No |  |  |  |  |  |
 | pl | SpacingProperty | No |  |  |  |  |  |
-| position | ResponsiveValue<string> \| undefined | No |  |  |  |  |  |
+| position | ResponsiveValue<CSS.Property.Position> \| undefined | No |  |  |  |  |  |
 | pr | SpacingProperty | No |  |  |  |  |  |
 | pt | SpacingProperty | No |  |  |  |  |  |
 | px | SpacingProperty | No |  |  |  |  |  |
 | py | SpacingProperty | No |  |  |  |  |  |
-| right | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| right | ResponsiveValue<CSS.Property.Right<CSSLength>> \| undefined | No |  |  |  |  |  |
 | rowGap | Gap \| undefined | No |  |  |  | Row gap an integer multiplier of the base spacing constant (8px) or any valid CSS string." |  |
-| size | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| top | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| verticalAlign | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
-| width | ResponsiveValue<CSSValue> \| undefined | No |  |  |  |  |  |
+| size | ResponsiveValue<CSS.Property.Height<CSSLength>> \| undefined | No |  |  |  |  |  |
+| top | ResponsiveValue<CSS.Property.Top<CSSLength>> \| undefined | No |  |  |  |  |  |
+| verticalAlign | ResponsiveValue<CSS.Property.VerticalAlign<CSSLength>> \| undefined | No |  |  |  |  |  |
+| width | ResponsiveValue<CSS.Property.Width<CSSLength>> \| undefined | No |  |  |  |  |  |
 | data-element | string \| undefined | No |  |  |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | data-role | string \| undefined | No |  |  |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | backgroundColor | string \| undefined | No |  | Yes | This prop is marked for deprecation and will have a longer grace period before removal. Its behavior will be maintained until removal. | Set the backgroundColor attribute of the Box component |  |

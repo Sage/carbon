@@ -17,7 +17,7 @@ description: Carbon FlexTileContainer component props and usage examples.
 | --- | --- | --- | --- | --- | --- |
 | children | React.ReactNode | Yes |  | The child elements of FlexTileContainer need to be FlexTileCell components. |  |
 | columnGap | Gap \| undefined | No |  | Column gap, an integer multiplier of the base spacing constant (8px) or any valid CSS string." | 2 |
-| overflow | ResponsiveValue<CSSValue> \| undefined | No |  |  | "hidden" |
+| overflow | ResponsiveValue<CSS.Property.Overflow> \| undefined | No |  |  | "hidden" |
 
 ## Examples
 ### Default
