@@ -1,3 +1,5 @@
+import type { BoxProps } from "../../components/box";
+import type { NavigationBarProps } from "../../components/navigation-bar";
 import baseTheme from "../themes/base";
 import {
   flexbox as styledSystemFlexbox,
@@ -14,6 +16,11 @@ import {
   position,
   responsiveStyle,
 } from "./style-prop-compat";
+
+const boxFlexDirection = {} as Pick<BoxProps, "flexDirection">;
+const navigationBarFlexDirection: Pick<NavigationBarProps, "flexDirection"> =
+  boxFlexDirection;
+void navigationBarFlexDirection;
 
 const cssCase = (property: string) =>
   property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -208,6 +215,9 @@ describe("style-prop compatibility utilities", () => {
     });
     expect(layout({ width: { unknown: 2, skipped: undefined } })).toEqual({
       width: "2px",
+    });
+    expect(layout({ width: { _: null, 0: 2 } })).toEqual({
+      "@media screen and (min-width: 40em)": { width: "2px" },
     });
     expect(layout({ width: [1, 2], theme: { breakpoints: ["30em"] } })).toEqual(
       {

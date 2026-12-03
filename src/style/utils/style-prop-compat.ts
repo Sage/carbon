@@ -1,4 +1,5 @@
 /** Styling-engine-neutral equivalents for the subset of styled-system Carbon uses. */
+import type * as CSS from "csstype";
 import { defaultBreakpoints, defaultSpace } from "./style-prop-defaults";
 
 export type Scale =
@@ -18,59 +19,63 @@ export type ResponsiveValue<T = CSSValue> =
   | Array<T | null>
   | Record<string, T | undefined>;
 
+type CSSLength = string | number;
+
 export interface LayoutProps {
-  width?: ResponsiveValue;
-  height?: ResponsiveValue;
-  minWidth?: ResponsiveValue;
-  minHeight?: ResponsiveValue;
-  maxWidth?: ResponsiveValue;
-  maxHeight?: ResponsiveValue;
-  size?: ResponsiveValue;
-  display?: ResponsiveValue;
-  verticalAlign?: ResponsiveValue;
-  overflow?: ResponsiveValue;
-  overflowX?: ResponsiveValue;
-  overflowY?: ResponsiveValue;
+  width?: ResponsiveValue<CSS.Property.Width<CSSLength>>;
+  height?: ResponsiveValue<CSS.Property.Height<CSSLength>>;
+  minWidth?: ResponsiveValue<CSS.Property.MinWidth<CSSLength>>;
+  minHeight?: ResponsiveValue<CSS.Property.MinHeight<CSSLength>>;
+  maxWidth?: ResponsiveValue<CSS.Property.MaxWidth<CSSLength>>;
+  maxHeight?: ResponsiveValue<CSS.Property.MaxHeight<CSSLength>>;
+  size?: ResponsiveValue<CSS.Property.Height<CSSLength>>;
+  display?: ResponsiveValue<CSS.Property.Display>;
+  verticalAlign?: ResponsiveValue<CSS.Property.VerticalAlign<CSSLength>>;
+  overflow?: ResponsiveValue<CSS.Property.Overflow>;
+  overflowX?: ResponsiveValue<CSS.Property.OverflowX>;
+  overflowY?: ResponsiveValue<CSS.Property.OverflowY>;
 }
 
 export interface FlexboxProps {
-  alignItems?: ResponsiveValue;
-  alignContent?: ResponsiveValue;
-  justifyItems?: ResponsiveValue;
-  justifyContent?: ResponsiveValue;
-  flexWrap?: ResponsiveValue;
-  flexDirection?: ResponsiveValue;
-  flex?: ResponsiveValue;
-  flexGrow?: ResponsiveValue;
-  flexShrink?: ResponsiveValue;
-  flexBasis?: ResponsiveValue;
-  justifySelf?: ResponsiveValue;
-  alignSelf?: ResponsiveValue;
-  order?: ResponsiveValue;
+  alignItems?: ResponsiveValue<CSS.Property.AlignItems>;
+  alignContent?: ResponsiveValue<CSS.Property.AlignContent>;
+  justifyItems?: ResponsiveValue<CSS.Property.JustifyItems>;
+  justifyContent?: ResponsiveValue<CSS.Property.JustifyContent>;
+  flexWrap?: ResponsiveValue<CSS.Property.FlexWrap>;
+  flexDirection?: ResponsiveValue<CSS.Property.FlexDirection>;
+  flex?: ResponsiveValue<CSS.Property.Flex<CSSLength>>;
+  flexGrow?: ResponsiveValue<CSS.Property.FlexGrow>;
+  flexShrink?: ResponsiveValue<CSS.Property.FlexShrink>;
+  flexBasis?: ResponsiveValue<CSS.Property.FlexBasis<CSSLength>>;
+  justifySelf?: ResponsiveValue<CSS.Property.JustifySelf>;
+  alignSelf?: ResponsiveValue<CSS.Property.AlignSelf>;
+  order?: ResponsiveValue<CSS.Property.Order>;
 }
 
 export interface PositionProps {
-  position?: ResponsiveValue<string>;
-  top?: ResponsiveValue;
-  right?: ResponsiveValue;
-  bottom?: ResponsiveValue;
-  left?: ResponsiveValue;
-  zIndex?: ResponsiveValue;
+  position?: ResponsiveValue<CSS.Property.Position>;
+  top?: ResponsiveValue<CSS.Property.Top<CSSLength>>;
+  right?: ResponsiveValue<CSS.Property.Right<CSSLength>>;
+  bottom?: ResponsiveValue<CSS.Property.Bottom<CSSLength>>;
+  left?: ResponsiveValue<CSS.Property.Left<CSSLength>>;
+  zIndex?: ResponsiveValue<CSS.Property.ZIndex>;
 }
 
 export interface GridProps {
-  gridColumn?: ResponsiveValue;
-  gridRow?: ResponsiveValue;
-  gridArea?: ResponsiveValue;
-  gridAutoFlow?: ResponsiveValue;
-  gridAutoRows?: ResponsiveValue;
-  gridAutoColumns?: ResponsiveValue;
-  gridTemplateRows?: ResponsiveValue;
-  gridTemplateColumns?: ResponsiveValue;
-  gridTemplateAreas?: ResponsiveValue;
-  gridGap?: ResponsiveValue;
-  gridRowGap?: ResponsiveValue;
-  gridColumnGap?: ResponsiveValue;
+  gridColumn?: ResponsiveValue<CSS.Property.GridColumn>;
+  gridRow?: ResponsiveValue<CSS.Property.GridRow>;
+  gridArea?: ResponsiveValue<CSS.Property.GridArea>;
+  gridAutoFlow?: ResponsiveValue<CSS.Property.GridAutoFlow>;
+  gridAutoRows?: ResponsiveValue<CSS.Property.GridAutoRows<CSSLength>>;
+  gridAutoColumns?: ResponsiveValue<CSS.Property.GridAutoColumns<CSSLength>>;
+  gridTemplateRows?: ResponsiveValue<CSS.Property.GridTemplateRows<CSSLength>>;
+  gridTemplateColumns?: ResponsiveValue<
+    CSS.Property.GridTemplateColumns<CSSLength>
+  >;
+  gridTemplateAreas?: ResponsiveValue<CSS.Property.GridTemplateAreas>;
+  gridGap?: ResponsiveValue<CSS.Property.GridGap<CSSLength>>;
+  gridRowGap?: ResponsiveValue<CSS.Property.GridRowGap<CSSLength>>;
+  gridColumnGap?: ResponsiveValue<CSS.Property.GridColumnGap<CSSLength>>;
 }
 
 export interface BackgroundProps {
@@ -228,7 +233,8 @@ export const responsiveStyle = (
   if (typeof value === "object") {
     const breakpoints = theme?.breakpoints ?? defaultBreakpoints;
     return Object.entries(value).reduce<StyleObject>((result, [key, item]) => {
-      if (item === undefined || isUnsafeStyleObjectKey(key)) return result;
+      if (item === null || item === undefined || isUnsafeStyleObjectKey(key))
+        return result;
       const rule = declaration(property, item, resolver, theme);
       if (key === "_") return mergeStyleObjects(result, rule);
       const namedBreakpoint = (
