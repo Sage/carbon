@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import styled from "styled-components";
 import { act, render, screen } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
@@ -219,4 +220,41 @@ test("should not restore focus to the call to action element when `restoreFocusO
   await user.click(closeButton);
 
   expect(button).not.toHaveFocus();
+});
+
+const StyledModalWrapper = styled(Modal)``;
+
+test("retains modal stack registration through a styled wrapper", async () => {
+  jest.useFakeTimers();
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  const onFirstCancel = jest.fn();
+  const onSecondCancel = jest.fn();
+  try {
+    const { rerender } = render(
+      <>
+        <StyledModalWrapper open onCancel={onFirstCancel} />
+        <StyledModalWrapper open onCancel={onSecondCancel} />
+      </>,
+    );
+
+    await user.keyboard("{Escape}");
+    expect(onSecondCancel).toHaveBeenCalledTimes(1);
+    expect(onFirstCancel).not.toHaveBeenCalled();
+
+    rerender(
+      <>
+        <StyledModalWrapper open onCancel={onFirstCancel} />
+        <StyledModalWrapper open={false} onCancel={onSecondCancel} />
+      </>,
+    );
+
+    await user.keyboard("{Escape}");
+    expect(onFirstCancel).toHaveBeenCalledTimes(1);
+    expect(onSecondCancel).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+  }
 });
