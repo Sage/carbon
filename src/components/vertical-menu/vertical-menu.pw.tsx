@@ -6,6 +6,9 @@ import {
   VerticalMenuFullScreenCustom,
   VerticalMenuFullScreenCustomWithDialog,
   VerticalMenuFullScreenBackgroundScrollTest,
+  CollapsedVerticalMenu,
+  ActiveItem,
+  NestedItems,
 } from "./components.test-pw";
 import {
   assertCssValueIsApproximately,
@@ -297,5 +300,175 @@ test.describe("should check the accessibility tests", () => {
     await mount(<VerticalMenuFullScreenCustom isOpen />);
 
     await checkAccessibility(page);
+  });
+
+  test(`should pass accessibility tests when collapsed with a flyout open`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CollapsedVerticalMenu />);
+
+    await page.getByRole("button", { name: "Transactions" }).click();
+    await waitForAnimationEnd(
+      page.getByRole("group", { name: "Transactions" }),
+    );
+
+    await checkAccessibility(page);
+  });
+});
+
+test("should keep the active marker visible on hover and focus", async ({
+  mount,
+  page,
+}) => {
+  await mount(<ActiveItem />);
+
+  const item = page.getByRole("link", { name: "Home" });
+  const markerColor = () =>
+    item.evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
+  const resting = await markerColor();
+  expect(resting).not.toBe("rgba(0, 0, 0, 0)");
+
+  await item.hover();
+  expect(await markerColor()).toBe(resting);
+
+  await item.focus();
+  expect(await markerColor()).toBe(resting);
+});
+
+test("should line children up with the parent's title when it has an icon, and indent them otherwise", async ({
+  mount,
+  page,
+}) => {
+  await mount(<NestedItems />);
+
+  const textLeft = (name: string) =>
+    page.getByText(name, { exact: true }).evaluate((el) => {
+      return el.getBoundingClientRect().left;
+    });
+
+  expect(await textLeft("Icon child")).toBeCloseTo(
+    await textLeft("With icon"),
+    0,
+  );
+  expect(
+    (await textLeft("Plain child")) - (await textLeft("Without icon")),
+  ).toBeCloseTo(16, 0);
+});
+
+test("should render the active marker 4px wide, 20px tall and vertically centred", async ({
+  mount,
+  page,
+}) => {
+  await mount(<ActiveItem />);
+
+  const marker = await page
+    .getByRole("link", { name: "Home" })
+    .evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return {
+        width: style.width,
+        height: style.height,
+        borderRadius: style.borderRadius,
+        top: style.top,
+        transform: style.transform,
+      };
+    });
+
+  expect(marker).toEqual({
+    width: "4px",
+    height: "20px",
+    borderRadius: "2px",
+    top: "20px",
+    transform: "matrix(1, 0, 0, 1, 0, -10)",
+  });
+});
+
+test.describe("when collapsed", () => {
+  test("should show the item title beside the rail on keyboard focus", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CollapsedVerticalMenu />);
+
+    await page.keyboard.press("Tab");
+
+    const home = page.getByRole("link", { name: "Home" });
+    const label = page.locator('[data-role="vertical-menu-item-label"]');
+    await expect(home).toBeFocused();
+    await expect(label).toHaveText("Home");
+
+    const navBox = await page.getByRole("navigation").boundingBox();
+    const labelBox = await label.boundingBox();
+    // The label's 4px arrow spans the gap, so its tip touches the rail.
+    expect(
+      (labelBox?.x ?? 0) - ((navBox?.x ?? 0) + (navBox?.width ?? 0)),
+    ).toBeCloseTo(4, 0);
+    await expect(label).toHaveCSS("border-radius", "6px");
+  });
+
+  test("should open the flyout beside the rail from the keyboard, keep Tab inside it, and return focus on Escape", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CollapsedVerticalMenu />);
+
+    const parent = page.getByRole("button", { name: "Transactions" });
+    await parent.focus();
+    await page.keyboard.press("Enter");
+
+    const flyout = page.getByRole("group", { name: "Transactions" });
+    await expect(flyout).toBeVisible();
+    await expect(page.getByRole("link", { name: "Draft" })).toBeFocused();
+
+    await waitForAnimationEnd(flyout);
+    const navBox = await page.getByRole("navigation").boundingBox();
+    const flyoutBox = await flyout.boundingBox();
+    expect(
+      (flyoutBox?.x ?? 0) - ((navBox?.x ?? 0) + (navBox?.width ?? 0)),
+    ).toBeCloseTo(8, 0);
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Draft" })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(flyout).toBeHidden();
+    await expect(parent).toBeFocused();
+  });
+
+  test("should keep the flyout a fixed width and wrap long titles", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CollapsedVerticalMenu />);
+
+    await page.getByRole("button", { name: "Transactions" }).click();
+
+    const flyout = page.getByRole("group", { name: "Transactions" });
+    await expect(flyout).toHaveCSS("width", "210px");
+
+    const short = await page.getByRole("link", { name: "Draft" }).boundingBox();
+    const long = await page
+      .getByRole("link", {
+        name: "A long item title that wraps inside the flyout",
+      })
+      .boundingBox();
+    expect(long?.height).toBeGreaterThan(short?.height ?? 0);
+  });
+
+  test("should scroll the flyout when it is taller than the viewport", async ({
+    mount,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 120 });
+    await mount(<CollapsedVerticalMenu />);
+
+    await page.getByRole("button", { name: "Transactions" }).click();
+
+    const flyout = page.getByRole("group", { name: "Transactions" });
+    const flyoutBox = await flyout.boundingBox();
+    expect(flyoutBox?.height).toBeLessThanOrEqual(120);
+    await expect(flyout).toHaveCSS("overflow-y", "auto");
   });
 });

@@ -480,3 +480,42 @@ export const CustomItemHeight = () => {
     </VerticalMenu>
   );
 };
+
+export const ActiveItem = () => {
+  return (
+    <VerticalMenu aria-label="Navigation">
+      <VerticalMenuItem iconType="home" title="Home" href="#home" active />
+    </VerticalMenu>
+  );
+};
+
+export const NestedItems = () => {
+  return (
+    <VerticalMenu aria-label="Navigation">
+      <VerticalMenuItem iconType="bullet_list" title="With icon" defaultOpen>
+        <VerticalMenuItem title="Icon child" href="#icon-child" />
+      </VerticalMenuItem>
+      <VerticalMenuItem title="Without icon" defaultOpen>
+        <VerticalMenuItem title="Plain child" href="#plain-child" />
+      </VerticalMenuItem>
+    </VerticalMenu>
+  );
+};
+
+export const CollapsedVerticalMenu = () => {
+  return (
+    <Box height="100vh" display="flex">
+      <VerticalMenu aria-label="Navigation" collapsed>
+        <VerticalMenuItem iconType="home" title="Home" href="#home" />
+        <VerticalMenuItem iconType="bullet_list" title="Transactions">
+          <VerticalMenuItem title="Draft" href="#draft" />
+          <VerticalMenuItem
+            title="A long item title that wraps inside the flyout"
+            href="#long"
+          />
+        </VerticalMenuItem>
+        <VerticalMenuItem iconType="bank" title="Banking" href="#banking" />
+      </VerticalMenu>
+    </Box>
+  );
+};
