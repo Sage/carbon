@@ -348,6 +348,7 @@ test("typing in the textarea should not change scroll position of the parent con
   page,
 }) => {
   await mount(<InScrollableContainer />);
+  await page.evaluate(() => document.fonts.ready);
 
   const textareaElement = page.getByRole("textbox");
   const scrollableBox = page.getByTestId("scrollable-box");
@@ -360,12 +361,13 @@ test("typing in the textarea should not change scroll position of the parent con
     (element) => element.scrollTop,
   );
 
+  expect(initialScrollPosition).toBeGreaterThan(0);
+
   await textareaElement.press("a");
 
-  const finalScrollPosition = await scrollableBox.evaluate(
-    (element) => element.scrollTop,
-  );
-  expect(finalScrollPosition).toBeCloseTo(initialScrollPosition);
+  await expect
+    .poll(() => scrollableBox.evaluate((element) => element.scrollTop))
+    .toBeCloseTo(initialScrollPosition);
 });
 
 test("should set aria-live attribute on Character Count to `polite` when component is focused and then change back to `off` when component is blurred", async ({

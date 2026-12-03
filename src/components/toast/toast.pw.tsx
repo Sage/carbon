@@ -45,6 +45,7 @@ test.describe("Toast component", () => {
   test("should close by pressing ESC key", async ({ mount, page }) => {
     await mount(<ToastComponent />);
 
+    await expect(toastComponent(page)).toBeFocused();
     await page.keyboard.press("Escape");
 
     await expect(toastComponent(page)).toBeHidden();
@@ -215,7 +216,7 @@ test.describe("check events for Toast component", () => {
       />,
     );
     await closeIconButton(page).click();
-    expect(callbackCount).toBe(1);
+    await expect.poll(() => callbackCount).toBe(1);
   });
 
   test("should call onDismiss callback when a ESC event is triggered", async ({
@@ -230,10 +231,11 @@ test.describe("check events for Toast component", () => {
         }}
       />,
     );
+    await expect(toastComponent(page)).toBeFocused();
     await page.keyboard.press("Escape");
 
     await expect(page.getByText("Toast")).toBeHidden();
-    expect(callbackCount).toBe(1);
+    await expect.poll(() => callbackCount).toBe(1);
   });
 });
 

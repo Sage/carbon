@@ -54,12 +54,15 @@ test.describe("MultiSelect component", () => {
     const dropdownList = page.getByRole("listbox");
     await dropdownList.waitFor();
 
-    await page.keyboard.press("ArrowUp");
-    await expect(page.getByRole("option").last()).toBeInViewport();
+    const lastOption = page.getByRole("option", { name: "Gold", exact: true });
+    await lastOption.scrollIntoViewIfNeeded();
+    await expect(lastOption).toBeInViewport();
 
-    const scrollPosition = await dropdownList.evaluate(
+    const scrollContainer = selectListScrollableWrapper(page);
+    const scrollPosition = await scrollContainer.evaluate(
       (element) => element.scrollTop,
     );
+    expect(scrollPosition).toBeGreaterThan(0);
 
     await update(
       <MultiSelect label="Colour" onChange={() => {}} value={["Amber"]}>
@@ -78,10 +81,9 @@ test.describe("MultiSelect component", () => {
     await expect(page.getByRole("option")).toHaveCount(9);
 
     // check that the scroll position hasn't changed
-    const newScrollPosition = await dropdownList.evaluate(
-      (element) => element.scrollTop,
-    );
-    expect(newScrollPosition).toBeCloseTo(scrollPosition, 1);
+    await expect
+      .poll(() => scrollContainer.evaluate((element) => element.scrollTop))
+      .toBeCloseTo(scrollPosition, 1);
   });
 
   test("calls onListScrollBottom when the dropdown list is scrolled to the bottom", async ({

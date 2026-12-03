@@ -213,3 +213,14 @@ export const PageComponentWithTitle = ({
     </Page>
   );
 };
+
+// Keep the initial-index fixture uncontrolled so pageIndex cannot override it.
+export const PagesWithInitialIndex = (
+  props: Pick<PagesProps, "initialpageIndex">,
+) => (
+  <Pages {...props}>
+    <Page title={<Heading title="My First Page" />}>First page</Page>
+    <Page title={<Heading title="My Second Page" />}>Second page</Page>
+    <Page title={<Heading title="My Third Page" />}>Third page</Page>
+  </Pages>
+);
