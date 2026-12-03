@@ -26,7 +26,19 @@ test.describe("Accessibility tests for Anchor Navigation component", () => {
     await mount(<InFullScreenDialog />);
     await page.getByText("open AnchorNavigation").click();
 
-    await checkAccessibility(page, page.locator(DIALOG_FULL_SCREEN));
+    const dialog = page.locator(DIALOG_FULL_SCREEN);
+    await dialog.waitFor();
+    const modal = page.locator('[data-component="dialog"][data-state]');
+    // The modal content fade runs outside the dialog element.
+    await expect
+      .poll(() =>
+        modal.evaluate(
+          (element) => element.getAnimations({ subtree: true }).length,
+        ),
+      )
+      .toBe(0);
+
+    await checkAccessibility(page, dialog);
   });
 });
 

@@ -1,7 +1,13 @@
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import React, { act, createRef } from "react";
+import React, { createRef } from "react";
 
 import TextEditor, {
   EditorFormattedValues,

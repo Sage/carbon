@@ -1,3 +1,82 @@
+## [164.1.2](https://github.com/Sage/carbon/compare/v164.1.1...v164.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **date-input:** align picker locale, disabled days, and footer layout ([b8aa42e](https://github.com/Sage/carbon/commit/b8aa42e381af9d74bf43debc97a241b2c8bb3bf7))
+
+## [164.1.1](https://github.com/Sage/carbon/compare/v164.1.0...v164.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **popover:** rendering issues on initial render ([c8ab27a](https://github.com/Sage/carbon/commit/c8ab27a00e1d75958f7b703b4bbec9137890860f))
+
+## [164.1.0](https://github.com/Sage/carbon/compare/v164.0.0...v164.1.0) (2026-11-27)
+
+### Features
+
+* **vertical-menu:** align vertical-menu and responsive-vertical-menu with Fusion DS ([379c41e](https://github.com/Sage/carbon/commit/379c41eab2022e4184252ec86c2fd8fadb26560d))
+
+## [164.0.0](https://github.com/Sage/carbon/compare/v163.6.0...v164.0.0) (2026-11-26)
+
+### ⚠ BREAKING CHANGES
+
+* Node.js 22 is no longer supported. Use Node.js
+24.15.0 or newer within 24.x, or Node.js 26.x. Node.js 26 is now
+the default development and release runtime.
+
+### Build System
+
+* upgrade to Node 26 and drop Node 22 support ([d993150](https://github.com/Sage/carbon/commit/d993150a2fc8b8874c8d5228bbf00cf4a084bd64))
+
+## [163.6.0](https://github.com/Sage/carbon/compare/v163.5.2...v163.6.0) (2026-11-26)
+
+### Features
+
+* **popover-menu:** add container padding and action radius to menu ([81cd6fa](https://github.com/Sage/carbon/commit/81cd6fa9855092184dc1d3192ecedce6fc97ac38))
+
+## [163.5.2](https://github.com/Sage/carbon/compare/v163.5.1...v163.5.2) (2026-11-25)
+
+### Bug Fixes
+
+* ensure popover based components are accessible by voiceover controls ([32ac5c7](https://github.com/Sage/carbon/commit/32ac5c7c6e849c0577e75c72bf88c02956a459e8))
+
+## [163.5.1](https://github.com/Sage/carbon/compare/v163.5.0...v163.5.1) (2026-11-25)
+
+### Bug Fixes
+
+* **message:** update message width behaviour ([b05f8bd](https://github.com/Sage/carbon/commit/b05f8bdb1c94c41077354dab1338079f4e31638c))
+
+## [163.5.0](https://github.com/Sage/carbon/compare/v163.4.1...v163.5.0) (2026-11-24)
+
+### Features
+
+* **preview:** deprecate in favour of skeleton ([1de8a33](https://github.com/Sage/carbon/commit/1de8a33e413182721ed3284e68816e25f088c6b7))
+* **skeleton:** add skeleton component ([68c58bf](https://github.com/Sage/carbon/commit/68c58bf4c3ae84a197eb3285b4b33d88cb25b4ab))
+
+## [163.4.1](https://github.com/Sage/carbon/compare/v163.4.0...v163.4.1) (2026-11-24)
+
+### Bug Fixes
+
+* **dialog:** update dialog, drawer and sidebar header borders ([ff21aac](https://github.com/Sage/carbon/commit/ff21aacc11170cf2f7c1bc92a54f474ae207460f))
+
+## [163.4.0](https://github.com/Sage/carbon/compare/v163.3.0...v163.4.0) (2026-11-19)
+
+### Features
+
+* **form:** deprecate stickyFooter, align with fusion ds ([74f45d2](https://github.com/Sage/carbon/commit/74f45d2feccf50917acd93c05ee7dec145ab57b9))
+
+## [163.3.0](https://github.com/Sage/carbon/compare/v163.2.1...v163.3.0) (2026-11-18)
+
+### Features
+
+* **table:** update subtle table styles and outer borders ([f46c930](https://github.com/Sage/carbon/commit/f46c930adbbe58da6bbcf990c27dabaa8b960566))
+
+## [163.2.1](https://github.com/Sage/carbon/compare/v163.2.0...v163.2.1) (2026-11-18)
+
+### Bug Fixes
+
+* **multi-action-button:** make fullWidth fill the container ([949d359](https://github.com/Sage/carbon/commit/949d3595a5fc5c8675113d224b727ae8f9214264)), closes [#8278](https://github.com/Sage/carbon/issues/8278)
+
 ## [163.2.0](https://github.com/Sage/carbon/compare/v163.1.0...v163.2.0) (2026-11-17)
 
 ### Features

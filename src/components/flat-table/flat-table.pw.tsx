@@ -67,7 +67,6 @@ import {
   getRotationAngle,
   checkAccessibility,
   getStyle,
-  waitForAnimationEnd,
   continuePressingTAB,
   checkNewFocusStyling,
 } from "../../../playwright/support/helper";
@@ -251,60 +250,71 @@ test.describe("Prop tests", () => {
     ).toBeInViewport();
   });
 
-  // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-  test.skip(`should render with multiple sticky row headers, stickyAlignment set to right`, async ({
+  test(`should render with multiple sticky row headers, stickyAlignment set to right`, async ({
     mount,
     page,
   }) => {
     await page.setViewportSize({ width: 670, height: 700 });
-    await mount(<FlatTableMultipleStickyComponent />);
+    await mount(<FlatTableMultipleStickyComponent width="600px" />);
+    await page.evaluate(() => document.fonts.ready);
 
-    await expect(
-      flatTableBodyRowByPosition(page, 1).locator("td").nth(0),
-    ).toHaveCSS("position", "sticky");
-    await expect(
-      flatTableBodyRowByPosition(page, 1).locator("th").nth(0),
-    ).toHaveCSS("position", "sticky");
-    await expect(
-      flatTableBodyRowByPosition(page, 1).locator("th").nth(1),
-    ).toHaveCSS("position", "sticky");
-    await expect(
-      flatTableBodyRowByPosition(page, 1).locator("td").nth(7),
-    ).toHaveCSS("position", "sticky");
+    const container = page.getByTestId("flat-table-container");
+    const row = flatTableBodyRowByPosition(page, 1);
+    const leftHeader = row.locator("th").first();
+    const rightHeader = row.locator("th").last();
+    const firstCell = row.locator("td").first();
+    const lastCell = row.locator("td").last();
 
-    for await (const i of indexes(7, 1)) {
-      await waitForAnimationEnd(flatTable(page));
-      if (i < 4) {
-        await expect(
-          flatTableBodyRowByPosition(page, 1).locator("td").nth(i),
-        ).toBeInViewport();
-      }
-      if (i === 4 || i === 5 || i === 6) {
-        await expect(
-          flatTableBodyRowByPosition(page, 1).locator("td").nth(i),
-        ).not.toBeInViewport();
-      }
+    for (const cell of [firstCell, leftHeader, rightHeader, lastCell]) {
+      await expect(cell).toHaveCSS("position", "sticky");
+      await expect(cell).toBeInViewport();
     }
 
-    const position6 = flatTableBodyRowByPosition(page, 1).locator("td").nth(6);
-    await position6.scrollIntoViewIfNeeded();
+    const positions = () =>
+      row.evaluate((element) =>
+        Array.from(element.querySelectorAll("td, th")).map((cell) => ({
+          left: cell.getBoundingClientRect().left,
+          right: cell.getBoundingClientRect().right,
+        })),
+      );
+    // Adjacent sticky offsets round fractional column widths; allow the same
+    // two-pixel geometry tolerance used by other layout assertions.
+    const before = await positions();
+    await container.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+    await expect
+      .poll(() => container.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
 
-    for await (const i of indexes(7, 1)) {
-      if (i > 2) {
-        await expect(
-          flatTableBodyRowByPosition(page, 1).locator("td").nth(i),
-        ).toBeInViewport();
-      }
-      if (i === 1 || i === 2) {
-        await expect(
-          flatTableBodyRowByPosition(page, 1).locator("td").nth(i),
-        ).not.toBeInViewport();
-      }
-    }
+    await expect
+      .poll(async () => {
+        const after = await positions();
+        return [0, 1, 8, 9].every(
+          (index) => Math.abs(after[index].left - before[index].left) <= 2,
+        );
+      })
+      .toBe(true);
+    const after = await positions();
+    expect(after[2].left).toBeLessThan(before[2].left);
+    await expect(leftHeader).toBeInViewport();
+    await expect(rightHeader).toBeInViewport();
 
-    await expect(
-      flatTableBodyRowByPosition(page, 1).locator("th").nth(0),
-    ).toBeInViewport();
+    await container.evaluate((element) => {
+      element.scrollLeft = 0;
+    });
+    await expect
+      .poll(() => container.evaluate((element) => element.scrollLeft))
+      .toBe(0);
+    await expect
+      .poll(async () => {
+        const reset = await positions();
+        return reset.every(
+          (position, index) =>
+            Math.abs(position.left - before[index].left) <= 2,
+        );
+      })
+      .toBe(true);
   });
 
   test("should render with sticky columns when FlatTableRowHeader is used", async ({
@@ -1251,8 +1261,14 @@ test.describe("Scrollable tests", () => {
     await expect
       .poll(() => wrapper.evaluate((element) => element.scrollTop))
       .toBeGreaterThan(initialScrollTop);
-    await expect(buttonList).toBeAttached();
     await expect(buttonList).toBeHidden();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await expect(buttonList).toBeAttached();
     await expect(actionPopover).toHaveAttribute("aria-expanded", "true");
 
     await wrapper.evaluate((element, scrollTop) => {
@@ -1264,6 +1280,33 @@ test.describe("Scrollable tests", () => {
     await expect
       .poll(() => wrapper.evaluate((element) => element.scrollTop))
       .toBe(initialScrollTop);
+  });
+
+  test("dismisses a temporarily hidden ActionPopover when focus moves to an outside control", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <FlatTableStickyFooterActionPopoverComponent withOutsideControl />,
+    );
+    const trigger = page.getByRole("button", { name: "Actions", exact: true });
+    await trigger.click();
+    await expect(
+      page.getByRole("button", { name: "Action item", exact: true }),
+    ).toBeFocused();
+    const wrapper = flatTableWrapper(page);
+    await wrapper.evaluate((element) => {
+      element.scrollTop += 400;
+    });
+    const menu = page.getByRole("list", { includeHidden: true });
+    await expect(menu).toBeHidden();
+    await expect(menu).toBeAttached();
+    const outside = page.getByRole("button", { name: "Outside table action" });
+    await outside.evaluate((element) => element.focus({ preventScroll: true }));
+
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(outside).toBeFocused();
   });
 });
 
@@ -1335,8 +1378,7 @@ test.describe("Accessibility tests", () => {
     await checkAccessibility(page);
   });
 
-  // a11y color-contrast error on BatchSelection text. Ticket FE-5766 logged to investigate
-  test.skip(`should render with custom color row for accessibility tests`, async ({
+  test(`should render with custom color row for accessibility tests`, async ({
     mount,
     page,
   }) => {

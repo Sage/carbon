@@ -1,20 +1,25 @@
 import React from "react";
-import { render, screen, act, waitFor } from "@testing-library/react";
+// Native API stubs must remain installed until component cleanup effects run.
+// eslint-disable-next-line testing-library/no-manual-cleanup
+import { render, screen, act, waitFor, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Popover, { PopoverProps } from "./popover.component";
+import * as floatingUi from "@floating-ui/dom";
 import Dialog from "../../components/dialog";
+import ModalContext from "../modal/modal.context";
 
 const PopoverWithButton = (
   props: Omit<PopoverProps, "children" | "reference">,
 ) => {
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const [referenceElement, setReferenceElement] =
+    React.useState<HTMLButtonElement | null>(null);
 
   return (
     <>
-      <button ref={buttonRef} type="button">
+      <button ref={setReferenceElement} type="button">
         Reference
       </button>
-      <Popover reference={buttonRef} {...props}>
+      <Popover reference={referenceElement} {...props}>
         <div>I float!</div>
       </Popover>
     </>
@@ -23,7 +28,7 @@ const PopoverWithButton = (
 
 test("popup content is visible by default", () => {
   render(
-    <Popover reference={{ current: null }}>
+    <Popover reference={null}>
       <div>I float!</div>
     </Popover>,
   );
@@ -33,7 +38,7 @@ test("popup content is visible by default", () => {
 
 test("popup content is visible when hide prop is false", () => {
   render(
-    <Popover hide={false} reference={{ current: null }}>
+    <Popover hide={false} reference={null}>
       <div>I float!</div>
     </Popover>,
   );
@@ -43,7 +48,7 @@ test("popup content is visible when hide prop is false", () => {
 
 test("popup content is hidden when hide prop is true", () => {
   render(
-    <Popover hide reference={{ current: null }}>
+    <Popover hide reference={null}>
       <div>I float!</div>
     </Popover>,
   );
@@ -72,22 +77,173 @@ test("renders popup within the component's ancestor as normal when disablePortal
   expect(screen.getByRole("main")).toHaveTextContent(/I float!/);
 });
 
+test("falls back to a body portal when the native popover API is unavailable", () => {
+  render(
+    <main>
+      <PopoverWithButton useTopLayer />
+    </main>,
+  );
+
+  expect(screen.getByText("I float!")).toBeVisible();
+  expect(screen.getByRole("main")).not.toHaveTextContent("I float!");
+});
+
+describe("native top layer", () => {
+  const originalShowPopover = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "showPopover",
+  );
+  const originalHidePopover = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "hidePopover",
+  );
+  const nativeMatches = HTMLElement.prototype.matches;
+  let openPopovers: Set<HTMLElement>;
+  let matchesSpy: jest.SpyInstance;
+  const showPopover = jest.fn(function (this: HTMLElement) {
+    openPopovers.add(this);
+  });
+  const hidePopover = jest.fn(function (this: HTMLElement) {
+    openPopovers.delete(this);
+  });
+
+  beforeEach(() => {
+    openPopovers = new Set();
+    showPopover.mockClear();
+    hidePopover.mockClear();
+    Object.defineProperties(HTMLElement.prototype, {
+      showPopover: { configurable: true, value: showPopover },
+      hidePopover: { configurable: true, value: hidePopover },
+    });
+    matchesSpy = jest
+      .spyOn(HTMLElement.prototype, "matches")
+      .mockImplementation(function (this: HTMLElement, selector: string) {
+        return selector === ":popover-open"
+          ? openPopovers.has(this)
+          : nativeMatches.call(this, selector);
+      });
+  });
+
+  afterEach(() => {
+    // Unmount while the native API stubs are still available to cleanup effects.
+    cleanup();
+    matchesSpy.mockRestore();
+    for (const [name, descriptor] of [
+      ["showPopover", originalShowPopover],
+      ["hidePopover", originalHidePopover],
+    ] as const) {
+      if (descriptor) {
+        Object.defineProperty(HTMLElement.prototype, name, descriptor);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, name);
+      }
+    }
+  });
+
+  test("keeps content beside its trigger, uses fixed positioning, and hides it on unmount", async () => {
+    const { unmount } = render(
+      <main>
+        <PopoverWithButton useTopLayer />
+      </main>,
+    );
+    const popover = showPopover.mock.instances[0];
+    expect(screen.getByRole("main")).toHaveTextContent("I float!");
+    expect(popover).toHaveAttribute("popover", "manual");
+    expect(popover).toHaveStyle({
+      position: "fixed",
+      margin: "0",
+      padding: "0",
+      overflow: "visible",
+    });
+    expect(popover).toHaveStyleRule("border", "0");
+    await waitFor(() =>
+      expect(screen.getByText("I float!")).toHaveStyle({ position: "fixed" }),
+    );
+
+    unmount();
+
+    expect(hidePopover).toHaveBeenCalledTimes(1);
+    expect(hidePopover.mock.instances[0]).toBe(popover);
+    expect(popover).not.toHaveAttribute("popover");
+  });
+
+  test("opens and closes with isOpen without hiding an already closed popover", () => {
+    const { rerender, unmount } = render(
+      <PopoverWithButton useTopLayer isOpen={false} />,
+    );
+    expect(showPopover).not.toHaveBeenCalled();
+
+    rerender(<PopoverWithButton useTopLayer isOpen />);
+
+    expect(showPopover).toHaveBeenCalledTimes(1);
+    expect(hidePopover).not.toHaveBeenCalled();
+
+    rerender(<PopoverWithButton useTopLayer isOpen={false} />);
+
+    expect(hidePopover).toHaveBeenCalledTimes(1);
+    expect(showPopover.mock.instances[0]).toHaveAttribute("popover", "manual");
+
+    unmount();
+
+    expect(hidePopover).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps a custom portal target instead of moving content into the closest dialog", async () => {
+    const user = userEvent.setup();
+    render(<aside aria-label="Submenu parent" />);
+    const target = screen.getByRole("complementary", {
+      name: "Submenu parent",
+    });
+    const PopoverInDialog = () => {
+      const [reference, setReference] =
+        React.useState<HTMLButtonElement | null>(null);
+      const [open, setOpen] = React.useState(false);
+      return (
+        <ModalContext.Provider value={{ isInModal: true }}>
+          <div role="dialog" aria-label="Parent dialog">
+            <button
+              ref={setReference}
+              type="button"
+              onClick={() => setOpen(true)}
+            >
+              Open popover
+            </button>
+            {open && (
+              <Popover reference={reference} useTopLayer portalTarget={target}>
+                <div>I float!</div>
+              </Popover>
+            )}
+          </div>
+        </ModalContext.Provider>
+      );
+    };
+    render(<PopoverInDialog />);
+
+    await user.click(screen.getByRole("button", { name: "Open popover" }));
+
+    expect(target).toHaveTextContent("I float!");
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("I float!");
+    expect(showPopover).toHaveBeenCalledTimes(1);
+  });
+});
+
 test("when mounted, renders popup in the reference's nearest dialog ancestor if it has one", async () => {
   const DialogWithPopover = () => {
     const [isOpen, setIsOpen] = React.useState(false);
-    const buttonRef = React.useRef<HTMLButtonElement>(null);
+    const [referenceElement, setReferenceElement] =
+      React.useState<HTMLButtonElement | null>(null);
 
     return (
       <Dialog open>
         <button
-          ref={buttonRef}
+          ref={setReferenceElement}
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
         >
           Toggle popover
         </button>
         {isOpen && (
-          <Popover reference={buttonRef}>
+          <Popover reference={referenceElement}>
             <div>I float!</div>
           </Popover>
         )}
@@ -105,15 +261,16 @@ test("when mounted, renders popup in the reference's nearest dialog ancestor if 
 
 test("applies popup styling to the element specified via the childRefOverride prop", async () => {
   const UsingChildRefOverride = () => {
-    const buttonRef = React.useRef<HTMLButtonElement>(null);
+    const [referenceElement, setReferenceElement] =
+      React.useState<HTMLButtonElement | null>(null);
     const floatingRef = React.useRef<HTMLDivElement>(null);
 
     return (
       <main>
-        <button ref={buttonRef} type="button">
+        <button ref={setReferenceElement} type="button">
           Toggle popup
         </button>
-        <Popover reference={buttonRef} childRefOverride={floatingRef}>
+        <Popover reference={referenceElement} childRefOverride={floatingRef}>
           <article>
             <div ref={floatingRef}>I float!</div>
           </article>
@@ -175,13 +332,14 @@ test("does not render a backdrop when disableBackgroundUI is false", () => {
 const PopoverInThemedWrapper = (
   props: Omit<PopoverProps, "children" | "reference">,
 ) => {
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const [referenceElement, setReferenceElement] =
+    React.useState<HTMLButtonElement | null>(null);
   return (
     <div data-carbon-theme="dark" data-role="themed-wrapper">
-      <button ref={buttonRef} type="button">
+      <button ref={setReferenceElement} type="button">
         Reference
       </button>
-      <Popover reference={buttonRef} {...props}>
+      <Popover reference={referenceElement} {...props}>
         <div>I float!</div>
       </Popover>
     </div>
@@ -217,4 +375,97 @@ test("updates the theme when the ancestor's data-carbon-theme changes, and clear
   await waitFor(() =>
     expect(provider).not.toHaveAttribute("data-carbon-theme"),
   );
+});
+
+test("positions the popup once the reference element becomes available after the initial render", async () => {
+  render(<PopoverWithButton />);
+
+  await waitFor(() =>
+    expect(screen.getByText("I float!")).toHaveAttribute(
+      "data-floating-placement",
+    ),
+  );
+});
+
+test("does not position the popup when reference is null", async () => {
+  render(
+    <Popover reference={null}>
+      <div>I float!</div>
+    </Popover>,
+  );
+
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  expect(screen.getByText("I float!")).not.toHaveAttribute(
+    "data-floating-placement",
+  );
+});
+
+test("repositions the popup against the new reference element when the reference changes", async () => {
+  const SwitchingReference = () => {
+    const [elementA, setElementA] = React.useState<HTMLButtonElement | null>(
+      null,
+    );
+    const [elementB, setElementB] = React.useState<HTMLButtonElement | null>(
+      null,
+    );
+    const [useB, setUseB] = React.useState(false);
+
+    return (
+      <>
+        <button ref={setElementA} type="button">
+          Button A
+        </button>
+        <button ref={setElementB} type="button">
+          Button B
+        </button>
+        <button type="button" onClick={() => setUseB(true)}>
+          Switch
+        </button>
+        <Popover reference={useB ? elementB : elementA}>
+          <div>I float!</div>
+        </Popover>
+      </>
+    );
+  };
+  const spy = jest.spyOn(floatingUi, "computePosition");
+  const user = userEvent.setup();
+
+  try {
+    render(<SwitchingReference />);
+    await user.click(screen.getByRole("button", { name: "Switch" }));
+
+    await waitFor(() =>
+      expect(spy).toHaveBeenCalledWith(
+        screen.getByRole("button", { name: "Button B" }),
+        screen.getByText("I float!"),
+        expect.anything(),
+      ),
+    );
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test("renders popup in the reference's nearest dialog ancestor when the reference resolves after the popover mounts", () => {
+  const DialogWithImmediatePopover = () => {
+    const [referenceElement, setReferenceElement] =
+      React.useState<HTMLButtonElement | null>(null);
+
+    return (
+      <Dialog open>
+        <button ref={setReferenceElement} type="button">
+          Reference
+        </button>
+        <Popover reference={referenceElement}>
+          <div>I float!</div>
+        </Popover>
+      </Dialog>
+    );
+  };
+  render(<DialogWithImmediatePopover />);
+
+  expect(screen.getByRole("dialog")).toHaveTextContent(/I float!/);
 });

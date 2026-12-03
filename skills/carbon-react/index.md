@@ -72,7 +72,7 @@
 - [GridItem](components/grid-item.md) (deprecated)
 - [GroupedCharacter](components/grouped-character.md) (deprecated)
 - [Heading](components/heading.md) (deprecated)
-- [Help](components/help.md)
+- [Help](components/help.md) (deprecated)
 - [Hr](components/hr.md) (deprecated)
 - [I18nProvider](components/i18n-provider.md)
 - [Icon](components/icon.md) — Displays a visual symbol from Carbon's bundled icon set.
@@ -93,7 +93,7 @@
 - [MenuFullscreen](components/menu-fullscreen.md)
 - [MenuItem](components/menu-item.md)
 - [MenuSegmentTitle](components/menu-segment-title.md)
-- [Message](components/message.md)
+- [Message](components/message.md) — A static inline message that stays on screen and conveys its type through a variant icon, colour and screen-reader text.
 - [Modal](components/modal.md) (deprecated)
 - [MultiActionButton](components/multi-action-button.md)
 - [MultiSelect](components/multi-select.md)
@@ -121,11 +121,11 @@
 - [PopoverContainer](components/popover-container.md)
 - [Portal](components/portal.md)
 - [Portrait](components/portrait.md)
-- [Preview](components/preview.md)
+- [Preview](components/preview.md) (deprecated)
 - [Profile](components/profile.md)
 - [ProgressTracker](components/progress-tracker.md)
-- [RadioButton](components/radio-button.md)
-- [RadioButtonGroup](components/radio-button-group.md)
+- [RadioButton](components/radio-button.md) — An option within a RadioButtonGroup that lets users select exactly one choice from a visible set.
+- [RadioButtonGroup](components/radio-button-group.md) — A fieldset that groups RadioButton options under a shared legend and controls which single option is selected.
 - [RequiredFieldsIndicator](components/required-fields-indicator.md)
 - [ScrollableBlock](components/scrollable-block.md)
 - [Search](components/search.md) — A search input for querying or filtering content.
@@ -134,13 +134,14 @@
 - [Sidebar](components/sidebar.md)
 - [SimpleColor](components/simple-color.md)
 - [SimpleColorPicker](components/simple-color-picker.md)
+- [Skeleton](components/skeleton.md)
 - [Sort](components/sort.md)
 - [SplitButton](components/split-button.md)
 - [StepFlow](components/step-flow.md)
 - [StepFlowTitle](components/step-flow-title.md)
 - [StepSequence](components/step-sequence.md)
 - [StepSequenceItem](components/step-sequence-item.md)
-- [Switch](components/switch.md)
+- [Switch](components/switch.md) — A control that turns a single setting on or off, with the change taking effect as soon as the user toggles it.
 - [Tab](components/tab.md)
 - [Table](components/table.md)
 - [TableBody](components/table-body.md)

@@ -240,3 +240,16 @@ test("keeps a 20px box around the 16px selected icon when size is medium", () =>
     height: "var(--global-size-2-xs)",
   });
 });
+
+test("calls measureElement with the list item when rendered inside a button menu", () => {
+  const measureElement = jest.fn();
+  render(
+    <PopoverMenuContext.Provider value={{ size: "medium", isButtonMenu: true }}>
+      <ul>
+        <MenuItem measureElement={measureElement}>Menu item</MenuItem>
+      </ul>
+    </PopoverMenuContext.Provider>,
+  );
+
+  expect(measureElement).toHaveBeenCalledWith(screen.getByRole("listitem"));
+});

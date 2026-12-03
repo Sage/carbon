@@ -2,8 +2,9 @@ import React, {
   MutableRefObject,
   useContext,
   useRef,
-  RefObject,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
@@ -39,9 +40,10 @@ export interface PopoverProps {
    */
   disablePortal?: boolean;
   /**
-   * Reference element, children will be positioned in relation to this element - should be a ref shaped object.
+   * Reference element, children will be positioned in relation to this element.
+   * Should be the resolved DOM element (e.g. stored in state via a callback ref) so that changes are reactive.
    */
-  reference: RefObject<HTMLElement>;
+  reference: HTMLElement | null;
   /**
    * Whether the Popover is open, determines if autoUpdate runs in useFloating.
    */
@@ -65,6 +67,8 @@ export interface PopoverProps {
   childRefOverride?: MutableRefObject<HTMLDivElement | null>;
   /** Optional custom portal container. Defaults to document.body (or the closest dialog in a modal). */
   portalTarget?: HTMLElement | null;
+  /** Prefer the browser's top layer to preserve DOM order without ancestor clipping. Falls back to a portal when unsupported. */
+  useTopLayer?: boolean;
 }
 
 const defaultMiddleware = [
@@ -84,7 +88,9 @@ const PopoverRoot = ({
   animationFrame,
   popoverStrategy = "absolute",
   childRefOverride,
+  useTopLayer = false,
 }: Omit<PopoverProps, "disablePortal">) => {
+  const contentRef = useRef<HTMLDivElement>(null);
   const childRef =
     childRefOverride ||
     (React.Children.only(children) as React.FunctionComponentElement<unknown>)
@@ -99,18 +105,33 @@ const PopoverRoot = ({
     content = React.cloneElement(children, { ref: floatingReference });
   }
 
+  useLayoutEffect(() => {
+    const element = contentRef.current;
+    if (!useTopLayer || !element) return;
+
+    element.setAttribute("popover", "manual");
+    if (isOpen) element.showPopover();
+
+    return () => {
+      if (element.matches(":popover-open")) element.hidePopover();
+      element.removeAttribute("popover");
+    };
+  }, [useTopLayer, isOpen]);
+
+  const referenceRef = useMemo(() => ({ current: reference }), [reference]);
+
   useFloating({
     isOpen,
-    reference,
+    reference: referenceRef,
     floating: floatingReference,
     placement,
     middleware,
     animationFrame,
-    strategy: popoverStrategy,
+    strategy: useTopLayer ? "fixed" : popoverStrategy,
   });
 
   return (
-    <StyledPopoverContent hide={hide}>
+    <StyledPopoverContent ref={contentRef} hide={hide} $topLayer={useTopLayer}>
       {disableBackgroundUI ? (
         <StyledBackdrop data-role="popup-backdrop">{content}</StyledBackdrop>
       ) : (
@@ -120,16 +141,21 @@ const PopoverRoot = ({
   );
 };
 
-const Popover = ({ disablePortal, portalTarget, ...props }: PopoverProps) => {
+const Popover = ({
+  disablePortal,
+  portalTarget,
+  useTopLayer,
+  ...props
+}: PopoverProps) => {
   const { isBrowser } = useIsBrowser();
   const { isInModal } = useContext<ModalContextProps>(ModalContext);
   const { wrapperId } = useContext(TokensWrapperContext);
   const closestDialog =
-    props.reference.current?.closest<HTMLElement>("[role='dialog']");
+    props.reference?.closest<HTMLElement>("[role='dialog']");
   const [mode, setMode] = useState<string | undefined>();
 
   useEffect(() => {
-    const wrapper = props.reference.current?.closest("[data-carbon-theme]");
+    const wrapper = props.reference?.closest("[data-carbon-theme]");
     if (!wrapper) return;
 
     setMode(
@@ -151,6 +177,15 @@ const Popover = ({ disablePortal, portalTarget, ...props }: PopoverProps) => {
       setMode(undefined);
     };
   }, [props.reference]);
+
+  const canUseTopLayer =
+    useTopLayer && isBrowser && "showPopover" in HTMLElement.prototype;
+
+  if (canUseTopLayer) {
+    const content = <PopoverRoot {...props} useTopLayer />;
+    // Submenus belong inside their parent list item, including inside dialogs.
+    return portalTarget ? createPortal(content, portalTarget) : content;
+  }
 
   if (disablePortal) {
     return <PopoverRoot {...props} />;

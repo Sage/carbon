@@ -5,6 +5,8 @@ import React, {
   useContext,
   useEffect,
   useCallback,
+  useState,
+  useMemo,
 } from "react";
 import { WidthProps } from "styled-system";
 
@@ -115,6 +117,14 @@ export const MultiActionButton = forwardRef<
       handleToggleButtonKeyDown,
     } = useChildButtons(buttonRef);
 
+    const [buttonElement, setButtonElement] = useState<HTMLDivElement | null>(
+      null,
+    );
+    const attachButton = useMemo(
+      () => combineRefs(buttonNode, setButtonElement),
+      [buttonNode],
+    );
+
     const handleInsideClick = useClickAwayListener(hideButtons);
 
     const handleChildButtonClick = useCallback(
@@ -169,12 +179,12 @@ export const MultiActionButton = forwardRef<
 
     return (
       <StyledMultiActionButton
-        ref={buttonNode}
+        ref={attachButton}
         data-component="multi-action-button"
         data-element={dataElement}
         data-role={dataRole}
         displayed={showAdditionalButtons}
-        width={width}
+        width={fullWidth ? "100%" : width}
         {...filterStyledSystemMarginProps(rest)}
       >
         {isInTable && showAdditionalButtons && (
@@ -196,12 +206,12 @@ export const MultiActionButton = forwardRef<
               isButtonMenu
               disablePortal={!isInTable}
               id={submenuId.current}
-              controlReference={buttonNode}
+              controlElement={buttonElement}
               matchReferenceWidth={fullWidth}
               popoverStrategy="fixed"
               width={menuWidth}
               controlWrapperStyle={{
-                width: width ? "100%" : undefined,
+                width: fullWidth || width ? "100%" : undefined,
               }}
               popoverControl={(ref, props) => {
                 const combinedRef = combineRefs(ref, buttonRef);
@@ -219,7 +229,7 @@ export const MultiActionButton = forwardRef<
                     onKeyDown={handleToggleButtonKeyDown}
                     onClick={handleClick}
                     isWhite={isWhite}
-                    fullWidth={!!width}
+                    fullWidth={fullWidth || !!width}
                     {...filterOutStyledSystemSpacingProps(rest)}
                   >
                     {text}
