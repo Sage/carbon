@@ -104,6 +104,8 @@ interface MenuItemBaseProps
    * This prop is only applicable if the item has a submenu.
    * */
   submenuMinWidth?: string;
+  /** Animates a top-level item's entrance on mount. Respects reduced motion. */
+  animateIn?: boolean;
 }
 
 export interface MenuWithChildren extends MenuItemBaseProps {
@@ -138,6 +140,7 @@ export const MenuItem = forwardRef<
       submenu,
       submenuMaxWidth,
       submenuMinWidth,
+      animateIn = false,
       children,
       href,
       onClick,
@@ -196,6 +199,7 @@ export const MenuItem = forwardRef<
 
     const submenuContext = useContext<SubmenuContextProps>(SubmenuContext);
     const isInSubmenu = Object.keys(submenuContext).length > 0;
+    const shouldAnimateIn = animateIn && !isInSubmenu && !inFullscreenView;
     const {
       submenuFocusId,
       updateFocusId: updateSubmenuFocusId,
@@ -339,6 +343,7 @@ export const MenuItem = forwardRef<
           onFocus={handleFocus}
         >
           <Submenu
+            animateIn={shouldAnimateIn}
             title={submenuTitle}
             submenuDirection={submenuDirection}
             clickToOpen={clickToOpen}
@@ -380,6 +385,7 @@ export const MenuItem = forwardRef<
         onFocus={handleFocus}
       >
         <StyledMenuItemWrapper
+          $animateIn={shouldAnimateIn}
           as={onClick && !href ? "button" : "a"}
           $menuVariant={menuVariant}
           data-element="menu-item-wrapper"

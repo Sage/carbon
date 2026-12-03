@@ -17,6 +17,43 @@ import Box from "../box/box.component";
 import Portrait from "../portrait";
 import Icon from "../icon";
 
+export const AnimatedMenuAction = () => {
+  const [activationCount, setActivationCount] = useState(0);
+  const [itemKey, setItemKey] = useState(0);
+
+  return (
+    <>
+      <Menu>
+        <MenuItem
+          key={itemKey}
+          animateIn
+          onClick={() => setActivationCount((count) => count + 1)}
+        >
+          Toggle navigation
+        </MenuItem>
+      </Menu>
+      <output aria-label="Activation count">{activationCount}</output>
+      <button type="button" onClick={() => setItemKey((key) => key + 1)}>
+        Remount item
+      </button>
+    </>
+  );
+};
+
+export const AnimatedMenuItems = () => (
+  <Menu>
+    <MenuItem submenu="Menu" animateIn clickToOpen>
+      <MenuItem href="#home" animateIn>
+        Home
+      </MenuItem>
+    </MenuItem>
+    <MenuItem href="#settings" animateIn>
+      Settings
+    </MenuItem>
+    <MenuItem href="#static">Static item</MenuItem>
+  </Menu>
+);
+
 export const MenuComponent = (props: Partial<MenuProps>) => {
   return (
     <Menu {...props}>
