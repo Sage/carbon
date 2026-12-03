@@ -19,8 +19,9 @@ import {
   StyledSwitchInput,
   StyledSwitchLoaderWrapper,
   StyledSwitchLabelWrapper,
+  StyledSwitchHintText,
+  StyledSwitchFieldHelp,
 } from "./switch.style";
-import HintText from "../../__internal__/legacy-hint-text";
 
 export interface SwitchProps extends MarginProps, TagProps {
   /** Checked state of the switch */
@@ -57,7 +58,7 @@ export interface SwitchProps extends MarginProps, TagProps {
   labelSpacing?: 1 | 2;
   /** Label width as a percentage when labelInline is true */
   labelWidth?: number;
-  /** Hint text displayed below the switch */
+  /** Hint text displayed below the label */
   inputHint?: React.ReactNode;
   /** Whether the input is required */
   required?: boolean;
@@ -211,14 +212,13 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
             )}
 
             {effectiveInputHint && (
-              <HintText
-                data-element="input-hint"
+              <StyledSwitchHintText
                 id={inputHintId.current}
-                isLarge={size === "large"}
-                marginTop="2px"
+                size={size}
+                disabled={disabled}
               >
                 {effectiveInputHint}
-              </HintText>
+              </StyledSwitchHintText>
             )}
           </StyledSwitchLabelWrapper>
         )}
@@ -301,13 +301,9 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
           )}
         </StyledSwitchRow>
         {fieldHelp && (
-          <HintText
-            marginTop="8px"
-            data-element="field-help"
-            isLarge={size === "large"}
-          >
+          <StyledSwitchFieldHelp size={size} disabled={disabled}>
             {fieldHelp}
-          </HintText>
+          </StyledSwitchFieldHelp>
         )}
       </StyledSwitch>
     );

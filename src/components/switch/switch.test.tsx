@@ -472,6 +472,25 @@ describe("Switch", () => {
   });
 
   describe("inputHint", () => {
+    it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
+      "preserves space below %s",
+      (hintProp) => {
+        renderSwitch({ [hintProp]: "Supporting text" });
+        expect(screen.getByText("Supporting text")).toHaveStyleRule(
+          "margin-bottom",
+          "var(--global-space-comp-s)",
+        );
+      },
+    );
+
+    it("separates fieldHelp from the switch track", () => {
+      renderSwitch({ fieldHelp: "Supporting text" });
+      expect(screen.getByText("Supporting text")).toHaveStyleRule(
+        "margin-top",
+        "var(--global-space-comp-s)",
+      );
+    });
+
     it("renders hint text when inputHint is provided", () => {
       renderSwitch({ inputHint: "Some helpful hint" });
       expect(screen.getByTestId("hint-text")).toBeInTheDocument();
@@ -480,10 +499,55 @@ describe("Switch", () => {
       );
     });
 
+    it.each(["inputHint", "fieldHelp"] as const)(
+      "renders %s with the typography for each switch size",
+      (hintProp) => {
+        const { rerender } = render(
+          <Switch
+            checked={false}
+            onChange={() => {}}
+            {...{ [hintProp]: "Hint" }}
+          />,
+        );
+        expect(screen.getByText("Hint")).toHaveStyleRule(
+          "font",
+          "var(--global-font-static-comp-regular-s)",
+        );
+
+        rerender(
+          <Switch
+            checked={false}
+            onChange={() => {}}
+            size="large"
+            {...{ [hintProp]: "Hint" }}
+          />,
+        );
+        expect(screen.getByText("Hint")).toHaveStyleRule(
+          "font",
+          "var(--global-font-static-comp-regular-l)",
+        );
+      },
+    );
+
     it("does not render hint text when inputHint is not provided", () => {
       renderSwitch();
       expect(screen.queryByTestId("hint-text")).not.toBeInTheDocument();
     });
+
+    it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
+      "renders %s with disabled styling when the switch is disabled",
+      (hintProp) => {
+        renderSwitch({ [hintProp]: "Some helpful hint", disabled: true });
+        expect(screen.getByTestId("hint-text")).toHaveAttribute(
+          "aria-disabled",
+          "true",
+        );
+        expect(screen.getByTestId("hint-text")).toHaveStyleRule(
+          "color",
+          "var(--input-labelset-label-disabled)",
+        );
+      },
+    );
 
     it("sets the hint text id to inputHintId.current", () => {
       // guid mock returns "guid-123" for every call;
@@ -512,6 +576,30 @@ describe("Switch", () => {
   });
 
   describe("deprecated props", () => {
+    it.each([undefined, null])(
+      "uses labelHelp as the accessible description when inputHint is %s",
+      (inputHint) => {
+        renderSwitch({
+          label: "Notifications",
+          inputHint,
+          labelHelp: "Choose whether to receive notifications",
+        });
+
+        expect(
+          screen.getByRole("switch", { name: "Notifications" }),
+        ).toHaveAccessibleDescription(
+          "Choose whether to receive notifications",
+        );
+      },
+    );
+
+    it("does not fall back to labelHelp when inputHint is an empty string", () => {
+      renderSwitch({ inputHint: "", labelHelp: "Legacy hint" });
+
+      expect(screen.queryByText("Legacy hint")).not.toBeInTheDocument();
+      expect(screen.getByRole("switch")).not.toHaveAccessibleDescription();
+    });
+
     it("renders hint text from labelHelp when inputHint is not provided", () => {
       renderSwitch({ labelHelp: "Help from labelHelp" });
       expect(screen.getByTestId("hint-text")).toHaveTextContent(
@@ -537,6 +625,9 @@ describe("Switch", () => {
       expect(hintTexts).toHaveLength(2);
       expect(hintTexts[0]).toHaveTextContent("Input hint");
       expect(hintTexts[1]).toHaveTextContent("Field help");
+      expect(screen.getByRole("switch")).toHaveAccessibleDescription(
+        "Input hint",
+      );
     });
 
     it("prefers inputHint over labelHelp when both are provided", () => {

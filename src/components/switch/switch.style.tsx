@@ -3,6 +3,16 @@ import { margin } from "styled-system";
 import addFocusStyling from "../../style/utils/add-focus-styling";
 import applyBaseTheme from "../../style/themes/apply-base-theme";
 import requiredIndicatorStyles from "../../style/utils/required-indicator";
+import HintText from "../../__internal__/hint-text";
+
+const StyledSwitchHintText = styled(HintText)`
+  /* Leave room between the hint and the switch's outward focus ring. */
+  margin-bottom: var(--global-space-comp-s);
+`;
+
+const StyledSwitchFieldHelp = styled(StyledSwitchHintText)`
+  margin-top: var(--global-space-comp-s);
+`;
 
 interface StyledSwitchProps {
   $labelInline?: boolean;
@@ -288,6 +298,8 @@ const StyledSwitchInput = styled.input`
 `;
 
 export {
+  StyledSwitchHintText,
+  StyledSwitchFieldHelp,
   StyledSwitch,
   StyledSwitchLabel,
   StyledSwitchLabelWrapper,

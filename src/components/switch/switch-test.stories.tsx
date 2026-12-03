@@ -334,3 +334,39 @@ export const LabelHelpAndFieldHelp: Story = () => (
 );
 LabelHelpAndFieldHelp.storyName = "Label help and field help";
 LabelHelpAndFieldHelp.parameters = { chromatic: { disableSnapshot: false } };
+
+export const FocusedWithHints: Story = () => (
+  <div
+    style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "24px",
+      padding: "8px",
+    }}
+  >
+    {(["small", "large"] as const).map((size) => (
+      <React.Fragment key={size}>
+        <Switch
+          label={`${size} with input hint`}
+          inputHint="Supporting text above the focused switch"
+          size={size}
+          checked={false}
+          onChange={() => {}}
+        />
+        <Switch
+          label={`${size} with legacy help`}
+          labelHelp="Supporting text above the focused switch"
+          fieldHelp="Supporting text below the focused switch"
+          size={size}
+          checked={false}
+          onChange={() => {}}
+        />
+      </React.Fragment>
+    ))}
+  </div>
+);
+FocusedWithHints.storyName = "Focused with hints";
+FocusedWithHints.parameters = {
+  chromatic: { disableSnapshot: false },
+  pseudo: { focusWithin: true },
+};
