@@ -1,3 +1,7 @@
+import type {
+  SelectOptionElement,
+  SelectOptionProps,
+} from "../__internal__/utils/option-element.types";
 import React, {
   useState,
   useEffect,
@@ -219,10 +223,10 @@ export const SimpleSelect = React.forwardRef<
     const selectListId = useRef(guid());
     const [containerElement, setContainerElement] =
       useState<HTMLDivElement | null>(null);
-    const filterTimer = useRef<number | undefined>(undefined);
-    const isMouseDownReported = useRef<boolean>();
-    const isTimerCounting = useRef<boolean>();
-    const filterText = useRef<string>();
+    const filterTimer = useRef<number | undefined | undefined>(undefined);
+    const isMouseDownReported = useRef<boolean | undefined>(undefined);
+    const isTimerCounting = useRef<boolean | undefined>(undefined);
+    const filterText = useRef<string | undefined>(undefined);
     const suppressRefocusOnSelect = useRef<boolean>(false);
     const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
     const [isOpen, setOpenState] = useState(false);
@@ -235,13 +239,13 @@ export const SimpleSelect = React.forwardRef<
       id: inputId.current,
       label,
     });
-    const focusTimer = useRef<number | undefined>(undefined);
+    const focusTimer = useRef<number | undefined | undefined>(undefined);
     const openOnFocusFlagBlock = useRef<boolean>(false);
 
     const childOptions = useMemo(
       () => React.Children.toArray(children),
       [children],
-    ) as React.ReactElement[];
+    ) as SelectOptionElement[];
 
     const typeaheadOptions = useMemo(
       () =>
@@ -275,7 +279,7 @@ export const SimpleSelect = React.forwardRef<
       (newFilterText: string) => {
         const previousIndex = typeaheadOptions.findIndex(
           (child) =>
-            React.isValidElement(child) &&
+            React.isValidElement<SelectOptionProps>(child) &&
             isExpectedOption(child, selectedValue),
         );
         const match = getNextChildByText(
@@ -370,7 +374,7 @@ export const SimpleSelect = React.forwardRef<
       const matchingOption = childOptions.find((child) =>
         isExpectedOption(child, selectedValue),
       );
-      let newText = "";
+      let newText: string | undefined = "";
 
       if (matchingOption) {
         newText = matchingOption.props.text;

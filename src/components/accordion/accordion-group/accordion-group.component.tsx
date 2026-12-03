@@ -113,12 +113,15 @@ export const AccordionGroup = ({ children, ...rest }: AccordionGroupProps) => {
   return (
     <StyledAccordionGroup {...rest} {...tagComponent("accordion-group", rest)}>
       {filteredChildren.map((child, index) =>
-        // casted to ReactElement as there is no overload for an FunctionComponentElement in cloneElement
-        React.cloneElement(child as React.ReactElement, {
-          ref: refs[index],
-          index,
-          handleKeyboardAccessibility,
-        }),
+        React.cloneElement<React.ComponentPropsWithRef<typeof Accordion>>(
+          child,
+          {
+            ref: refs[index],
+            index,
+            handleKeyboardAccessibility: (event) =>
+              handleKeyboardAccessibility(event, index),
+          },
+        ),
       )}
     </StyledAccordionGroup>
   );

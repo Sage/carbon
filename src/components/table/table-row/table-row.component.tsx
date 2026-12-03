@@ -80,7 +80,7 @@ interface DecorateFirstCellProps {
   /**
    * The ref object for the drag handle within the table cell.
    */
-  dragHandleRef: React.RefObject<HTMLSpanElement>;
+  dragHandleRef: Readonly<React.RefObject<HTMLSpanElement | null>>;
   /**
    * The IDs of the sub-rows controlled by this table cell when it is expandable.
    */
@@ -98,10 +98,10 @@ const decorateFirstCell = (
   }: DecorateFirstCellProps,
 ) => {
   /* istanbul ignore if */
-  if (!React.isValidElement(cell)) return [];
+  if (!React.isValidElement<TableCellProps>(cell)) return [];
 
   return [
-    React.cloneElement(cell as React.ReactElement<TableCellProps>, {
+    React.cloneElement(cell, {
       dragHandleRef: isDraggable ? dragHandleRef : undefined,
       isDraggable,
       isExpandable,

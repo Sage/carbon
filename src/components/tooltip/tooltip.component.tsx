@@ -115,8 +115,12 @@ export const Tooltip = React.forwardRef<HTMLDivElement | null, TooltipProps>(
       showTooltip = isVisible;
     }
 
-    const showDelayedTimeout = useRef<number | undefined>(undefined);
-    const hideDelayedTimeout = useRef<number | undefined>(undefined);
+    const showDelayedTimeout = useRef<number | undefined | undefined>(
+      undefined,
+    );
+    const hideDelayedTimeout = useRef<number | undefined | undefined>(
+      undefined,
+    );
 
     useEffect(() => {
       return () => {

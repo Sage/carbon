@@ -135,7 +135,7 @@ export interface NextSelectListProps {
   selectedValue?: string | Record<string, unknown>;
   /** Renders the control (e.g. the Select textbox) that the list is anchored to */
   popoverControl: (
-    ref: React.RefObject<HTMLInputElement>,
+    ref: Readonly<React.RefObject<HTMLInputElement | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   /** Override the default control element used for positioning */
@@ -168,13 +168,14 @@ export interface NextSelectListProps {
 const isOptionElement = (
   child: React.ReactNode,
 ): child is React.ReactElement<OptionProps> =>
-  React.isValidElement(child) &&
+  React.isValidElement<React.PropsWithChildren<unknown>>(child) &&
   (child.type === Option || child.type === ActionOption);
 
 const isOptionGroupHeaderElement = (
   child: React.ReactNode,
 ): child is React.ReactElement<OptionGroupHeaderProps> =>
-  React.isValidElement(child) && child.type === OptionGroupHeader;
+  React.isValidElement<React.PropsWithChildren<unknown>>(child) &&
+  child.type === OptionGroupHeader;
 
 interface OptionRow extends SelectVirtualRow {
   option?: React.ReactElement<OptionProps>;
@@ -202,7 +203,8 @@ const buildOptionGroups = (
       return;
     }
     React.Children.forEach(nodes, (child) => {
-      if (!React.isValidElement(child)) return;
+      if (!React.isValidElement<React.PropsWithChildren<unknown>>(child))
+        return;
       const key = `${prefix}${child.key === null ? fallbackIndex : `$${child.key}`}`;
       if (child.type === React.Fragment) {
         visit(child.props.children, `${key}/`);
