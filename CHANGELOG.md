@@ -1,3 +1,9 @@
+## [164.4.0](https://github.com/Sage/carbon/compare/v164.3.1...v164.4.0) (2026-12-04)
+
+### Features
+
+* **data-grid:** create data-grid component ([5d56b2b](https://github.com/Sage/carbon/commit/5d56b2bfbcda0b0087c6a8119d2c4fb29d352f4d))
+
 ## [164.3.1](https://github.com/Sage/carbon/compare/v164.3.0...v164.3.1) (2026-12-03)
 
 ### Bug Fixes
