@@ -474,6 +474,7 @@ const listId = id ?? `select-list-${generatedListId}`;
     filterText,
     rows,
     listRef,
+    listElement,
     multiselect: !!selectedValues,
     selectOnSpaceAndTab,
     onClose: handlePopoverClose,
