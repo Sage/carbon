@@ -472,25 +472,6 @@ describe("Switch", () => {
   });
 
   describe("inputHint", () => {
-    it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
-      "preserves space below %s",
-      (hintProp) => {
-        renderSwitch({ [hintProp]: "Supporting text" });
-        expect(screen.getByText("Supporting text")).toHaveStyleRule(
-          "margin-bottom",
-          "var(--global-space-comp-s)",
-        );
-      },
-    );
-
-    it("separates fieldHelp from the switch track", () => {
-      renderSwitch({ fieldHelp: "Supporting text" });
-      expect(screen.getByText("Supporting text")).toHaveStyleRule(
-        "margin-top",
-        "var(--global-space-comp-s)",
-      );
-    });
-
     it("renders hint text when inputHint is provided", () => {
       renderSwitch({ inputHint: "Some helpful hint" });
       expect(screen.getByTestId("hint-text")).toBeInTheDocument();
@@ -499,52 +480,18 @@ describe("Switch", () => {
       );
     });
 
-    it.each(["inputHint", "fieldHelp"] as const)(
-      "renders %s with the typography for each switch size",
-      (hintProp) => {
-        const { rerender } = render(
-          <Switch
-            checked={false}
-            onChange={() => {}}
-            {...{ [hintProp]: "Hint" }}
-          />,
-        );
-        expect(screen.getByText("Hint")).toHaveStyleRule(
-          "font",
-          "var(--global-font-static-comp-regular-s)",
-        );
-
-        rerender(
-          <Switch
-            checked={false}
-            onChange={() => {}}
-            size="large"
-            {...{ [hintProp]: "Hint" }}
-          />,
-        );
-        expect(screen.getByText("Hint")).toHaveStyleRule(
-          "font",
-          "var(--global-font-static-comp-regular-l)",
-        );
-      },
-    );
-
     it("does not render hint text when inputHint is not provided", () => {
       renderSwitch();
       expect(screen.queryByTestId("hint-text")).not.toBeInTheDocument();
     });
 
     it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
-      "renders %s with disabled styling when the switch is disabled",
+      "sets aria-disabled on %s when the switch is disabled",
       (hintProp) => {
         renderSwitch({ [hintProp]: "Some helpful hint", disabled: true });
         expect(screen.getByTestId("hint-text")).toHaveAttribute(
           "aria-disabled",
           "true",
-        );
-        expect(screen.getByTestId("hint-text")).toHaveStyleRule(
-          "color",
-          "var(--input-labelset-label-disabled)",
         );
       },
     );

@@ -330,6 +330,14 @@ export const LabelHelpAndFieldHelp: Story = () => (
       checked={false}
       onChange={() => {}}
     />
+    <Switch
+      label="Disabled with inputHint and fieldHelp"
+      inputHint="Hint via inputHint"
+      fieldHelp="Help text via fieldHelp"
+      checked={false}
+      disabled
+      onChange={() => {}}
+    />
   </div>
 );
 LabelHelpAndFieldHelp.storyName = "Label help and field help";
