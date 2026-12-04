@@ -1,6 +1,12 @@
-import { color as styledColor } from "styled-system";
 import tokens from "@sage/design-tokens/js/base/common";
-import type { ThemeObject } from "../themes/theme.types";
+import { defaultColors, defaultPalette } from "./legacy-color-defaults";
+import { getScaleValue, type Scale } from "./style-prop-compat";
+import type { PaletteFunction } from "../palette";
+
+type ColorTheme = {
+  colors?: Scale;
+  palette?: Record<string, string | PaletteFunction>;
+};
 
 /*
  * styled-system/color allows users to use a color from the theme, from the `colors` object.
@@ -22,12 +28,13 @@ import type { ThemeObject } from "../themes/theme.types";
  * This allows us to keep our themes as plain objects.
  */
 
-export const toColor = (theme: ThemeObject, color: string) => {
+export const toColor = (theme: ColorTheme | undefined, color: string) => {
   if (color.startsWith("--") && color.slice(2) in tokens) {
     return `var(${color})`;
   }
 
-  const { palette } = theme;
+  const palette: Record<string, string | PaletteFunction> =
+    theme?.palette ?? defaultPalette;
 
   const percentage = color.match(/\d+/);
   const method = color.match(/[a-zA-Z]+/)?.toString();
@@ -48,31 +55,37 @@ export const toColor = (theme: ThemeObject, color: string) => {
   return color;
 };
 
-interface ColorObject {
-  color?: string;
-  bg?: string;
-}
-
 export default ({
   color,
   bg,
   backgroundColor,
   ...rest
-}: Record<string, unknown>) => {
-  const obj: ColorObject = {};
-  obj.color = color
-    ? toColor(rest.theme as ThemeObject, color as string)
-    : undefined;
-  obj.bg =
-    bg || backgroundColor
-      ? toColor(
-          rest.theme as ThemeObject,
-          (bg as string) || (backgroundColor as string),
-        )
-      : undefined;
+}: Record<string, unknown>): {
+  color?: string;
+  backgroundColor?: string;
+  opacity?: string | number;
+} => {
+  const theme = rest.theme as ColorTheme | undefined;
+  const resolveColor = (value: string) => {
+    const resolved = toColor(theme, value);
+    // Preserve palette-first resolution, then the consumer's color scale.
+    const scaled = getScaleValue(resolved, theme?.colors ?? defaultColors);
+    return typeof scaled === "string" ? scaled : resolved;
+  };
+  const styles: {
+    color?: string;
+    backgroundColor?: string;
+    opacity?: string | number;
+  } = {};
 
-  return styledColor({
-    ...rest,
-    ...obj,
-  });
+  if (color) styles.color = resolveColor(color as string);
+  if (bg || backgroundColor) {
+    styles.backgroundColor = resolveColor(
+      (bg as string) || (backgroundColor as string),
+    );
+  }
+  if (rest.opacity !== undefined)
+    styles.opacity = rest.opacity as string | number;
+
+  return styles;
 };
