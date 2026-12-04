@@ -349,8 +349,7 @@ test.describe("Check virtual scrolling", () => {
     await expect(lastOption).toBeAttached();
   });
 
-  // skip due to flakiness - FE-7905
-  test.skip("when reopening the select after selecting an option, the selected option is visible", async ({
+  test("when reopening the select after selecting an option, the selected option is visible", async ({
     mount,
     page,
   }) => {

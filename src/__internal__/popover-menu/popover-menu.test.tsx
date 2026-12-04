@@ -2482,6 +2482,19 @@ describe("when animating the menu", () => {
     mockMatchMedia(false);
   });
 
+  const resizeList = (height: number) => {
+    heightSpy.mockReturnValue(height);
+    const [list] = screen.getAllByRole("listbox");
+    const { calls, results } = (window.ResizeObserver as jest.Mock).mock;
+    const index = results.findIndex(({ value }) =>
+      value.observe.mock.calls.some(([target]: [Element]) => target === list),
+    );
+
+    act(() => {
+      calls[index][0]([], results[index].value);
+    });
+  };
+
   it("animates the menu to the height of its content when reduced motion is not preferred", () => {
     renderPopoverMenu({ open: true });
 
@@ -2520,6 +2533,44 @@ describe("when animating the menu", () => {
     act(() => {
       jest.advanceTimersByTime(1);
     });
+
+    expect(screen.getByTestId("menu-content")).not.toHaveStyleRule(
+      "transition",
+    );
+    expect(screen.getByTestId("menu-wrapper")).not.toHaveStyleRule("height");
+  });
+
+  it("updates the height on resize without extending the reveal beyond its original time", () => {
+    jest.useFakeTimers();
+    renderPopoverMenu({ open: true });
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    resizeList(150);
+
+    expect(screen.getByTestId("menu-content")).toHaveStyle({
+      height: "150px",
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(150);
+    });
+
+    expect(screen.getByTestId("menu-content")).not.toHaveStyleRule(
+      "transition",
+    );
+    expect(screen.getByTestId("menu-wrapper")).not.toHaveStyleRule("height");
+  });
+
+  it("does not restart the reveal when the content resizes after it has completed", () => {
+    jest.useFakeTimers();
+    renderPopoverMenu({ open: true });
+
+    act(() => {
+      jest.advanceTimersByTime(250);
+    });
+    resizeList(150);
 
     expect(screen.getByTestId("menu-content")).not.toHaveStyleRule(
       "transition",

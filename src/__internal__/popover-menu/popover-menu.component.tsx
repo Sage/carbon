@@ -79,7 +79,7 @@ const horizontalPaddingSize = {
   large: "var(--global-space-comp-s)",
 };
 
-interface MenuWrapperProps extends Pick<ListProps, "$size"> {
+interface MenuWrapperProps extends Pick<ListProps, "$size" | "$isButtonMenu"> {
   $contentHeight?: number;
 }
 
@@ -87,6 +87,13 @@ interface MenuWrapperProps extends Pick<ListProps, "$size"> {
 const MenuWrapper = styled.div<MenuWrapperProps>`
   width: max-content;
   z-index: calc(var(--carbon-zindex-overlay) + 2);
+
+  ${({ $isButtonMenu }) =>
+    !$isButtonMenu &&
+    css`
+      max-width: 100%;
+      max-height: 100%;
+    `}
 
   ${({ $contentHeight, $size }) =>
     $contentHeight !== undefined &&
@@ -127,7 +134,7 @@ const MenuContent = styled.div<MenuContentProps>`
       ${$contentHeight === undefined
         ? css`
             height: 0;
-            padding: 0;
+            padding: var(--global-space-none);
           `
         : css`
             height: ${$contentHeight}px;
@@ -369,9 +376,11 @@ const Menu = ({
 
   useResizeObserver(internalListRef, updateContentHeight, !isRevealingActive);
 
-  // restarts on each content height change so the reveal ends once the latest transition completes
+  const hasMeasuredContent = contentHeight !== undefined;
+
+  // starts on the first measurement only, so later resizes cannot extend the reveal
   useEffect(() => {
-    if (!isRevealingActive || contentHeight === undefined) return undefined;
+    if (!isRevealingActive || !hasMeasuredContent) return undefined;
 
     const timeoutId = setTimeout(
       () => setIsRevealing(false),
@@ -379,7 +388,7 @@ const Menu = ({
     );
 
     return () => clearTimeout(timeoutId);
-  }, [isRevealingActive, contentHeight]);
+  }, [isRevealingActive, hasMeasuredContent]);
 
   return (
     <Popover
@@ -397,6 +406,7 @@ const Menu = ({
         ref={menuWrapperRef}
         $contentHeight={isRevealingActive ? contentHeight : undefined}
         $size={size}
+        $isButtonMenu={isButtonMenu}
         onKeyDown={onKeyDown}
         data-role="menu-wrapper"
         data-element={menuWrapperDataElement}
