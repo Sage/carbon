@@ -36,85 +36,71 @@ export const waitForAnimationEnd = (locator: Locator) =>
 // Same as Playwright's default expect timeout (5s), and well below the 30s test timeout.
 const ANIMATION_SETTLE_TIMEOUT_MS = 5000;
 
-// Quiet period after everything has finished, to catch animations that start late or are chained
-const ANIMATION_QUIET_MS = 50;
+const ANIMATION_POLL_INTERVAL_MS = 50;
+
+/**
+ * Lists the finite animations and transitions running on the page,
+ * e.g. "div in dialog opacity" or
+ * "div[data-element=modal-background] in modal opacity".
+ * Infinite animations (e.g. loaders) and paused ones are ignored.
+ */
+const getRunningAnimations = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.effect !== null &&
+          (animation.playState === "running" || animation.pending) &&
+          animation.effect.getComputedTiming().iterations !== Infinity,
+      )
+      .map((animation) => {
+        const { target, pseudoElement } = animation.effect as KeyframeEffect;
+        const component = target?.getAttribute("data-component");
+        const element = target?.getAttribute("data-element");
+        const attribute =
+          (component && `[data-component=${component}]`) ||
+          (element && `[data-element=${element}]`) ||
+          (target?.id && `#${target.id}`) ||
+          "";
+        // Skips the tokens-wrapper that every mounted test is wrapped in (playwright/index.tsx)
+        const parentComponent = component
+          ? undefined
+          : target
+              ?.closest("[data-component]:not([data-component=tokens-wrapper])")
+              ?.getAttribute("data-component");
+        const animatedProperty =
+          (animation as CSSTransition).transitionProperty ??
+          (animation as CSSAnimation).animationName ??
+          (animation.id || "unnamed");
+        const elementLabel = `${target?.tagName.toLowerCase() ?? "unknown"}${attribute}${pseudoElement ?? ""}`;
+        return [
+          elementLabel,
+          parentComponent && `in ${parentComponent}`,
+          animatedProperty,
+        ]
+          .filter(Boolean)
+          .join(" ");
+      }),
+  );
 
 /**
  * Waits until nothing on the page is animating or transitioning.
  * Call it before an accessibility scan: axe reads the colours on screen,
  * so scanning mid-fade can report false contrast errors.
- * Infinite animations (e.g. loaders) and paused ones are ignored.
- * Throws if the page is still animating after `timeout` ms.
+ * Fails after `timeout` ms, listing the animations still running.
  */
-export const waitForPageAnimationEnd = async (
+export const waitForPageAnimationEnd = (
   page: Page,
   timeout = ANIMATION_SETTLE_TIMEOUT_MS,
-) => {
-  const { settled, running } = await page.evaluate(
-    async ({ timeoutMs, quietMs }) => {
-      const isActive = (animation: Animation) =>
-        animation.effect !== null &&
-        (animation.playState === "running" || animation.pending) &&
-        animation.effect.getComputedTiming().iterations !== Infinity;
-      const sleep = (ms: number) =>
-        new Promise<void>((resolve) => {
-          setTimeout(resolve, ms);
-        });
-
-      // Uses timers and `finished` promises only, as requestAnimationFrame does not fire in throttled pages
-      const getActiveAnimations = () =>
-        document.getAnimations().filter(isActive);
-      const waitForNoActiveAnimations = async () => {
-        do {
-          while (getActiveAnimations().length) {
-            // Re-check on a timer too, as a paused animation's `finished` never resolves
-            await Promise.race([
-              Promise.allSettled(
-                getActiveAnimations().map((animation) => animation.finished),
-              ),
-              sleep(quietMs),
-            ]);
-          }
-          // Quiet period to catch animations that start late or are chained
-          await sleep(quietMs);
-        } while (getActiveAnimations().length);
-      };
-
-      // The deadline means we never wait forever
-      const isSettled = await Promise.race([
-        waitForNoActiveAnimations().then(() => true),
-        sleep(timeoutMs).then(() => false),
-      ]);
-      // Lists what is still animating, e.g. "div[data-component=dialog] opacity", for the timeout error
-      const running = isSettled
-        ? []
-        : getActiveAnimations().map((animation) => {
-            const { target, pseudoElement } =
-              animation.effect as KeyframeEffect;
-            const component = target?.getAttribute("data-component");
-            const identifier = component
-              ? `[data-component=${component}]`
-              : (target?.id && `#${target.id}`) ||
-                (target?.classList[0] && `.${target.classList[0]}`) ||
-                "";
-            const name =
-              (animation as CSSTransition).transitionProperty ??
-              (animation as CSSAnimation).animationName ??
-              (animation.id || "unnamed");
-            return `${target?.tagName.toLowerCase()}${identifier}${pseudoElement ?? ""} ${name}`;
-          });
-
-      return { settled: isSettled, running };
-    },
-    { timeoutMs: timeout, quietMs: ANIMATION_QUIET_MS },
-  );
-
-  if (!settled) {
-    throw new Error(
-      `Animations did not settle within ${timeout}ms before the accessibility scan. Still running: ${running.join(", ") || "none"}`,
-    );
-  }
-};
+) =>
+  expect
+    .poll(() => getRunningAnimations(page), {
+      timeout,
+      intervals: [ANIMATION_POLL_INTERVAL_MS],
+      message: "Animations still running before the accessibility scan",
+    })
+    .toEqual([]);
 
 /**
  * Check the accessibility rules for an element.
