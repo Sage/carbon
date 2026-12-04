@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Box from "../box";
 import { Select, Option } from "../select";
 import AdaptiveSidebar from "../adaptive-sidebar";
@@ -124,3 +124,76 @@ export const MenuItemAsOpenComponentInSubmenu = () => (
     </Menu>
   </nav>
 );
+
+const REPLACE_ROOT_EVENT = "replace-open-component-root";
+
+// Custom open component with its own state. It replaces its root <li> with a
+// new element at a different position without re-rendering PopoverContainer.
+const ReplaceableOpenComponent = ({
+  onClick,
+}: {
+  onClick: React.MouseEventHandler<HTMLElement>;
+}) => {
+  const [replaced, setReplaced] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setReplaced(true);
+    window.addEventListener(REPLACE_ROOT_EVENT, handler);
+    return () => window.removeEventListener(REPLACE_ROOT_EVENT, handler);
+  }, []);
+
+  return replaced ? (
+    <li key="new" style={{ marginLeft: 300, marginTop: 40, listStyle: "none" }}>
+      <button type="button" onClick={onClick}>
+        New trigger
+      </button>
+    </li>
+  ) : (
+    <li key="old" style={{ listStyle: "none" }}>
+      <button type="button" onClick={onClick}>
+        Old trigger
+      </button>
+    </li>
+  );
+};
+
+export const MenuItemReplacingItsRoot = ({
+  onOpen,
+  onClose,
+}: {
+  onOpen?: () => void;
+  onClose?: () => void;
+}) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <nav>
+      <Menu menuType="black">
+        <MenuItem href="#">Before</MenuItem>
+        <PopoverContainer
+          containerAriaLabel="notifications"
+          open={open}
+          onOpen={() => {
+            onOpen?.();
+            setOpen(true);
+          }}
+          onClose={() => {
+            onClose?.();
+            setOpen(false);
+          }}
+          renderOpenComponent={({ onClick }) => (
+            <ReplaceableOpenComponent onClick={onClick} />
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(REPLACE_ROOT_EVENT))}
+          >
+            Replace trigger
+          </button>
+        </PopoverContainer>
+        <MenuItem href="#">After</MenuItem>
+      </Menu>
+    </nav>
+  );
+};

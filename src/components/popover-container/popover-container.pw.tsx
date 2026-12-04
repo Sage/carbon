@@ -8,6 +8,7 @@ import {
   PopoverContainerOverlappingAdaptiveSidebar,
   MenuItemAsOpenComponent,
   MenuItemAsOpenComponentInSubmenu,
+  MenuItemReplacingItsRoot,
 } from "./components.test-pw";
 
 test.describe("Check props of Popover Container component", () => {
@@ -122,6 +123,58 @@ test.describe("Check props of Popover Container component", () => {
     await expect(popoverContainer).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(popoverContainer).toBeHidden();
+  });
+
+  test("should follow and close from a replaced trigger root while the popup is open", async ({
+    mount,
+    page,
+  }) => {
+    const onOpen = [] as number[];
+    const onClose = [] as number[];
+    await mount(
+      <MenuItemReplacingItsRoot
+        onOpen={() => onOpen.push(1)}
+        onClose={() => onClose.push(1)}
+      />,
+    );
+
+    const popoverContainer = page.getByRole("dialog", {
+      name: "notifications",
+    });
+    await page.getByRole("button", { name: "Old trigger" }).click();
+    await expect(popoverContainer).toBeVisible();
+    const oldPopup = await popoverContainer.boundingBox();
+
+    // click inside the popup, which is not an outside click
+    await popoverContainer
+      .getByRole("button", { name: "Replace trigger" })
+      .click();
+    const newTrigger = page.getByRole("button", { name: "New trigger" });
+    await expect(newTrigger).toBeVisible();
+    await expect(popoverContainer).toBeVisible();
+
+    // polled because the popup is repositioned by the observer
+    await expect(async () => {
+      const trigger = await newTrigger.boundingBox();
+      const popup = await popoverContainer.boundingBox();
+
+      expect(Math.abs((popup?.x ?? 0) - (trigger?.x ?? 0))).toBeLessThan(2);
+      expect(popup?.y ?? 0).toBeGreaterThanOrEqual(
+        (trigger?.y ?? 0) + (trigger?.height ?? 0) - 2,
+      );
+      expect(Math.abs((popup?.x ?? 0) - (oldPopup?.x ?? 0))).toBeGreaterThan(
+        100,
+      );
+    }).toPass();
+
+    await newTrigger.click();
+    await expect(popoverContainer).toBeHidden();
+    await page.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 500)),
+    );
+    await expect(popoverContainer).toBeHidden();
+    expect(onClose).toHaveLength(1);
+    expect(onOpen).toHaveLength(1);
   });
 
   test("should position the popup below a MenuItem open component", async ({
