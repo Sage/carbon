@@ -11,8 +11,9 @@ import {
 } from "../loader.style";
 
 import useLocale from "../../../../hooks/__internal__/useLocale";
+import useIdPolyfill from "../../../../hooks/__internal__/useIdPolyfill";
 import ButtonContext from "../../../button/__next__/button.context";
-import { getAnimationTime, useGeneratedId } from "./loader.utils";
+import getAnimationTime from "./get-animation-time";
 
 const RingLoader = ({
   inverse,
@@ -28,7 +29,7 @@ const RingLoader = ({
 }: LoaderProps) => {
   const locale = useLocale();
   const { isInsideButton } = useContext(ButtonContext);
-  const generatedId = useGeneratedId();
+  const generatedId = useIdPolyfill();
   const gradientId = `loader-ring-gradient-${generatedId}`;
   const resolvedAnimationTime = getAnimationTime(animationTime, 0.783);
 

@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { render, act } from "@testing-library/react";
+import { render, act, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 
 import useScrollBlock from "./useScrollBlock";
 import ScrollBlockManager from "./scroll-block-manager";
@@ -13,7 +14,7 @@ const TestComponent = () => {
       allowScroll();
     };
   }, [allowScroll, blockScroll]);
-  return <div id="observed-node" />;
+  return <div>Scroll blocker</div>;
 };
 
 let clientWidthSpy: jest.SpyInstance;
@@ -57,6 +58,39 @@ test("sets proper styles on the body element on mount and resets them on unmount
     expect.stringMatching(/(?:^|;)\s*position\s*:/),
   );
   expect(document.body).toHaveStyle({ paddingRight: "" });
+});
+
+test("keeps scrolling locked until both independently hydrated roots unmount", () => {
+  const firstContainer = document.createElement("div");
+  const secondContainer = document.createElement("div");
+  // Each root is rendered independently with the default identifier prefix.
+  firstContainer.innerHTML = renderToString(<TestComponent />); // eslint-disable-line no-unsanitized/property
+  secondContainer.innerHTML = renderToString(<TestComponent />); // eslint-disable-line no-unsanitized/property
+  document.body.append(firstContainer, secondContainer);
+
+  const firstApp = within(firstContainer);
+  const secondApp = within(secondContainer);
+  const firstServerNode = firstApp.getByText("Scroll blocker");
+  const secondServerNode = secondApp.getByText("Scroll blocker");
+  const originalOverflow = document.body.style.overflow;
+  const { unmount: unmountFirst } = render(<TestComponent />, {
+    container: firstContainer,
+    hydrate: true,
+  });
+  const { unmount: unmountSecond } = render(<TestComponent />, {
+    container: secondContainer,
+    hydrate: true,
+  });
+
+  expect(firstApp.getByText("Scroll blocker")).toBe(firstServerNode);
+  expect(secondApp.getByText("Scroll blocker")).toBe(secondServerNode);
+  expect(document.body).toHaveStyle({ overflow: "hidden" });
+
+  unmountFirst();
+  expect(document.body).toHaveStyle({ overflow: "hidden" });
+
+  unmountSecond();
+  expect(document.body).toHaveStyle({ overflow: originalOverflow });
 });
 
 test("should save a restoreValues callback when TestComponent is mounted", () => {
