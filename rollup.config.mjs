@@ -13,6 +13,16 @@ import packageJson from "./package.json" with { type: "json" };
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const sanitizeForCSS = (str) => str.replace(/[^a-zA-Z0-9]/g, "_");
+const sourceDir = path.resolve("src");
+const styledComponentsAdapter = path.join(
+  sourceDir,
+  "__internal__/styled-components-adapter.ts",
+);
+const shouldUseStyledComponentsAdapter = (id, importer) =>
+  id === "styled-components" &&
+  importer?.startsWith(`${sourceDir}${path.sep}`) &&
+  importer !== styledComponentsAdapter;
+
 const explicitExternalPath = (id) => {
   if (/^lodash\/[^/]+$/.test(id) && !id.endsWith(".js")) {
     return `${id}.js`;
@@ -25,8 +35,11 @@ const explicitExternalPath = (id) => {
 
   const [, packageName, subpath] = match;
   const entryPackageJson = path.resolve("node_modules", id, "package.json");
-  const { module } = JSON.parse(fs.readFileSync(entryPackageJson, "utf8"));
-  return `${packageName}/${path.posix.normalize(path.posix.join(subpath, module))}`;
+  // Atlaskit's ESM files contain extensionless relative imports that native
+  // Node cannot resolve. Its published CommonJS entry works through Node's
+  // ESM interop and stays external to Carbon's ESM output.
+  const { main } = JSON.parse(fs.readFileSync(entryPackageJson, "utf8"));
+  return `${packageName}/${path.posix.normalize(path.posix.join(subpath, main))}`;
 };
 
 export default {
@@ -82,7 +95,12 @@ export default {
         ];
       }),
   ),
-  external: (id) => {
+  external: (id, importer) => {
+    // Keep the peer external in the adapter itself; redirect Carbon's imports.
+    if (id === "styled-components") {
+      return !shouldUseStyledComponentsAdapter(id, importer);
+    }
+
     // Don't externalise entry modules (resolved absolute paths)
     if (path.isAbsolute(id)) {
       return false;
@@ -99,9 +117,7 @@ export default {
     }
 
     // Externalise specific packages
-    if (
-      ["styled-components", "@swc/helpers", "react", "react-dom"].includes(id)
-    ) {
+    if (["@swc/helpers", "react", "react-dom"].includes(id)) {
       return true;
     }
 
@@ -114,6 +130,16 @@ export default {
     return false;
   },
   plugins: [
+    {
+      name: "styled-components-adapter",
+      resolveId(id, importer) {
+        if (shouldUseStyledComponentsAdapter(id, importer)) {
+          return styledComponentsAdapter;
+        }
+
+        return null;
+      },
+    },
     resolve({
       extensions: [".js", ".jsx", ".ts", ".tsx"],
       preferBuiltins: true,

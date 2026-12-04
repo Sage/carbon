@@ -29,7 +29,7 @@ Carbon is available as an [npm package](https://www.npmjs.com/package/carbon-rea
 npm install carbon-react
 ```
 
-Carbon publishes ESM JavaScript in the existing `carbon-react/lib/...` paths. Use an ESM-capable bundler for these imports.
+Carbon publishes ESM JavaScript in the existing `carbon-react/lib/...` paths. You can import components directly in Node.js for server rendering, or use an ESM-capable bundler for browser applications. Browser applications still need a bundler or build system to load CSS and font assets.
 
 If you use Jest with Babel, include Carbon and its ESM dependencies in your existing `transformIgnorePatterns` allowlist. For an npm installation, the pattern is:
 
