@@ -1,3 +1,9 @@
+## [164.5.0](https://github.com/Sage/carbon/compare/v164.4.0...v164.5.0) (2026-12-04)
+
+### Features
+
+* **draggable:** align component with fusion designs ([94e19e2](https://github.com/Sage/carbon/commit/94e19e27aa389ea970d57edeeeccd877ebde5af7))
+
 ## [164.4.0](https://github.com/Sage/carbon/compare/v164.3.1...v164.4.0) (2026-12-04)
 
 ### Features
