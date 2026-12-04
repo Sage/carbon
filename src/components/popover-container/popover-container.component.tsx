@@ -113,6 +113,11 @@ export interface RenderCloseProps {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+const NO_ROOT_ELEMENTS: HTMLElement[] = [];
+
+const haveSameElements = (a: HTMLElement[], b: HTMLElement[]) =>
+  a.length === b.length && a.every((element, index) => element === b[index]);
+
 export const renderClose = ({
   "data-element": dataElement,
   onClick,
@@ -287,6 +292,10 @@ export const PopoverContainer = forwardRef<
       useState<HTMLElement | null>(null);
     const [markerElement, setMarkerElement] =
       useState<HTMLTemplateElement | null>(null);
+    const [endMarkerElement, setEndMarkerElement] =
+      useState<HTMLTemplateElement | null>(null);
+    const [rootElements, setRootElements] =
+      useState<HTMLElement[]>(NO_ROOT_ELEMENTS);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
     const guid = useRef(createGuid());
     const popoverContentNodeRef = useRef<HTMLDivElement>(null);
@@ -297,6 +306,11 @@ export const PopoverContainer = forwardRef<
     const isMenuListItem = !!inMenu && !inMenuItem;
     const locale = useLocale();
     const isOpen = isControlled ? open : isOpenInternal;
+    // as a menu list item, the open component's own root elements are the ones
+    // between the two markers. The first one is the positioning reference.
+    const reference = isMenuListItem
+      ? (rootElements[0] ?? null)
+      : popoverReference;
 
     const reduceMotion = !useMediaQuery(
       "screen and (prefers-reduced-motion: no-preference)",
@@ -425,7 +439,7 @@ export const PopoverContainer = forwardRef<
           '[data-role="popup-backdrop"]',
         );
         if (
-          popoverReference?.contains(target) ||
+          rootElements.some((element) => element.contains(target)) ||
           (backdrop && backdrop === target)
         ) {
           return;
@@ -538,15 +552,35 @@ export const PopoverContainer = forwardRef<
         </>
       );
 
+    // as a menu list item there is no wrapper to attach a ref to, so the open
+    // component's roots are the elements between the two markers. They are
+    // tracked with an observer, as the open component can replace its own root
+    // without this component re-rendering.
     useIsomorphicLayoutEffect(() => {
-      if (!isMenuListItem) return;
-
-      const element =
-        (markerElement?.previousElementSibling as HTMLElement | null) ?? null;
-      if (element !== popoverReference) {
-        setPopoverReference(element);
+      const parent = markerElement?.parentElement;
+      if (!isMenuListItem || !markerElement || !endMarkerElement || !parent) {
+        return undefined;
       }
-    });
+
+      const updateRootElements = () => {
+        const elements: HTMLElement[] = [];
+        let node = markerElement.nextElementSibling;
+        while (node && node !== endMarkerElement) {
+          elements.push(node as HTMLElement);
+          node = node.nextElementSibling;
+        }
+
+        const next = node ? elements : [];
+        setRootElements((current) =>
+          haveSameElements(current, next) ? current : next,
+        );
+      };
+
+      updateRootElements();
+      const observer = new MutationObserver(updateRootElements);
+      observer.observe(parent, { childList: true });
+      return () => observer.disconnect();
+    }, [isMenuListItem, markerElement, endMarkerElement]);
 
     useIsomorphicLayoutEffect(() => {
       const anchor = isMenuListItem ? markerElement : popoverReference;
@@ -598,7 +632,7 @@ export const PopoverContainer = forwardRef<
         }
       >
         <Popover
-          reference={{ current: popoverReference }}
+          reference={{ current: reference }}
           placement={getPlacement()}
           popoverStrategy={
             disableAnimation || reduceMotion ? "fixed" : "absolute"
@@ -614,13 +648,17 @@ export const PopoverContainer = forwardRef<
     );
 
     if (isMenuListItem) {
+      // no wrapper elements, so the open component's list item stays a direct
+      // child of the menu list. A template element is permitted inside a list.
+      // The two markers delimit the open component's root elements.
       return (
         <>
-          {renderOpenComponent(renderOpenComponentProps)}
           <template
             ref={setMarkerElement}
             {...tagComponent("popover-container", rest)}
           />
+          {renderOpenComponent(renderOpenComponentProps)}
+          <template ref={setEndMarkerElement} />
           {popoverElement}
         </>
       );

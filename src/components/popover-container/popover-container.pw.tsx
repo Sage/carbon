@@ -150,7 +150,7 @@ test.describe("Check props of Popover Container component", () => {
       );
     }).toPass();
   });
-  
+
   test.describe("Accessibility tests", () => {
     test("should check accessibility for MenuItem as open component inside a Menu", async ({
       mount,
@@ -166,7 +166,10 @@ test.describe("Check props of Popover Container component", () => {
       await checkAccessibility(page);
     });
 
-    test("should check accessibility for MenuItem as open component inside a submenu", async ({
+    // only checks the DOM structure and accessibility of the open submenu. Opening
+    // the popover from a submenu item is a pre-existing limitation and is not
+    // covered here.
+    test("should have no accessibility violations for MenuItem as open component inside an open submenu (popover closed)", async ({
       mount,
       page,
     }) => {

@@ -105,6 +105,8 @@ export const MenuItemAsOpenComponent = () => {
   );
 };
 
+// Only used to check the DOM structure and accessibility of the open submenu
+// while the popover is closed.
 export const MenuItemAsOpenComponentInSubmenu = () => (
   <nav>
     <Menu menuType="black">

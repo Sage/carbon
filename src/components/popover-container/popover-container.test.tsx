@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { render, screen, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemPadding } from "../../__spec_helper__/__internal__/test-utils";
@@ -47,6 +47,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+// Testing Library has no query for a parent-child relationship, and list
+// semantics depend on it: toContainElement would also pass for a nested element.
 const expectDirectChild = (child: HTMLElement, parent: HTMLElement) => {
   // eslint-disable-next-line testing-library/no-node-access
   expect(child.parentElement).toBe(parent);
@@ -1870,6 +1872,7 @@ describe("behaviour as a menu list item", () => {
 
     expect(screen.getByTestId("baz")).toHaveAttribute("data-element", "bar");
   });
+
   it("renders no wrapper elements within a fullscreen menu", async () => {
     render(
       <Menu>
@@ -1902,5 +1905,200 @@ describe("behaviour as a menu list item", () => {
     await screen.findByRole("dialog");
 
     expectWrapperElements();
+  });
+});
+
+describe("open component root elements as a menu list item", () => {
+  const setup = () =>
+    userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+  const multipleRootsOpenComponent = ({ onClick }: RenderOpenProps) => (
+    <>
+      <li>
+        <button type="button" onClick={onClick}>
+          First
+        </button>
+      </li>
+      <li>
+        <button type="button" onClick={onClick}>
+          Second
+        </button>
+      </li>
+    </>
+  );
+
+  const renderWithNeighbour = (
+    renderOpenComponent: (props: RenderOpenProps) => JSX.Element,
+    onClose: () => void,
+    props: { open?: boolean } = {},
+  ) =>
+    render(
+      <>
+        <Menu>
+          <MenuItem onClick={() => {}}>Other</MenuItem>
+          <PopoverContainer
+            onClose={onClose}
+            renderOpenComponent={renderOpenComponent}
+            {...props}
+          >
+            Content
+          </PopoverContainer>
+        </Menu>
+        <p>Outside</p>
+      </>,
+    );
+
+  it.each(["First", "Second"])(
+    "does not treat the %s trigger of multiple roots as an outside click",
+    async (name) => {
+      const user = setup();
+      const onClose = jest.fn();
+      renderWithNeighbour(multipleRootsOpenComponent, onClose);
+
+      await user.click(screen.getByRole("button", { name: "Second" }));
+      await screen.findByRole("dialog");
+      await user.click(screen.getByRole("button", { name }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+      // a second call would mean the mousedown closed and then reopened it
+      expect(onClose).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("closes the popup of multiple roots when clicking outside all of them", async () => {
+    const user = setup();
+    const onClose = jest.fn();
+    renderWithNeighbour(multipleRootsOpenComponent, onClose);
+
+    await user.click(screen.getByRole("button", { name: "First" }));
+    await screen.findByRole("dialog");
+    await user.click(screen.getByText("Outside"));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not use the neighbouring menu item as the open component when nothing is rendered", async () => {
+    const user = setup();
+    const onClose = jest.fn();
+    renderWithNeighbour(() => <></>, onClose, { open: true });
+
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Other" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats the range as empty when the end marker is no longer a sibling", async () => {
+    const user = setup();
+    const onClose = jest.fn();
+    render(
+      <Menu>
+        <PopoverContainer
+          onClose={onClose}
+          renderOpenComponent={({ onClick }) => (
+            <li>
+              <button type="button" onClick={onClick}>
+                Trigger
+              </button>
+            </li>
+          )}
+        >
+          Content
+        </PopoverContainer>
+        <MenuItem onClick={() => {}}>After</MenuItem>
+      </Menu>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Trigger" }));
+    await screen.findByRole("dialog");
+
+    // the following menu item must not be picked up as a root
+    const list = screen.getByRole("list");
+    // eslint-disable-next-line testing-library/no-node-access
+    const markers = list.querySelectorAll(":scope > template");
+    markers[markers.length - 1].remove();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await user.click(screen.getByRole("button", { name: "After" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe("when the open component replaces its own root element", () => {
+    const Swapper = ({ onClick }: Pick<RenderOpenProps, "onClick">) => {
+      const [swapped, setSwapped] = useState(false);
+
+      return swapped ? (
+        <li key="new">
+          <button type="button" onClick={onClick}>
+            New trigger
+          </button>
+        </li>
+      ) : (
+        <li key="old">
+          <button type="button" onClick={onClick}>
+            Open
+          </button>
+          <button type="button" onClick={() => setSwapped(true)}>
+            Swap
+          </button>
+        </li>
+      );
+    };
+    // stable, so that PopoverContainer does not re-render with the swap
+    const swapperOpenComponent = ({ onClick }: RenderOpenProps) => (
+      <Swapper onClick={onClick} />
+    );
+
+    it("treats the new element as the open component", async () => {
+      const user = setup();
+      const onClose = jest.fn();
+      renderWithNeighbour(swapperOpenComponent, onClose);
+
+      // open first, so nothing re-renders PopoverContainer after the swap
+      await user.click(screen.getByRole("button", { name: "Open" }));
+      await screen.findByRole("dialog");
+      await user.click(screen.getByRole("button", { name: "Swap" }));
+      const newTrigger = await screen.findByRole("button", {
+        name: "New trigger",
+      });
+      // let the observer callback and its state update flush
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await user.click(newTrigger);
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+      // a second call would mean the new element was treated as outside
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops observing the list and updating state after unmount", async () => {
+      const disconnect = jest.spyOn(MutationObserver.prototype, "disconnect");
+      const { unmount } = renderWithNeighbour(swapperOpenComponent, jest.fn());
+      const list = screen.getByRole("list");
+      disconnect.mockClear();
+
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+
+      // mutating the detached list must not cause any error
+      const consoleError = jest.spyOn(console, "error").mockImplementation();
+      list.appendChild(document.createElement("li"));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+      consoleError.mockRestore();
+      disconnect.mockRestore();
+    });
   });
 });
