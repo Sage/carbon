@@ -201,7 +201,13 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
   ) => {
     const selectListId = useRef(guid());
     const selectedValuesDescriptionId = useRef(guid());
-    const containerRef = useRef<HTMLDivElement>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [containerElement, setContainerElement] =
+      useState<HTMLDivElement | null>(null);
+    const assignContainer = useCallback((element: HTMLDivElement | null) => {
+      containerRef.current = element;
+      setContainerElement(element);
+    }, []);
     const isInputFocused = useRef(false);
     const isMouseDownReported = useRef(false);
     const isMouseDownOnInput = useRef(false);
@@ -700,7 +706,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
           selectedValues={value}
           filterText={filterText.trim()}
           noResultsMessage={noResultsMessage}
-          controlReference={containerRef}
+          controlElement={containerElement}
           controlWrapperStyle={{ width: "100%" }}
           enableVirtualScroll={enableVirtualScroll}
           virtualScrollOverscan={virtualScrollOverscan}
@@ -722,7 +728,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                 {(combinedRef) => (
                   <SelectTextbox
                     ref={combinedRef}
-                    containerRef={containerRef}
+                    containerRef={assignContainer}
                     ariaLabel={ariaLabel}
                     ariaLabelledby={ariaLabelledby}
                     labelId={labelId}

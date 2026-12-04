@@ -11,6 +11,7 @@ interface FilterNavigationProps {
   filterText?: string;
   rows: SelectVirtualRow[];
   listRef: React.MutableRefObject<HTMLUListElement | null>;
+  listElement: HTMLUListElement | null;
   multiselect: boolean;
   selectOnSpaceAndTab?: boolean;
   onClose: (event?: Event) => void;
@@ -22,6 +23,7 @@ export default function useSelectListFilterNavigation({
   filterText = "",
   rows,
   listRef,
+  listElement,
   multiselect,
   selectOnSpaceAndTab,
   onClose,
@@ -44,7 +46,7 @@ export default function useSelectListFilterNavigation({
       return;
     }
 
-    const list = listRef.current;
+    const list = listElement;
     const highlighted =
       list?.querySelector<HTMLElement>(
         '[role="option"][data-has-focus="true"]',
@@ -79,7 +81,7 @@ export default function useSelectListFilterNavigation({
     previousSelected.current = selected;
     if (next !== highlighted) setFocus(next, highlighted);
     setActiveDescendant(next?.id ?? "");
-  }, [enabled, open, filterText, rows, listRef, multiselect]);
+  }, [enabled, open, filterText, rows, listElement, multiselect]);
 
   return { activeDescendant, handleKeyDown };
 }

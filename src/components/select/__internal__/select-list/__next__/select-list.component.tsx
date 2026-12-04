@@ -471,6 +471,7 @@ const SelectList = ({
     filterText,
     rows,
     listRef,
+    listElement,
     multiselect: !!selectedValues,
     selectOnSpaceAndTab,
     onClose: handlePopoverClose,
