@@ -44,7 +44,18 @@ const deDE: Partial<Locale> = {
     ariaLabels: {
       previousMonthButton: () => "Vorheriger Monat",
       nextMonthButton: () => "Nächster Monat",
+      clearButton: () => "Löschen",
+      applyButton: () => "Anwenden",
+      rangeCalendarDescription: () =>
+        "Verwenden Sie die Pfeiltasten, um zwischen den Daten zu wechseln, und drücken Sie die Eingabe- oder Leertaste, um ein Start- und ein Enddatum auszuwählen.",
+      startDateSelected: (date) =>
+        `Startdatum: ${date}. Wählen Sie ein Enddatum aus.`,
+      rangeSelected: (start, end, count) =>
+        count === 1
+          ? `Ausgewählter Zeitraum: ${start} bis ${end}. ${count} Tag`
+          : `Ausgewählter Zeitraum: ${start} bis ${end}. ${count} Tage`,
     },
+    rangeText: (start, end) => `Von ${start} bis ${end}`,
   },
   decimal: {
     ariaLabels: {
