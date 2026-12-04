@@ -1,156 +1,244 @@
 import styled, { css } from "styled-components";
 import { margin } from "styled-system";
 
-import StyledHintText from "../../__internal__/hint-text/hint-text.style";
-import InputPresentationStyle from "../../__internal__/legacy-input/input-presentation.style";
-import InputIconToggleStyle from "../../__internal__/input-icon-toggle/input-icon-toggle.style";
-import StyledValidationMessage from "../../__internal__/validation-message/validation-message.style";
 import applyBaseTheme from "../../style/themes/apply-base-theme";
-import { TextareaProps, getDefaultMinHeightBySize } from "./textarea.component";
 import addFocusStyling from "../../style/utils/add-focus-styling";
+import { getDefaultMinHeightBySize } from "./textarea.component";
 
-export type ResizeOptions = "none" | "both" | "horizontal" | "vertical";
+type ResizeOptions = "none" | "both" | "horizontal" | "vertical";
+type TextAreaSize = "small" | "medium" | "large";
 
-export type TextAreaSize = "small" | "medium" | "large";
-export interface StyledTextAreaProps
-  extends Pick<TextareaProps, "minHeight" | "borderRadius"> {
-  /** When true, label is placed in line an input */
-  labelInline?: boolean;
-  /** When true, adjusts padding for icon */
-  hasIcon?: boolean;
-  /** Specify the resize behavior of the textarea */
-  $resize?: "none" | "both" | "horizontal" | "vertical";
-  /** Specify a custom max-width for the textarea */
-  $maxWidth?: string;
-  $size: TextAreaSize;
-  $readOnly?: boolean;
-  $hasHint?: boolean;
-  $isRequired?: boolean;
-  $disabled?: boolean;
-  $hasWarning?: boolean;
-  $hasError?: boolean;
-  $labelSpacing?: 1 | 2;
-  $labelWidth: number;
-  $inputWidth?: number | undefined;
-  $hideBorders?: boolean;
-  $labelAlign?: "left" | "right";
-  $labelInline?: boolean;
-  $align?: "left" | "right";
-}
+const isHorizontallyResizable = (resize: ResizeOptions) =>
+  resize === "both" || resize === "horizontal";
 
-interface StyledTextareaLabelContainerProps {
-  $labelInline?: boolean;
-  $labelAlign?: "left" | "right";
-  $labelSpacing?: 1 | 2;
-  $size: TextAreaSize;
-}
-
-interface StyledTextareaFieldLineProps {
-  $labelInline?: boolean;
-}
-
-const LEGACY_LABEL_CONTAINER_WIDTH = 30;
-
-const InputSizes = {
+const sizeMap = {
   small: {
     horizontalPadding: "var(--global-space-comp-s)",
     verticalPadding: "var(--global-space-comp-xs)",
+    font: "var(--global-font-static-comp-regular-s)",
+    labelGap: "var(--global-space-comp-xs)",
+    inlineLabelGap: "var(--global-space-comp-l)",
+    inlineLabelPadding: "var(--global-space-comp-xs)",
+    validationSpacing: "var(--global-space-comp-xs)",
   },
   medium: {
     horizontalPadding: "var(--global-space-comp-m)",
     verticalPadding: "var(--global-space-comp-s)",
+    font: "var(--global-font-static-comp-regular-m)",
+    labelGap: "var(--global-space-comp-s)",
+    inlineLabelGap: "var(--global-space-comp-l)",
+    inlineLabelPadding: "var(--global-space-comp-s)",
+    validationSpacing: "var(--global-space-comp-xs)",
   },
   large: {
     horizontalPadding: "var(--global-space-comp-l)",
     verticalPadding: "var(--global-space-comp-m)",
+    font: "var(--global-font-static-comp-regular-l)",
+    labelGap: "var(--global-space-comp-m)",
+    inlineLabelGap: "var(--global-space-comp-xl)",
+    inlineLabelPadding: "var(--global-space-comp-s)",
+    validationSpacing: "var(--global-space-comp-s)",
   },
 };
 
-const getResizeWidth = ({
-  $resize,
-  labelInline,
-  $labelWidth,
-  $inputWidth,
-}: {
-  $resize?: ResizeOptions;
-  labelInline?: boolean;
-  $labelWidth: number;
-  $inputWidth?: number;
-}) => {
-  if (!$resize || $resize === "none") {
-    return;
-  }
+interface StyledTextareaProps {
+  $labelInline?: boolean;
+  $size: TextAreaSize;
+}
 
-  const widthValue = $inputWidth || 100 - $labelWidth;
+const StyledTextarea = styled.div.attrs(applyBaseTheme)<StyledTextareaProps>`
+  ${({ $labelInline, $size }) => css`
+    margin-bottom: var(--fieldSpacing);
+    ${margin}
 
-  return labelInline ? `${widthValue}vw` : "100vw";
-};
+    display: flex;
+    flex-direction: column;
+    gap: ${sizeMap[$size].labelGap};
 
-export const getFont = (size: TextAreaSize, format: "medium" | "regular") => {
-  const sizeMap = {
-    small: `var(--global-font-static-comp-${format}-s)`,
-    medium: `var(--global-font-static-comp-${format}-m)`,
-    large: `var(--global-font-static-comp-${format}-l)`,
-  };
+    ${$labelInline &&
+    css`
+      flex-direction: row;
+      gap: ${sizeMap[$size].inlineLabelGap};
+    `}
+  `}
+`;
 
-  return css`
-    font: ${sizeMap[size]};
-  `;
-};
+interface LabelWrapperProps {
+  $labelInline?: boolean;
+  $labelWrapperWidth?: number;
+  $size: TextAreaSize;
+}
 
-const getMarginBottom = (hasHint: boolean, size?: TextAreaSize) => {
-  if (hasHint) {
-    return css`
-      margin-bottom: 0px;
-    `;
-  }
+export const LabelWrapper = styled.div<LabelWrapperProps>`
+  ${({ $labelInline, $size, $labelWrapperWidth }) => css`
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    ${$labelWrapperWidth && `width: ${$labelWrapperWidth}%;`}
 
-  const sizeMap = {
-    small: "var(--global-space-comp-xs)",
-    medium: "var(--global-space-comp-s)",
-    large: "var(--global-space-comp-m)",
-  };
+    ${$labelInline &&
+    css`
+      align-items: end;
+      text-align: right;
+      padding: ${sizeMap[$size].inlineLabelPadding} var(--global-space-none);
+    `}
+  `}
+`;
 
-  return css`
-    ${size && `margin-bottom: ${sizeMap[size]};`};
-  `;
-};
+interface InputWrapperProps {
+  $maxWidth?: string;
+  $inputWidth: number;
+}
 
-const StyledTextarea = styled.div.attrs(applyBaseTheme)<StyledTextAreaProps>`
-  margin-bottom: var(--fieldSpacing);
-  ${margin};
+export const InputWrapper = styled.div<InputWrapperProps>`
+  ${({ $maxWidth, $inputWidth }) => css`
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: ${$inputWidth}%;
+    min-width: 0;
 
-  textarea[data-element="input"] {
+    ${$maxWidth &&
+    css`
+      max-width: ${$maxWidth};
+    `}
+  `}
+`;
+
+interface TextareaInputContainerProps {
+  $disabled?: boolean;
+  $error?: boolean;
+  $readOnly?: boolean;
+  $hasValidation?: boolean;
+  $validationTop?: boolean;
+  $resize: ResizeOptions;
+  $size: TextAreaSize;
+}
+
+export const TextareaInputContainer = styled.div<TextareaInputContainerProps>`
+  ${({
+    $disabled,
+    $error,
+    $readOnly,
+    $hasValidation,
+    $validationTop,
+    $resize,
+    $size,
+  }) => css`
+    background: var(--input-typical-bg-default);
+    border: var(--global-borderwidth-xs) solid
+      var(--input-typical-border-default);
+    border-radius: var(--global-radius-action-m);
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+
+    ${isHorizontallyResizable($resize) &&
+    css`
+      width: fit-content;
+      max-width: 100%;
+    `}
+
+    ${$hasValidation &&
+    css`
+      ${$validationTop &&
+      css`
+        margin-top: ${sizeMap[$size].validationSpacing};
+      `}
+      ${!$validationTop &&
+      css`
+        margin-bottom: ${sizeMap[$size].validationSpacing};
+      `}
+    `}
+    
+    ${$error &&
+    css`
+      border: var(--global-borderwidth-s) solid
+        var(--input-validation-border-error);
+    `}
+
+    ${$readOnly &&
+    css`
+      background: var(--input-typical-bg-read-only);
+      border: var(--global-borderwidth-xs) solid
+        var(--input-typical-border-read-only);
+    `}
+
+    ${$disabled &&
+    css`
+      background: var(--input-typical-bg-disabled);
+      border: var(--global-borderwidth-xs) solid
+        var(--input-typical-border-disabled);
+    `}
+
+    &:focus-within {
+      ${addFocusStyling()}
+      z-index: 1;
+    }
+  `}
+`;
+
+interface StyledTextareaInputProps {
+  $disabled?: boolean;
+  $hasIcon?: boolean;
+  $minHeight?: number;
+  $maxHeight?: number;
+  $readOnly?: boolean;
+  $resize: ResizeOptions;
+  $size: TextAreaSize;
+}
+
+export const StyledTextareaInput = styled.textarea<StyledTextareaInputProps>`
+  ${({
+    $disabled,
+    $hasIcon,
+    $minHeight,
+    $maxHeight,
+    $readOnly,
+    $resize,
+    $size,
+  }) => css`
     background: transparent;
     border: none;
-    ${({ $size }) => getFont($size, "regular")}
     box-sizing: border-box;
     color: var(--input-typical-txt-default);
-    display: block;
-    flex-grow: 1;
+    flex: 1 0 0;
+    font: ${sizeMap[$size].font};
     margin: 0;
+    max-width: 100%;
+    min-height: ${$minHeight || getDefaultMinHeightBySize($size)}px;
+    ${$maxHeight && `max-height: ${$maxHeight}px;`}
     min-width: 0;
     outline: none;
-    border-radius: ${({ borderRadius }) =>
-      !borderRadius && "var(--global-radius-action-m)"};
-    resize: ${({ $resize }) => $resize};
-    min-height: ${({ minHeight, $size }) =>
-      minHeight ? `${minHeight}px` : getDefaultMinHeightBySize($size)};
-    padding: ${({ $size }) =>
-      `${InputSizes[$size].verticalPadding} ${InputSizes[$size].horizontalPadding}`};
-    width: ${({ $resize, labelInline, $labelWidth, $inputWidth }) =>
-      getResizeWidth({ $resize, labelInline, $labelWidth, $inputWidth }) ||
-      "100%"};
-    ${({ $resize, $maxWidth }) =>
-      $resize !== "none" && $maxWidth && `max-width: ${$maxWidth};`};
+    padding: ${sizeMap[$size].verticalPadding}
+      ${sizeMap[$size].horizontalPadding};
+    resize: ${$resize};
+    width: 100%;
 
-    ${({ hasIcon }) => hasIcon && "padding-right: var(--global-size-m);"}
+    ${isHorizontallyResizable($resize) &&
+    css`
+      flex: 0 1 auto;
+      width: 100vw;
+    `}
 
-    ${({ $align }) => $align && `text-align: ${$align};`}
- 
-    ${({ $disabled }) =>
-      $disabled && `color: var(--input-typical-txt-disabled);`}
-    
+    ${$hasIcon &&
+    css`
+      padding-right: var(--global-size-m);
+    `}
+
+    ${$disabled &&
+    css`
+      color: var(--input-typical-txt-disabled);
+      cursor: not-allowed;
+    `}
+
+    ${$readOnly &&
+    css`
+      color: var(--input-typical-txt-read-only);
+    `}
+
     &::-webkit-scrollbar {
       width: 12px;
       border-radius: var(--global-radius-container-circle);
@@ -160,12 +248,12 @@ const StyledTextarea = styled.div.attrs(applyBaseTheme)<StyledTextAreaProps>`
       background-color: var(--container-scrollbar-bg-default);
       border-radius: 0 var(--global-radius-container-circle)
         var(--global-radius-container-circle) 0;
-      margin-top: 1px; // To prevent the scrollbar track from overlapping with the validation box-shadow inset
-      ${(props) =>
-        props.$resize !== "none" &&
-        css`
-          border-radius: 0 var(--global-radius-container-circle) 0 0;
-        `}
+      margin-top: 1px;
+
+      ${$resize !== "none" &&
+      css`
+        border-radius: 0 var(--global-radius-container-circle) 0 0;
+      `}
     }
 
     &::-webkit-scrollbar-thumb {
@@ -173,8 +261,7 @@ const StyledTextarea = styled.div.attrs(applyBaseTheme)<StyledTextAreaProps>`
       background-clip: padding-box;
       border: var(--global-space-comp-2-xs) solid transparent;
       background-color: var(--container-scrollbar-fg-default);
-      ${({ $size }) =>
-        $size === "large" ? "min-height: 41px;" : "min-height: 33px;"};
+      min-height: ${$size === "large" ? "41px" : "33px"};
     }
 
     &::-webkit-resizer {
@@ -193,176 +280,21 @@ const StyledTextarea = styled.div.attrs(applyBaseTheme)<StyledTextAreaProps>`
       background: transparent;
       border-radius: 0 0 var(--global-radius-container-circle) 0;
     }
-  }
-
-  [data-role="textarea-label-container"] {
-    ${({ $hasHint, $size }) => getMarginBottom(!!$hasHint, $size)}
-  }
-
-  ${({ labelInline, $labelSpacing, $size }) =>
-    labelInline &&
-    css`
-      [data-role="textarea-label-container"] {
-        padding-top: ${$size === "small"
-          ? "var(--global-space-comp-xs)"
-          : "var(--global-space-comp-s)"};
-        margin-bottom: 0px;
-        ${!$labelSpacing &&
-        `padding-right: ${$size === "large" ? "var(--global-space-comp-xl)" : "var(--global-space-comp-l)"};`}
-      }
-    `}
-
-  [data-component="label"] {
-    color: ${({ $disabled }) =>
-      $disabled
-        ? "var(--input-labelset-label-disabled)"
-        : "var(--input-labelset-label-default)"};
-    ${({ $size }) => getFont($size, "medium")}
-    ${({ $readOnly }) =>
-      $readOnly && "color: var(--input-labelset-label-read-only);"}
-    ${({ $isRequired, $size, $disabled }) =>
-      $isRequired &&
-      css`
-        ::after {
-          ${getFont($size, "medium")}
-          color: var(--input-labelset-label-${$disabled
-            ? "disabled"
-            : "required"});
-          margin-left: var(--global-space-comp-xs);
-        }
-      `}
-  }
-
-  ${InputIconToggleStyle} {
-    height: 40px;
-    position: absolute;
-    height: 100%;
-    top: 0px;
-    right: 4px;
-  }
-
-  ${InputPresentationStyle} {
-    background: var(--input-typical-bg-default);
-    ${({ $hideBorders }) =>
-      $hideBorders
-        ? `border: 1px solid transparent;`
-        : `border: 1px solid var(--input-typical-border-default);`}
-    ${({ $hasError }) =>
-      $hasError &&
-      `box-shadow: inset 0 0 0 1px var(--input-validation-border-error);
-        border-color: var(--input-validation-border-error) !important;`}
-    padding: 1px; // To prevent the validation box-shadow inset from overlapping with the scrollbar track
-    border-radius: ${({ borderRadius }) =>
-      !borderRadius && "var(--global-radius-action-m)"};
-    min-height: var(--global-size-4-xl);
-
-    width: ${({ $resize }) => ($resize !== "none" ? "auto" : "100%")};
-    max-width: 100%;
-
-    ${({ $disabled }) =>
-      $disabled &&
-      css`
-        background: var(--input-typical-bg-disabled);
-        border-color: var(--input-typical-border-disabled);
-      `}
-    ${({ $readOnly }) =>
-      $readOnly &&
-      css`
-        background: var(--input-typical-bg-read-only);
-        border-color: var(--input-typical-border-read-only);
-      `}
-  }
-
-  ${InputPresentationStyle}:focus-within {
-    ${addFocusStyling()}
-    z-index: 2;
-  }
-
-  ${StyledHintText} {
-    display: flex;
-    ${({ $size }) => getMarginBottom(false, $size)}
-    color: ${({ $disabled }) =>
-      $disabled
-        ? "var(--input-labelset-label-disabled)"
-        : "var(--input-labelset-label-default)"};
-  }
-
-  ${({ $labelAlign }) => css`
-    ${StyledHintText} {
-      justify-content: ${$labelAlign !== "right" ? "flex-start" : "flex-end"};
-    }
-  `};
-
-  ${StyledValidationMessage} {
-    ${({ $hasWarning, $size }) =>
-      $hasWarning &&
-      css`
-        color: var(--input-validation-label-warn);
-        ${getFont($size, "regular")}
-      `}
-    ${({ $hasError, $size }) =>
-      $hasError &&
-      css`
-        color: var(--input-validation-label-error);
-        ${getFont($size, "medium")}
-      `}
-  }
+  `}
 `;
 
-export const StyledTextareaFieldLine = styled.div<StyledTextareaFieldLineProps>`
-  display: ${({ $labelInline }) => ($labelInline ? "flex" : "block")};
-`;
+interface TextareaIconWrapperProps {
+  $size: TextAreaSize;
+}
 
-export const StyledTextareaLabelContainer = styled.div<StyledTextareaLabelContainerProps>`
+export const TextareaIconWrapper = styled.span<TextareaIconWrapperProps>`
+  align-items: center;
   display: flex;
-  flex-direction: column;
-  margin-bottom: var(--global-space-comp-s);
-  ${({ $labelInline, $labelAlign, $labelSpacing, $size }) => {
-    const resolvedAlign = $labelInline
-      ? ($labelAlign ?? "right")
-      : ($labelAlign ?? "left");
-
-    const resolvedSpacing = $labelInline
-      ? $labelSpacing
-        ? `var(${
-            $labelSpacing === 1
-              ? "--global-space-comp-s"
-              : "--global-space-comp-l"
-          })`
-        : $size === "large"
-          ? "var(--global-space-comp-xl)"
-          : "var(--global-space-comp-l)"
-      : undefined;
-
-    return css`
-      align-items: ${resolvedAlign !== "right" ? "flex-start" : "flex-end"};
-
-      [data-component="label"] {
-        width: 100%;
-        text-align: ${resolvedAlign !== "right" ? "left" : "right"};
-      }
-
-      ${$labelInline &&
-      css`
-        box-sizing: border-box;
-        margin-bottom: 0;
-        width: ${LEGACY_LABEL_CONTAINER_WIDTH}%;
-        padding-right: ${resolvedSpacing};
-      `}
-    `;
-  }}
-`;
-
-export const StyledTextareaInput = styled.textarea``;
-
-export const StyledTextareaValidationContainer = styled.div<{
-  labelInline?: boolean;
-  $inputWidth?: number;
-  $labelWidth: number;
-}>`
-  position: relative;
-  width: ${({ labelInline, $inputWidth, $labelWidth }) =>
-    labelInline ? `${$inputWidth || 100 - $labelWidth}%` : "100%"};
+  height: 100%;
+  pointer-events: none;
+  position: absolute;
+  right: ${({ $size }) => sizeMap[$size].horizontalPadding};
+  top: 0;
 `;
 
 export default StyledTextarea;
