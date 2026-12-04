@@ -41,6 +41,11 @@ const SelectPopoverMenu = (props: PopoverMenuProps<HTMLInputElement>) => (
   <PopoverMenu<HTMLInputElement> {...props} />
 );
 
+const getDividerPadding = (size: PopoverMenuProps["size"]) => {
+  if (size === "small") return "xs";
+  return size === "large" ? "m" : "s";
+};
+
 const StyledSelectPopoverMenu = styled(SelectPopoverMenu)`
   [data-component="popover-menu-control"] {
     /* Keep the live region inside the control when a parent form scrolls. */
@@ -74,7 +79,7 @@ const StyledSelectPopoverMenu = styled(SelectPopoverMenu)`
   [data-component="popover-menu-divider"] {
     margin: 0;
     padding: ${({ size }) =>
-      `var(--global-space-comp-${size === "small" ? "xs" : size === "large" ? "m" : "s"}) var(--global-space-comp-m)`};
+      `var(--global-space-comp-${getDividerPadding(size)}) var(--global-space-comp-m)`};
   }
 
   [data-component="popover-menu-item-heading"] > [data-element="text"] {

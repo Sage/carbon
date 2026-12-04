@@ -193,6 +193,9 @@ const useSelectListVirtualization = ({
           ? -1
           : enabledIndexes.indexOf(resolvedActiveIndex);
       const initialPosition = enabledIndexes.indexOf(initialScrollIndex);
+      /* istanbul ignore next -- selection synchronizes active state */
+      const startPosition =
+        initialPosition >= 0 ? initialPosition : lastPosition;
       const moveToPosition = (position: number) =>
         moveActiveIndex(enabledIndexes[position]);
       const confirmActiveItem = () =>
@@ -214,10 +217,7 @@ const useSelectListVirtualization = ({
           ev.stopPropagation();
           moveToPosition(
             activePosition < 0
-              ? /* istanbul ignore next -- selection synchronizes active state */ initialPosition >=
-                0
-                ? initialPosition
-                : lastPosition
+              ? startPosition
               : (activePosition - 1 + count) % count,
           );
           break;
@@ -233,12 +233,8 @@ const useSelectListVirtualization = ({
           ev.preventDefault();
           moveToPosition(
             Math.max(
-              (activePosition < 0
-                ? /* istanbul ignore next -- selection synchronizes active state */ initialPosition >=
-                  0
-                  ? initialPosition
-                  : lastPosition
-                : activePosition) - PAGE_NAVIGATION_SIZE,
+              (activePosition < 0 ? startPosition : activePosition) -
+                PAGE_NAVIGATION_SIZE,
               0,
             ),
           );

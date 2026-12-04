@@ -302,6 +302,27 @@ type LabelProps = {
   $isInsideButton?: boolean;
 };
 
+const getStandaloneLabelFont = (size: string) => {
+  if (size === "large") return "var(--global-font-static-comp-medium-l)";
+  return size === "small"
+    ? "var(--global-font-static-comp-medium-s)"
+    : "var(--global-font-static-comp-medium-m)";
+};
+
+const getRingLabelFont = (size: string, isInsideButton?: boolean) => {
+  if (isInsideButton) return "var(--global-font-static-comp-medium-s)";
+  switch (size) {
+    case "large":
+      return "var(--global-font-static-comp-medium-l)";
+    case "extra-small":
+      return "var(--global-font-static-comp-medium-xs)";
+    case "small":
+      return "var(--global-font-static-comp-medium-s)";
+    default:
+      return "var(--global-font-static-comp-medium-m)";
+  }
+};
+
 const getLabelStyles = ({
   $size = "medium",
   $loaderType,
@@ -320,26 +341,14 @@ const getLabelStyles = ({
 
   if ($loaderType === "standalone") {
     return css`
-      font: ${size === "large"
-        ? "var(--global-font-static-comp-medium-l)"
-        : size === "small"
-          ? "var(--global-font-static-comp-medium-s)"
-          : "var(--global-font-static-comp-medium-m)"};
+      font: ${getStandaloneLabelFont(size)};
       width: 100%;
       margin-top: ${LabelMargins[$loaderType][size]};
     `;
   }
 
   return css`
-    font: ${$isInsideButton
-      ? "var(--global-font-static-comp-medium-s)"
-      : size === "large"
-        ? "var(--global-font-static-comp-medium-l)"
-        : size === "extra-small"
-          ? "var(--global-font-static-comp-medium-xs)"
-          : size === "small"
-            ? "var(--global-font-static-comp-medium-s)"
-            : "var(--global-font-static-comp-medium-m)"};
+    font: ${getRingLabelFont(size, $isInsideButton)};
     width: ${$loaderVariant === "inline" ? "auto" : "100%"};
     ${$loaderVariant === "inline"
       ? `margin-left: ${ringInlineLabelMargins[size]}`

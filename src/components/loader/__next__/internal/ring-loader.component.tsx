@@ -38,11 +38,12 @@ const RingLoader = ({
     isInsideButton || variant === "inline" || variant === "ai-inline"
       ? "inline"
       : "stacked";
-  const ringSize = isInsideButton
-    ? "extra-small"
-    : size && ["extra-small", "small", "large"].includes(size)
-      ? size
-      : "medium";
+  let ringSize = "medium";
+  if (isInsideButton) {
+    ringSize = "extra-small";
+  } else if (size && ["extra-small", "small", "large"].includes(size)) {
+    ringSize = size;
+  }
 
   return (
     <StyledRingLoaderWrapper

@@ -1274,12 +1274,12 @@ describe("when `yearRef` prop is passed", () => {
 });
 
 test.each([
-  ["Day", { dd: "12", mm: "", yyyy: "" }, "123"],
-  ["Month", { dd: "", mm: "12", yyyy: "" }, "123"],
-  ["Year", { dd: "", mm: "", yyyy: "2011" }, "20113"],
+  ["Day", "dd", { dd: "12", mm: "", yyyy: "" }, "123"],
+  ["Month", "mm", { dd: "", mm: "12", yyyy: "" }, "123"],
+  ["Year", "yyyy", { dd: "", mm: "", yyyy: "2011" }, "20113"],
 ])(
   "should forward unrestricted raw text from the '%s' input",
-  async (name, initialValue, expectedValue) => {
+  async (name, key, initialValue, expectedValue) => {
     const onChange = jest.fn();
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     render(<NumeralDate value={initialValue} onChange={onChange} />);
@@ -1292,8 +1292,7 @@ test.each([
       expect.objectContaining({
         target: expect.objectContaining({
           value: expect.objectContaining({
-            [name === "Day" ? "dd" : name === "Month" ? "mm" : "yyyy"]:
-              expectedValue,
+            [key]: expectedValue,
           }),
         }),
       }),

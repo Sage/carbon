@@ -8,6 +8,13 @@ import type { TextAreaSize } from "../../components/textarea/textarea.style";
 
 const StyledCharacterCountWrapper = styled.div``;
 
+const getColor = (isOverLimit: boolean, disabled?: boolean) => {
+  if (disabled) return "var(--input-typical-txt-disabled)";
+  return isOverLimit
+    ? " var(--input-validation-label-error)"
+    : "var(--input-typical-txt-alt)";
+};
+
 const StyledCharacterCount = styled.div.attrs(applyBaseTheme)<{
   isOverLimit: boolean;
   isLarge?: boolean;
@@ -18,12 +25,7 @@ const StyledCharacterCount = styled.div.attrs(applyBaseTheme)<{
   ${({ $size }) => getFont($size || "medium", "regular")};
   margin: ${({ $size }) =>
     `${$size === "large" ? "var(--global-space-comp-s)" : "var(--global-space-comp-xs)"} 0px`};
-  color: ${({ isOverLimit, $disabled }) =>
-    $disabled
-      ? "var(--input-typical-txt-disabled)"
-      : isOverLimit
-        ? " var(--input-validation-label-error)"
-        : "var(--input-typical-txt-alt)"};
+  color: ${({ isOverLimit, $disabled }) => getColor(isOverLimit, $disabled)};
 
   ${({ isLarge }) =>
     isLarge &&
