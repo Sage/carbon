@@ -720,12 +720,7 @@ test.describe("Fullscreen Dialog component", () => {
     }) => {
       await mount(<FullScreenWithHeaderChildren />);
 
-      // color-contrast ignored until we can investigate and fix FE-6245
-      await checkAccessibility(
-        page,
-        page.getByRole("dialog"),
-        "color-contrast",
-      );
+      await checkAccessibility(page, page.getByRole("dialog"));
     });
 
     test("should check accessibility (WithHelp story uses deprecated prop)", async ({
@@ -753,14 +748,7 @@ test.describe("Fullscreen Dialog component", () => {
         .filter({ hasText: "Open Dialog" });
       await openButton.click();
 
-      // We will still need to skip the colour contrast check as the check is running before the animation is completely finished.
-      // This is because the Pill's bg colour is deemed too light compared to the text colour as the animation is fading in.
-      // color-contrast ignored until we can investigate and fix FE-6245
-      await checkAccessibility(
-        page,
-        page.getByRole("dialog"),
-        "color-contrast",
-      );
+      await checkAccessibility(page, page.getByRole("dialog"));
     });
 
     test("should check accessibility with box", async ({ mount, page }) => {
@@ -771,11 +759,7 @@ test.describe("Fullscreen Dialog component", () => {
         .filter({ hasText: "Open Dialog" });
       await openButton.click();
 
-      await checkAccessibility(
-        page,
-        page.getByRole("dialog"),
-        "color-contrast",
-      );
+      await checkAccessibility(page, page.getByRole("dialog"));
     });
 
     test("should check accessibility using autoFocus", async ({

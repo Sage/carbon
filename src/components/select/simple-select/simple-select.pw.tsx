@@ -1157,7 +1157,7 @@ test.describe("Accessibility tests for SimpleSelect component", () => {
     await mount(<SelectWithOptionGroupHeader />);
 
     await dropdownButton(page).click();
-    await checkAccessibility(page, undefined, "color-contrast");
+    await checkAccessibility(page);
   });
 
   test("should pass accessibility tests when nested in a dialog", async ({
