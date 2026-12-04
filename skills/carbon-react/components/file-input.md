@@ -1142,15 +1142,10 @@ This component supports input validation, see our [Validations](../?path=/docs/d
 
 By default, the input error message appears below the label set, after the hint text when provided, and before the drop zone. `validationMessagePositionTop={false}` is deprecated, but continues to render validation below the drop zone for existing consumers. Individual file upload errors remain with their file status.
 
-## Props
+## Upload status properties
 
-### File Input props
+The properties you need depend on the file's `status`. Use `onCancel` for uploading, `onDelete` for completed files, and `onRemove` plus optional `onRetry` for failures. In single-file mode, a previously uploaded file shows Delete when given `onDelete`; previously uploaded files are read-only in multiple-file mode, where `onDelete` is ignored. `onAction` still works for now, but use the callback for that status instead. Completed and previous files accept optional `href`; filenames remain text. Every status accepts an optional decorative `thumbnailSrc`.
 
-<ArgTypes of={FileInputStories} />
-
-Props for `uploadStatus` are discriminated by `status`. Use `onCancel` for uploading, `onDelete` for completed files, and `onRemove` plus optional `onRetry` for failures. In single-file mode, a previously uploaded file shows Delete when given `onDelete`; previously uploaded files are read-only in multiple-file mode, where `onDelete` is ignored. The deprecated `onAction` remains a primary-action fallback. Completed and previous files accept optional `href`; filenames remain text. Every status accepts an optional decorative `thumbnailSrc`.
-
-### Upload status properties
 
 Pass one item or an array of items to `uploadStatus`. Each item accepts the properties below according to its `status`.
 
@@ -1172,7 +1167,7 @@ Pass one item or an array of items to `uploadStatus`. Each item accepts the prop
 
 For `completed` and `previously` items, the type also accepts the props of the [Button](../?path=/docs/button--docs), except `aria-label`. When `href` is provided, these props are passed to the Preview link; for example, use `target` and `rel` to control how it opens. The status item's `id` identifies the item, rather than the Preview link. The Preview link's label, content, `size`, and `variantType` are set by FileInput.
 
-### Migrating status props
+## Migrating status props
 
 Replace the deprecated `onAction` with `onCancel` for uploading files, `onDelete` for completed and previously uploaded files, and `onRemove` for failed files. `onAction` still works as a fallback:
 
