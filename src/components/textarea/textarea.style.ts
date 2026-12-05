@@ -313,6 +313,17 @@ export const StyledTextareaFieldLine = styled.div<StyledTextareaFieldLineProps>`
   display: ${({ $labelInline }) => ($labelInline ? "flex" : "block")};
 `;
 
+const getLabelSpacing = (labelSpacing?: number, size?: TextAreaSize) => {
+  if (labelSpacing) {
+    return `var(${
+      labelSpacing === 1 ? "--global-space-comp-s" : "--global-space-comp-l"
+    })`;
+  }
+  return size === "large"
+    ? "var(--global-space-comp-xl)"
+    : "var(--global-space-comp-l)";
+};
+
 export const StyledTextareaLabelContainer = styled.div<StyledTextareaLabelContainerProps>`
   display: flex;
   flex-direction: column;
@@ -323,15 +334,7 @@ export const StyledTextareaLabelContainer = styled.div<StyledTextareaLabelContai
       : ($labelAlign ?? "left");
 
     const resolvedSpacing = $labelInline
-      ? $labelSpacing
-        ? `var(${
-            $labelSpacing === 1
-              ? "--global-space-comp-s"
-              : "--global-space-comp-l"
-          })`
-        : $size === "large"
-          ? "var(--global-space-comp-xl)"
-          : "var(--global-space-comp-l)"
+      ? getLabelSpacing($labelSpacing, $size)
       : undefined;
 
     return css`

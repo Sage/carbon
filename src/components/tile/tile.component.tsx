@@ -127,11 +127,11 @@ const Tile = ({
   const paddingProps = filterStyledSystemPaddingProps({ p, ...rest });
   const marginProps = filterStyledSystemMarginProps(rest);
 
-  const statusKeylineValue = statusKeyline
-    ? statusKeyline
-    : highlightVariant
+  const statusKeylineValue =
+    statusKeyline ||
+    (highlightVariant
       ? HIGHLIGHT_VARIANT_TO_STATUS_KEYLINE_MAP[highlightVariant]
-      : undefined;
+      : undefined);
 
   let actualVariant: TileVariants;
   if (variant in TILE_VARIANT_DEPRECATION_MAP) {
