@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 
 import Box from "../../box";
 
-import Loader, { LoaderProps } from ".";
+import Loader from ".";
 
 import Button from "../../button/button.component";
 
@@ -21,41 +21,27 @@ const meta: Meta<typeof Loader> = {
 export default meta;
 type Story = StoryObj<typeof Loader>;
 
-export const Default: Story = {
-  render: (args: LoaderProps) => (
+export const Playground: Story = {
+  render: (args) => (
     <Box>
       <Loader {...args} />
     </Box>
   ),
+  args: {
+    loaderType: "standalone",
+    size: "medium",
+    variant: "typical",
+    loaderLabel: "Loading...",
+    showLabel: true,
+    hasMotion: true,
+    isTracked: false,
+    animationTime: undefined,
+    inverse: false,
+    isSuccess: false,
+    isError: false,
+  },
 };
-Default.storyName = "Default";
-
-export const Standalone: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="standalone" />
-    </Box>
-  ),
-};
-Standalone.storyName = "Standalone";
-
-export const Ring: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" />
-    </Box>
-  ),
-};
-Ring.storyName = "Ring";
-
-export const Star: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="star" />
-    </Box>
-  ),
-};
-Star.storyName = "Star";
+Playground.storyName = "Playground";
 
 export const StandaloneSizes: Story = {
   render: () => (
@@ -94,15 +80,6 @@ export const RingSizes: Story = {
 };
 RingSizes.storyName = "Ring Sizes";
 
-export const StandaloneTypicalVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="standalone" variant="typical" />
-    </Box>
-  ),
-};
-StandaloneTypicalVariant.storyName = "Standalone Typical Variant";
-
 export const StandaloneTypicalVariantInversed: Story = {
   render: () => (
     <div style={darkGreyBackground}>
@@ -113,15 +90,6 @@ export const StandaloneTypicalVariantInversed: Story = {
 StandaloneTypicalVariantInversed.storyName =
   "Standalone Typical Variant Inversed";
 
-export const StandaloneAiVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="standalone" variant="ai" />
-    </Box>
-  ),
-};
-StandaloneAiVariant.storyName = "Standalone AI Variant";
-
 export const StandaloneAiVariantInversed: Story = {
   render: () => (
     <div style={darkGreyBackground}>
@@ -130,15 +98,6 @@ export const StandaloneAiVariantInversed: Story = {
   ),
 };
 StandaloneAiVariantInversed.storyName = "Standalone AI Variant Inversed";
-
-export const RingStackedVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" variant="stacked" />
-    </Box>
-  ),
-};
-RingStackedVariant.storyName = "Ring Stacked Variant";
 
 export const RingStackedVariantInversed: Story = {
   render: () => (
@@ -149,15 +108,6 @@ export const RingStackedVariantInversed: Story = {
 };
 RingStackedVariantInversed.storyName = "Ring Stacked Variant Inversed";
 
-export const RingInlineVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" variant="inline" />
-    </Box>
-  ),
-};
-RingInlineVariant.storyName = "Ring Inline Variant";
-
 export const RingInlineVariantInversed: Story = {
   render: () => (
     <div style={darkGreyBackground}>
@@ -167,24 +117,6 @@ export const RingInlineVariantInversed: Story = {
 };
 RingInlineVariantInversed.storyName = "Ring Inline Variant Inversed";
 
-export const RingAiStackedVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" variant="ai-stacked" />
-    </Box>
-  ),
-};
-RingAiStackedVariant.storyName = "Ring AI Stacked Variant";
-
-export const RingAiInlineVariant: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" variant="ai-inline" />
-    </Box>
-  ),
-};
-RingAiInlineVariant.storyName = "Ring AI Inline Variant";
-
 export const RingAiInlineVariantInversed: Story = {
   render: () => (
     <div style={darkGreyBackground}>
@@ -193,61 +125,6 @@ export const RingAiInlineVariantInversed: Story = {
   ),
 };
 RingAiInlineVariantInversed.storyName = "Ring AI Inline Variant Inversed";
-
-export const RingIsTracked: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" isTracked />
-    </Box>
-  ),
-};
-RingIsTracked.storyName = "Is Tracked";
-
-export const ErrorState: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" isTracked isError />
-    </Box>
-  ),
-};
-ErrorState.storyName = "Tracked Error State";
-
-export const SuccessState: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" isTracked isSuccess />
-    </Box>
-  ),
-};
-SuccessState.storyName = "Tracked Success State";
-
-export const AnimationTime: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" animationTime={3} mb={4} />
-      <Loader loaderType="ring" animationTime={3} isTracked mb={4} />
-      <Loader animationTime={3} />
-    </Box>
-  ),
-};
-AnimationTime.storyName = "Animation Time";
-
-export const DisabledMotion: Story = {
-  render: () => (
-    <Box>
-      <Loader loaderType="ring" animationTime={3} mb={4} hasMotion={false} />
-      <Loader
-        loaderType="ring"
-        animationTime={3}
-        isTracked
-        mb={4}
-        hasMotion={false}
-      />
-      <Loader animationTime={3} hasMotion={false} />
-    </Box>
-  ),
-};
-DisabledMotion.storyName = "Disabled Motion";
 
 export const InsideButtons: Story = {
   render: () => (
