@@ -9,6 +9,8 @@ import useModalManager from "../../hooks/__internal__/useModalManager";
 import { StyledModal, StyledModalBackground } from "./modal.style";
 import { TagProps } from "../../__internal__/utils/helpers/tags";
 import ModalContext from "./modal.context";
+import { MODAL__ANIMATION_DURATION } from "./modal.constants";
+import waitForOpacityTransition from "./wait-for-opacity-transition";
 
 export interface ModalProps extends TagProps {
   /**
@@ -39,8 +41,6 @@ export interface ModalProps extends TagProps {
   restoreFocusOnClose?: boolean;
 }
 
-const MODAL__ANIMATION_DURATION = 300;
-
 const ModalRoot = ({
   children,
   "data-element": dataElement,
@@ -57,7 +57,8 @@ const ModalRoot = ({
   const ref = useRef<HTMLDivElement>(null);
   const backgroundNodeRef = useRef<HTMLDivElement>(null);
   const contentNodeRef = useRef<HTMLDivElement>(null);
-  const [isAnimationComplete, setAnimationComplete] = useState(false);
+  const [isBackgroundEntered, setBackgroundEntered] = useState(false);
+  const [isContentEntered, setContentEntered] = useState(false);
   const [triggerRefocusFlag, setTriggerRefocusFlag] = useState(false);
 
   const { blockScroll, allowScroll } = useScrollBlock();
@@ -123,6 +124,9 @@ const ModalRoot = ({
     content = children;
   }
 
+  // Content drives the state when present, otherwise the background does
+  const isAnimationComplete = content ? isContentEntered : isBackgroundEntered;
+
   return (
     <StyledModal
       data-component="modal"
@@ -142,9 +146,12 @@ const ModalRoot = ({
             key="modal"
             appear
             classNames="modal-background"
-            timeout={MODAL__ANIMATION_DURATION}
-            onEntered={() => setAnimationComplete(true)}
-            onExiting={() => setAnimationComplete(false)}
+            addEndListener={(done) => {
+              waitForOpacityTransition(backgroundNodeRef.current, done);
+            }}
+            onEnter={() => setBackgroundEntered(false)}
+            onEntered={() => setBackgroundEntered(true)}
+            onExit={() => setBackgroundEntered(false)}
           >
             {background}
           </CSSTransition>
@@ -156,7 +163,12 @@ const ModalRoot = ({
             nodeRef={contentNodeRef}
             appear
             classNames="modal"
-            timeout={MODAL__ANIMATION_DURATION}
+            addEndListener={(done) => {
+              waitForOpacityTransition(contentNodeRef.current, done);
+            }}
+            onEnter={() => setContentEntered(false)}
+            onEntered={() => setContentEntered(true)}
+            onExit={() => setContentEntered(false)}
           >
             <ModalContext.Provider
               value={{
