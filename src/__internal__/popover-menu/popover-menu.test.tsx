@@ -26,7 +26,7 @@ import userEvent from "@testing-library/user-event";
 import Button from "../../components/button/__next__";
 import Icon from "../../components/icon";
 import { PopoverControlProps } from "./contexts";
-import * as floatingUi from "@floating-ui/dom";
+import * as floatingUi from "@floating-ui/react-dom";
 import { useHandleDropdownMenuKeyDown } from "./hooks";
 
 interface AdditionalControlProps extends PopoverControlProps {
@@ -238,13 +238,13 @@ const createRect = (width: number, height = 40) =>
 
 describe("PopoverMenu - optional hiding", () => {
   it("positions the menu against the control wrapper when rendered open on mount", async () => {
-    const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+    const autoUpdateSpy = jest.spyOn(floatingUi, "autoUpdate");
     try {
       renderPopoverMenu({ open: true });
 
-      await waitFor(() => expect(computePositionSpy).toHaveBeenCalled());
+      await waitFor(() => expect(autoUpdateSpy).toHaveBeenCalled());
 
-      const [reference, floating] = computePositionSpy.mock.calls[0];
+      const [reference, floating] = autoUpdateSpy.mock.calls[0];
       expect(reference).toHaveAttribute(
         "data-component",
         "popover-menu-control",
@@ -254,14 +254,14 @@ describe("PopoverMenu - optional hiding", () => {
       );
       expect(floating).toBe(screen.getByTestId("menu-wrapper"));
     } finally {
-      computePositionSpy.mockRestore();
+      autoUpdateSpy.mockRestore();
     }
   });
 
   it.each([undefined, false, true])(
     "only includes hide middleware when enabled (hideWhenReferenceHidden=%s)",
     async (hideWhenReferenceHidden) => {
-      const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+      const useFloatingSpy = jest.spyOn(floatingUi, "useFloating");
       try {
         renderPopoverMenu({ open: true, hideWhenReferenceHidden });
         const hideMiddleware = [expect.objectContaining({ name: "hide" })];
@@ -271,14 +271,12 @@ describe("PopoverMenu - optional hiding", () => {
         const middleware = matchMiddleware(hideMiddleware);
 
         await waitFor(() => {
-          expect(computePositionSpy).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
+          expect(useFloatingSpy).toHaveBeenCalledWith(
             expect.objectContaining({ middleware }),
           );
         });
       } finally {
-        computePositionSpy.mockRestore();
+        useFloatingSpy.mockRestore();
       }
     },
   );
@@ -287,7 +285,7 @@ describe("PopoverMenu - optional hiding", () => {
     "inherits the parent's hide option in submenus (hideWhenReferenceHidden=%s)",
     async (hideWhenReferenceHidden) => {
       const user = userEvent.setup();
-      const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+      const useFloatingSpy = jest.spyOn(floatingUi, "useFloating");
       try {
         render(
           <PopoverMenuWithState<HTMLButtonElement>
@@ -307,15 +305,14 @@ describe("PopoverMenu - optional hiding", () => {
           : expect.not.arrayContaining;
         const middleware = matchMiddleware(hideMiddleware);
 
-        wrappers.forEach((wrapper) => {
-          expect(computePositionSpy).toHaveBeenCalledWith(
-            expect.anything(),
-            wrapper,
-            expect.objectContaining({ middleware }),
-          );
+        expect(useFloatingSpy.mock.calls.length).toBeGreaterThanOrEqual(
+          wrappers.length,
+        );
+        useFloatingSpy.mock.calls.forEach(([options]) => {
+          expect(options).toEqual(expect.objectContaining({ middleware }));
         });
       } finally {
-        computePositionSpy.mockRestore();
+        useFloatingSpy.mockRestore();
       }
     },
   );
@@ -2605,7 +2602,7 @@ test("menu width matches the controlElement width", async () => {
 });
 
 test("re-resolves the reference when the controlElement target is replaced while open", async () => {
-  const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+  const autoUpdateSpy = jest.spyOn(floatingUi, "autoUpdate");
 
   const MenuWithSwappableReference = () => {
     const [useSecond, setUseSecond] = React.useState(false);
@@ -2651,11 +2648,8 @@ test("re-resolves the reference when the controlElement target is replaced while
     render(<MenuWithSwappableReference />);
 
     await waitFor(() => {
-      const { calls } = computePositionSpy.mock;
-      expect(calls[calls.length - 1][0]).toHaveAttribute(
-        "data-role",
-        "anchor-first",
-      );
+      const { calls } = autoUpdateSpy.mock;
+      expect(calls.at(-1)?.[0]).toHaveAttribute("data-role", "anchor-first");
     });
 
     await userEvent.click(
@@ -2663,14 +2657,11 @@ test("re-resolves the reference when the controlElement target is replaced while
     );
 
     await waitFor(() => {
-      const { calls } = computePositionSpy.mock;
-      expect(calls[calls.length - 1][0]).toHaveAttribute(
-        "data-role",
-        "anchor-second",
-      );
+      const { calls } = autoUpdateSpy.mock;
+      expect(calls.at(-1)?.[0]).toHaveAttribute("data-role", "anchor-second");
     });
   } finally {
-    computePositionSpy.mockRestore();
+    autoUpdateSpy.mockRestore();
   }
 });
 

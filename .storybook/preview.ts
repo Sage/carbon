@@ -102,6 +102,24 @@ const customViewports = {
 };
 
 const parameters = {
+  options: {
+    storySort: (first = { title: "" }, second = { title: "" }) => {
+      const referenceSections = [
+        "Documentation",
+        "Contributing",
+        "Getting Started",
+        "Internals",
+        "Popover Menu",
+        "Deprecated",
+      ];
+      const sectionRank = (title = "") => {
+        const section = title.split("/")[0];
+        if (section === "Experimental") return 1;
+        return referenceSections.includes(section) ? 2 : 0;
+      };
+      return sectionRank(first.title) - sectionRank(second.title);
+    },
+  },
   docs: {
     canvas: { layout: "padded" },
     theme: sageStorybookTheme,
