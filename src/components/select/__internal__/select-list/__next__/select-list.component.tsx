@@ -1,5 +1,6 @@
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -28,6 +29,7 @@ import Icon from "../../../../icon";
 import Loader from "../../../../loader/__next__";
 import ResultsAnnouncement from "../../../../../__internal__/results-announcement/results-announcement.component";
 import useLocale from "../../../../../hooks/__internal__/useLocale";
+import SelectPortalContext from "../../select-portal.context";
 import useModalManager from "../../../../../hooks/__internal__/useModalManager";
 import isExpectedOption from "../../utils/is-expected-option";
 import guid from "../../../../../__internal__/utils/helpers/guid";
@@ -138,8 +140,8 @@ export interface NextSelectListProps {
     ref: React.RefObject<HTMLInputElement>,
     props: PopoverControlProps,
   ) => React.ReactNode;
-  /** Override the default control reference used for positioning */
-  controlReference?: React.RefObject<HTMLDivElement | HTMLLIElement>;
+  /** Override the default control element used for positioning */
+  controlElement?: HTMLDivElement | HTMLLIElement | null;
   /** Custom styles applied to the control wrapper element */
   controlWrapperStyle?: CSSObject;
   /** Accessible label for the listbox */
@@ -246,7 +248,7 @@ const SelectList = ({
   placement = "bottom",
   selectedValue,
   popoverControl,
-  controlReference,
+  controlElement,
   controlWrapperStyle,
   listboxAriaLabel,
   onSelect,
@@ -260,15 +262,18 @@ const SelectList = ({
 }: NextSelectListProps) => {
   const locale = useLocale();
   const listRef = useRef<HTMLUListElement | null>(null);
+  const [listElement, setListElement] = useState<HTMLUListElement | null>(null);
   const modalRef = useRef<HTMLUListElement | null>(null);
   const setListRef = useCallback((element: HTMLUListElement | null) => {
     listRef.current = element;
+    setListElement(element);
     // PopoverMenu unmounts the list on close. Retain its identity so the modal
     // manager can remove it from the stack after React clears the DOM ref.
     if (element) modalRef.current = element;
   }, []);
   const resolvedMaxHeight =
     maxHeight ?? `calc(5.5 * var(--global-size-${size.charAt(0)}))`;
+  const { renderInPortal } = useContext(SelectPortalContext);
 
   const handleEscapeKey = useCallback(
     (event: KeyboardEvent) => {
@@ -301,7 +306,7 @@ const SelectList = ({
   );
 
   useEffect(() => {
-    const list = listRef.current;
+    const list = listElement;
     if (!open || !list || !onListScrollBottom) return undefined;
 
     const handleScroll = () => {
@@ -312,7 +317,7 @@ const SelectList = ({
 
     list.addEventListener("scroll", handleScroll);
     return () => list.removeEventListener("scroll", handleScroll);
-  }, [open, onListScrollBottom]);
+  }, [open, onListScrollBottom, listElement]);
 
   const listId = useRef(id ?? `select-list-${guid()}`).current;
   const groups = useMemo(
@@ -605,14 +610,15 @@ const SelectList = ({
 
   return (
     <StyledSelectPopoverMenu
+      disablePortal={!renderInPortal}
       data-role="select-list-popover-menu"
       open={open}
       size={size}
       maxHeight={resolvedMaxHeight}
       placement={placement}
       id={listId}
-      controlReference={controlReference}
-      clickAwayWithinReference={!!controlReference}
+      controlElement={controlElement}
+      clickAwayWithinReference={!!controlElement}
       controlWrapperStyle={controlWrapperStyle}
       listboxAriaLabelledBy={labelId}
       listboxAriaLabel={listboxAriaLabel}

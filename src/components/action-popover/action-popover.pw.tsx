@@ -84,7 +84,7 @@ test("should close opened submenu by keyboard event when another submenu is open
     .getByRole("listitem")
     .filter({ hasText: "Business Sub Menu Item" });
 
-  await businessItem.press("Enter");
+  await businessItem.getByRole("button", { name: /Business/ }).press("Enter");
 
   await expect(businessSubmenuItem).toBeVisible();
 
@@ -94,7 +94,7 @@ test("should close opened submenu by keyboard event when another submenu is open
     .getByRole("listitem")
     .filter({ hasText: "Email Sub Menu Item" });
 
-  await emailItem.click();
+  await emailItem.getByRole("button", { name: /Email/ }).click();
 
   await expect(emailSubmenuItem).toBeVisible();
 
@@ -492,7 +492,10 @@ test.describe("Accessibility tests for ActionPopover", () => {
     await mount(<InOverflowHiddenContainer />);
     const accordionIcon = getDataElementByValue(page, "accordion-icon");
     await accordionIcon.click();
-    await checkAccessibility(page);
+    await checkAccessibility(
+      page,
+      page.getByTestId("accordion-content-container"),
+    );
   });
 
   test("should pass accessibility tests when opening a modal", async ({

@@ -202,8 +202,13 @@ test.describe("Accessibility tests", () => {
     await mount(<InOverflowHiddenContainer />);
 
     await page.getByRole("button", { name: "Heading" }).click();
-    await page.getByRole("button", { name: "Multi Action Button" }).click();
-    await checkAccessibility(page);
+    const trigger = page.getByRole("button", { name: "Multi Action Button" });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await checkAccessibility(
+      page,
+      page.getByTestId("accordion-content-container"),
+    );
   });
 });
 

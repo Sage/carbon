@@ -10,7 +10,7 @@ import {
   DialogWithHeadingVariantSubtle,
   DialogWithHeadingVariantInfo,
   DialogWithHeadingNoSubtitle,
-} from "./components-test.pw";
+} from "./components.test-pw";
 import { checkAccessibility } from "../../../../../playwright/support/helper";
 
 test.describe("Dialog component", () => {

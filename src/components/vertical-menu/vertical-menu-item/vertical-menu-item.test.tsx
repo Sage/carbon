@@ -16,6 +16,10 @@ jest.mock("../../icon", () => {
 const IconMock = Icon as jest.MockedFunction<typeof Icon>;
 
 describe("VerticalMenuItem", () => {
+  beforeEach(() => {
+    IconMock.mockClear();
+  });
+
   testStyledSystemPadding(
     (props) => (
       <VerticalMenu>
@@ -138,12 +142,9 @@ describe("VerticalMenuItem", () => {
           <VerticalMenuItem title="Item1" iconType="add" />
         </VerticalMenu>,
       );
-      expect(Icon).toHaveBeenCalledWith(
+      expect(IconMock.mock.lastCall?.[0]).toEqual(
         expect.objectContaining({ type: "add" }),
-        {},
       );
-
-      IconMock.mockClear();
     });
 
     it("should render a custom icon with precedence when both `customIcon` & `iconType` are passed", () => {
@@ -163,8 +164,6 @@ describe("VerticalMenuItem", () => {
 
       expect(screen.getByTestId("custom-svg")).toBeVisible();
       expect(Icon).not.toHaveBeenCalled();
-
-      IconMock.mockClear();
     });
 
     it('should render as an anchor when "href" prop is passed', () => {
@@ -431,16 +430,14 @@ describe("VerticalMenuItem", () => {
         </VerticalMenu>,
       );
 
-      expect(Icon).toHaveBeenCalledWith(
+      expect(IconMock.mock.lastCall?.[0]).toEqual(
         expect.objectContaining({ type: "chevron_down_thick" }),
-        {},
       );
 
       IconMock.mockClear();
       await user.click(screen.getByText("Item1"));
-      expect(Icon).toHaveBeenCalledWith(
+      expect(IconMock.mock.lastCall?.[0]).toEqual(
         expect.objectContaining({ type: "chevron_up_thick" }),
-        {},
       );
     });
 

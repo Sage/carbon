@@ -136,6 +136,7 @@ test.describe("when custom Button wrapper components are used as children in But
     page,
   }) => {
     await mount(<ButtonBarWithWrapper size="small" />);
+    await page.evaluate(() => document.fonts.ready);
 
     const buttonWidthPromises = [0, 1, 2].map((i) =>
       getStyle(buttonDataComponent(page).nth(i), "width"),

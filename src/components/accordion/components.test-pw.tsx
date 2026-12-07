@@ -1,6 +1,7 @@
 import React from "react";
 import SplitButton from "../split-button";
 import Button from "../button/button.component";
+import NextButton from "../button/__next__";
 
 import { Accordion, AccordionProps } from ".";
 
@@ -13,6 +14,18 @@ export const AccordionComponent = (props: Partial<AccordionProps>) => {
     </Accordion>
   );
 };
+
+export const AccordionWithCustomButton = () => (
+  <Accordion
+    title="Title"
+    variant="simple"
+    renderButton={(buttonProps) => (
+      <NextButton variantType="subtle" {...buttonProps} />
+    )}
+  >
+    <div>Content</div>
+  </Accordion>
+);
 
 export const AccordionWithSplitButton = () => {
   return (

@@ -169,8 +169,9 @@ test("should render the selected icon when selectedIcon on MenuItemLeading is tr
   );
 
   expect(screen.getByTestId("selected-icon")).toBeVisible();
-  expect(screen.getByTestId("selected-icon-wrapper")).toHaveStyle(
-    "visibility: visible",
+  expect(screen.getByTestId("selected-icon-wrapper")).toHaveStyleRule(
+    "visibility",
+    "inherit",
   );
 });
 
@@ -193,4 +194,17 @@ test("should not render the selected icon when selectedIcon on MenuItemLeading i
   expect(screen.getByTestId("selected-icon-wrapper")).toHaveStyle(
     "visibility: hidden",
   );
+});
+
+test("calls measureElement with the list item when rendered inside a button menu", () => {
+  const measureElement = jest.fn();
+  render(
+    <PopoverMenuContext.Provider value={{ size: "medium", isButtonMenu: true }}>
+      <ul>
+        <MenuItem measureElement={measureElement}>Menu item</MenuItem>
+      </ul>
+    </PopoverMenuContext.Provider>,
+  );
+
+  expect(measureElement).toHaveBeenCalledWith(screen.getByRole("listitem"));
 });
