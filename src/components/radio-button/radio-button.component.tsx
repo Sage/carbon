@@ -170,7 +170,6 @@ export const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
           disabled={contextDisabled || disabled}
           required={contextRequired}
           checked={isChecked}
-          ref={ref}
           autoFocus={autoFocus}
           onChange={handleChange}
           onBlur={handleBlur}
@@ -179,6 +178,7 @@ export const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
           warning={contextWarning}
           {...(!inline && { progressiveDisclosure })}
           {...props}
+          ref={ref}
         >
           <RadioButtonSvg />
         </CheckableInput>

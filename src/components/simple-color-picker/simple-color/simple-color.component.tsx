@@ -70,9 +70,9 @@ export const SimpleColor = React.forwardRef<HTMLInputElement, SimpleColorProps>(
           type="radio"
           role="radio"
           value={value}
-          ref={ref}
           id={inputId}
           {...rest}
+          ref={ref}
         />
         <StyledColorSampleBox color={value}>
           {checked && <StyledTickIcon color={value} type="tick" />}

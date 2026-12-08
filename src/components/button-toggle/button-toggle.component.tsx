@@ -144,9 +144,9 @@ export const ButtonToggle = ({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...(isInGroup && { tabIndex: tabbable ? 0 : -1 })}
-      ref={callbackRef}
       {...rest}
       {...tagComponent(dataComponent || "button-toggle", rest)}
+      ref={callbackRef}
       className={["button-toggle", className].filter(Boolean).join(" ")}
       id={id ?? inputGuid.current}
     >

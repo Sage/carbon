@@ -15,3 +15,5 @@ description: "Use for implementation or edits in src. Covers component conventio
 - Stories: `*.stories.tsx`. Docs: `*.mdx`.
 - Tests: focused jsdom in `<name>.test.tsx`; browser behavior in `<name>.pw.tsx`; preserve 100% coverage for new behavior; prefer RTL `getByRole` / `getByLabelText`; avoid broad snapshots.
 - Prefer small focused components/helpers. Avoid `:has()` in jsdom-tested styles.
+
+- Place explicit JSX `ref` attributes after every spread on the same element. Ordinary attributes may follow. Preserve the order of other props; compose refs when needed. ESLint enforces this with `no-restricted-syntax`; do not disable it to keep a spread after `ref`.

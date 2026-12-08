@@ -208,7 +208,6 @@ export const Box = React.forwardRef<HTMLDivElement, BoxProps>(
         columnGap={columnGap}
         rowGap={rowGap}
         className={className}
-        ref={ref}
         bg={bg}
         backgroundColor={backgroundColor}
         boxShadow={boxShadow}
@@ -223,6 +222,7 @@ export const Box = React.forwardRef<HTMLDivElement, BoxProps>(
         {...filterStyledSystemFlexboxProps(rest)}
         {...filterStyledSystemGridProps(rest)}
         {...filterStyledSystemLayoutProps(rest)}
+        ref={ref}
         cssProps={cssProps}
         tabIndex={tabIndex}
       >

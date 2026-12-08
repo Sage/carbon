@@ -282,10 +282,10 @@ export const SimpleColorPicker = React.forwardRef<
             <StyledColorOptions
               maxWidth={maxWidth}
               childWidth={childWidth}
-              ref={internalRef}
               onMouseEnter={onMouseEnter}
               onMouseLeave={onMouseLeave}
               {...validationProps}
+              ref={internalRef}
             >
               <RadioButtonMapper
                 name={name}

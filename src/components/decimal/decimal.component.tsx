@@ -327,13 +327,13 @@ export const Decimal = React.forwardRef(
           data-component="decimal"
           id={id}
           inputMode={inputMode}
-          ref={ref}
           prefix={prefix}
           fieldHelp={fieldHelp}
           labelHelp={labelHelp}
           size={size}
           {...rest}
           {...tagComponent("decimal", rest)}
+          ref={ref}
         >
           {!prefix && suffix && (
             <StyledSuffix data-element="textbox-suffix">{suffix}</StyledSuffix>

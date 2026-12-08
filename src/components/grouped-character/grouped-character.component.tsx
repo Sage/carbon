@@ -171,8 +171,8 @@ export const GroupedCharacter = React.forwardRef(
         onChange={handleChange}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        ref={ref}
         {...tagComponent("grouped-character", rest)}
+        ref={ref}
       />
     );
   },

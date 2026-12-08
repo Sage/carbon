@@ -60,8 +60,8 @@ export const NavigationBar = ({
       $offset={offset}
       $position={position}
       {...props}
-      ref={navbarRef}
       {...tagComponent(dataComponent || "navigation-bar", props)}
+      ref={navbarRef}
     >
       <FixedNavigationBarContextProvider
         orientation={orientation}

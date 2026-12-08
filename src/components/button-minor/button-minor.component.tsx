@@ -44,7 +44,6 @@ export const ButtonMinor = React.forwardRef<
 
     return (
       <StyledButtonMinor
-        ref={ref}
         data-component="button-minor"
         size={size}
         fullWidth={fullWidth}
@@ -53,6 +52,7 @@ export const ButtonMinor = React.forwardRef<
         disabled={disabled}
         destructive={destructive}
         {...rest}
+        ref={ref}
       />
     );
   },

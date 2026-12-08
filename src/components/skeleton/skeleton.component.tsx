@@ -167,10 +167,10 @@ export const Skeleton = ({
     <StyledSkeleton
       aria-label={ariaLabel ?? l.skeleton.loading()}
       data-role="skeleton-wrapper"
-      ref={wrapperRef}
       role="status"
       {...tagComponent("skeleton", props)}
       {...marginProps}
+      ref={wrapperRef}
     >
       {rows}
     </StyledSkeleton>

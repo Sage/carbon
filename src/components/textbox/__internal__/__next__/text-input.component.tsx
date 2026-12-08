@@ -308,7 +308,6 @@ export const TextInput = React.forwardRef(
             value={value}
             placeholder={!(disabled || readOnly) ? placeholder : undefined}
             required={required || fieldsetRequired}
-            ref={combinedRef}
             autoFocus={autoFocus}
             onMouseDown={handleMouseDown}
             onClick={handleClick}
@@ -324,6 +323,7 @@ export const TextInput = React.forwardRef(
             data-is-open={dataIsOpen}
             {...stateProps}
             {...filterOutStyledSystemSpacingProps(rest)}
+            ref={combinedRef}
           >
             {children}
           </Input>

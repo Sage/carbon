@@ -407,10 +407,10 @@ export const Dialog = forwardRef<DialogHandle, DialogProps>(
               $size={size}
               $disableStickyOnSmallScreen={disableStickyOnSmallScreen}
               pagesStyling={pagesStyling}
-              ref={containerRef}
               role={role}
               tabIndex={-1}
               {...contentPadding}
+              ref={containerRef}
             >
               {title || headerChildren ? dialogTitle() : null}
               {closeIcon}

@@ -266,8 +266,8 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
       if (onClick && !href) {
         return (
           <StyledResponsiveMenuActionButton
-            ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
             {...sharedProps}
+            ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
           >
             {menuItemContent}
           </StyledResponsiveMenuActionButton>
@@ -276,8 +276,8 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
 
       return (
         <StyledResponsiveMenuActionLink
-          ref={ref as Readonly<RefObject<HTMLAnchorElement | null>>}
           {...sharedProps}
+          ref={ref as Readonly<RefObject<HTMLAnchorElement | null>>}
         >
           {menuItemContent}
         </StyledResponsiveMenuActionLink>
@@ -307,12 +307,12 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
                   handleKeyDown(e);
                 }
               }}
-              ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
               responsive={responsiveMode}
               tabIndex={responsiveDisplay ? -1 : 0}
               type="button"
               hasChildren={!!children}
               {...rest}
+              ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
             >
               <MenuItemContent
                 customIcon={customIcon}

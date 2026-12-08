@@ -81,9 +81,9 @@ export const StepSequenceItem = ({
       $orientation={orientation}
       $size={size}
       aria-label={ariaLabel || deprecatedArialLabel}
-      ref={ref}
       {...rest}
       {...tagComponent("step-sequence-item", rest)}
+      ref={ref}
       className="step-sequence-item"
     >
       {hiddenLabel()}

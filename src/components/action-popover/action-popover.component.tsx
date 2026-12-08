@@ -386,9 +386,9 @@ export const ActionPopover = forwardRef<
             event.stopPropagation();
           }
         }}
-        ref={buttonRef}
         {...rest}
         {...tagComponent("action-popover-wrapper", rest)}
+        ref={buttonRef}
       >
         <ActionPopoverProvider
           value={{

@@ -85,7 +85,6 @@ const DraggableItem = ({
   return (
     <StyledDraggableItem
       {...filterDragAttributes(elementProps)}
-      ref={ref}
       $dragGhost={dragGhost}
       $dropIndicator={dropIndicator}
       data-is-dragging={isDragging}
@@ -94,6 +93,7 @@ const DraggableItem = ({
         "data-element": dataElement,
         "data-role": dataRole,
       })}
+      ref={ref}
     >
       <DraggableItemContext.Provider value={contextValue}>
         <StyledItemContent

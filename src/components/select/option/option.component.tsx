@@ -118,7 +118,6 @@ const Option = React.forwardRef(
     return (
       <StyledOption
         id={internalIdRef.current}
-        ref={ref}
         aria-selected={isSelected}
         aria-disabled={disabled}
         isDisabled={disabled}
@@ -129,6 +128,7 @@ const Option = React.forwardRef(
         style={style}
         isInteractive={!!value}
         {...restForLi}
+        ref={ref}
         data-component="option"
       >
         {children || text}

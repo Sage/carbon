@@ -276,7 +276,6 @@ export const FlatTable = ({
 
   return (
     <StyledFlatTableWrapper
-      ref={wrapperRef}
       data-role="flat-table-wrapper"
       isInSidebar={isInSidebar}
       hasStickyHead={hasStickyHead}
@@ -301,6 +300,7 @@ export const FlatTable = ({
       lastColRowSpanIndex={lastColRowSpanIndex}
       onKeyDown={handleKeyDown}
       {...rest}
+      ref={wrapperRef}
       data-component="flat-table-wrapper"
       title={title}
     >
@@ -312,9 +312,9 @@ export const FlatTable = ({
         data-role="flat-table-container"
       >
         <StyledFlatTable
-          ref={tableRef}
           data-component="flat-table"
           {...tableStylingProps}
+          ref={tableRef}
         >
           {caption ? <caption>{caption}</caption> : null}
           <StrictFlatTableProvider value={strictFlatTableValue}>

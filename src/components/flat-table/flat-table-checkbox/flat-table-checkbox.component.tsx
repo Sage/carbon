@@ -68,7 +68,6 @@ export const FlatTableCheckbox = ({
 
   return (
     <StyledFlatTableCheckbox
-      ref={ref}
       makeCellSticky={makeCellSticky}
       className={makeCellSticky ? "isSticky" : undefined}
       leftPosition={leftPosition}
@@ -78,6 +77,7 @@ export const FlatTableCheckbox = ({
         "data-element": dataElement,
         ...rest,
       })}
+      ref={ref}
       id={internalId.current}
     >
       {selectable && (

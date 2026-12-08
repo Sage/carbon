@@ -43,7 +43,7 @@ const examples: Example[] = [
         open={false}
         onClose={() => {}}
         popoverControl={(controlRef, props) => (
-          <button ref={controlRef} {...props}>
+          <button {...props} ref={controlRef}>
             Control
           </button>
         )}

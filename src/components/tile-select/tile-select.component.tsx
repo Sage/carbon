@@ -203,8 +203,8 @@ const TileSelect = React.forwardRef<HTMLInputElement, TileSelectProps>(
             value={value}
             disabled={disabled}
             id={id}
-            ref={ref}
             {...rest}
+            ref={ref}
           />
           <StyledTileSelect disabled={disabled} checked={checked}>
             <Box

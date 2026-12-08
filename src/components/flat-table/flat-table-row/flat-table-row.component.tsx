@@ -310,7 +310,6 @@ export const FlatTableRow = React.forwardRef<
           selected={selected}
           onClick={handleClick}
           firstCellIndex={firstCellIndex}
-          ref={assignRefs}
           lhsRowHeaderIndex={lhsRowHeaderIndex}
           rhsRowHeaderIndex={rhsRowHeaderIndex}
           colorTheme={colorTheme}
@@ -328,6 +327,7 @@ export const FlatTableRow = React.forwardRef<
           rowHeight={rowRef?.current?.offsetHeight}
           {...interactiveRowProps}
           {...rest}
+          ref={assignRefs}
           data-component="flat-table-row"
         >
           <FlatTableRowContext.Provider

@@ -65,8 +65,8 @@ const PopoverMenuWithState = ({
             label={size}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
           />
         )}
@@ -132,8 +132,8 @@ const PopoverMenuButtonsWithState = ({
         isButtonMenu
         popoverControl={(ref, props) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             size={size}
             onClick={() => setOpen((p) => !p)}
           >

@@ -63,7 +63,6 @@ export const FlatTableHeader = ({
 
   return (
     <StyledFlatTableHeader
-      ref={ref}
       leftPosition={leftPosition}
       rightPosition={rightPosition}
       makeCellSticky={makeCellSticky}
@@ -76,6 +75,7 @@ export const FlatTableHeader = ({
       py={py}
       px={px}
       {...rest}
+      ref={ref}
       data-component="flat-table-header"
       data-element={dataElement || "flat-table-header"}
       data-role={dataRole}

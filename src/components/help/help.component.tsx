@@ -111,7 +111,6 @@ export const Help = ({
       as={tagType}
       href={href}
       id={helpId}
-      ref={helpElement}
       onClick={() => {
         helpElement?.current?.focus();
       }}
@@ -131,6 +130,7 @@ export const Help = ({
       {...filterStyledSystemMarginProps(rest)}
       {...rest}
       {...tagComponent("help", rest)}
+      ref={helpElement}
     >
       {children ? (
         <Tooltip

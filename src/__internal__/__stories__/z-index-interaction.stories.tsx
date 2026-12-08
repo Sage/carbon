@@ -262,8 +262,8 @@ export const PopoverContainerInDialog: StoryObj = {
             <Button
               iconPosition="after"
               iconType="filter_new"
-              ref={ref}
               {...rest}
+              ref={ref}
             >
               Filter
             </Button>
@@ -313,8 +313,8 @@ export const DateInPopoverContainer: StoryObj = {
           <Button
             iconPosition="after"
             iconType="filter_new"
-            ref={ref}
             {...rest}
+            ref={ref}
           >
             Filter
           </Button>

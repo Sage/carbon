@@ -120,12 +120,12 @@ const CheckableInput = React.forwardRef(
               value={value}
               disabled={disabled}
               checked={checked}
-              ref={ref}
               aria-controls={combinedAriaControls || undefined}
               aria-describedby={combinedAriaDescribedBy}
               aria-invalid={error}
               required={fieldsetRequired || required}
               {...props}
+              ref={ref}
             />
             {children}
           </StyledCheckableInputWrapper>

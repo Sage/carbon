@@ -18,7 +18,7 @@ const renderSelectList = ({
       onSelect={onSelect}
       onClose={onClose}
       popoverControl={(ref, controlProps) => (
-        <input aria-label="Select options" ref={ref} {...controlProps} />
+        <input aria-label="Select options" {...controlProps} ref={ref} />
       )}
       {...props}
     >
@@ -37,7 +37,7 @@ const dynamicList = (
     onSelect={() => {}}
     onClose={() => {}}
     popoverControl={(ref, controlProps) => (
-      <input aria-label="Select options" ref={ref} {...controlProps} />
+      <input aria-label="Select options" {...controlProps} ref={ref} />
     )}
   >
     {children}
@@ -238,7 +238,7 @@ test("preserves Option keys when object-valued options are reordered", () => {
       onSelect={() => {}}
       onClose={() => {}}
       popoverControl={(ref, controlProps) => (
-        <input aria-label="Select options" ref={ref} {...controlProps} />
+        <input aria-label="Select options" {...controlProps} ref={ref} />
       )}
     >
       {renderOptions(true)}

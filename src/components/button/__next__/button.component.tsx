@@ -282,7 +282,6 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(
         name={name}
         $noWrap={noWrap}
         onClick={handleClick}
-        ref={setForwardedRef}
         $size={computedSize}
         $variant={computedVariant}
         $variantType={computedVariantType}
@@ -290,6 +289,7 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(
         {...propsForLink}
         {...tagComponent("button", rest)}
         {...rest}
+        ref={setForwardedRef}
         $align={align}
         data-align={align}
       >

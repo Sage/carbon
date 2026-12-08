@@ -336,11 +336,11 @@ export const Accordion = React.forwardRef<
             onClick={toggleAccordion}
             onKeyDown={handleKeyDown}
             tabIndex={0}
-            ref={ref}
             role="button"
             $size={standardSize}
             $iconAlign={iconAlign}
             {...headerSpacing}
+            ref={ref}
           >
             {renderIcon()}
             <StyledAccordionTitleWrapper>

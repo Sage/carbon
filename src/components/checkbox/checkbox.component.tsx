@@ -214,7 +214,6 @@ export const Checkbox = React.forwardRef(
         required={contextRequired || required}
         showRequiredAsterisk={required}
         checked={checked}
-        ref={setInputRef}
         autoFocus={autoFocus}
         size={actualSize}
         error={actualError}
@@ -223,6 +222,7 @@ export const Checkbox = React.forwardRef(
         aria-checked={indeterminate ? "mixed" : checked}
         {...(!inline && { progressiveDisclosure })}
         {...rest}
+        ref={setInputRef}
       >
         <CheckboxSvg indeterminate={isIndeterminate} />
       </CheckableInput>
