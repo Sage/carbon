@@ -289,16 +289,21 @@ test.describe("Tooltip component", () => {
         />,
       );
 
-      const buttonRect = await page
-        .getByRole("button")
-        .evaluate((element) => element.getBoundingClientRect());
+      await page.evaluate(() => document.fonts.ready);
 
       const element = getDataElementByValue(page, "tooltip");
-      await assertCssValueIsApproximately(
-        element,
-        "left",
-        buttonRect.left + buttonRect.width + offset,
-      );
+      await expect
+        .poll(async () => {
+          const buttonRect = await page
+            .getByRole("button")
+            .evaluate((button) => button.getBoundingClientRect());
+          const left = await element.evaluate((tooltip) =>
+            parseInt(getComputedStyle(tooltip).left, 10),
+          );
+
+          return Math.abs(left - buttonRect.right - offset);
+        })
+        .toBeLessThanOrEqual(2);
     });
   });
 

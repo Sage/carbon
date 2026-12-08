@@ -78,8 +78,10 @@ export interface DateInputProps
   /** The current date string */
   value: string;
   /**
-   * Pass any props that match the DayPickerProps interface to override default behaviors
-   * See [DayPickerProps](https://daypicker.dev/api/type-aliases/DayPickerProps) for a full list of available props
+   * Advanced DayPicker configuration. The calendar defaults to the locale from I18nProvider;
+   * `locale` overrides calendar date labels, month names, weekday headings, and the default week start.
+   * Input formatting and Carbon translations still use I18nProvider. `disabled` is combined with
+   * `minDate` and `maxDate`. `onDayClick` replaces the built-in selection and picker-closing behavior.
    * */
   pickerProps?: PickerProps;
   /**
@@ -175,7 +177,9 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     ref,
   ) => {
     const wrapperRef = useRef<HTMLDivElement>(null);
-    const parentRef = useRef<HTMLElement | null>(null);
+    const [inputContainer, setInputContainer] = useState<HTMLElement | null>(
+      null,
+    );
     const internalInputRef = useRef<HTMLInputElement | null>(null);
     const datePickerTriggerRef = useRef<HTMLButtonElement>(null);
     const alreadyFocused = useRef(false);
@@ -362,7 +366,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     const assignInput = useCallback(
       (inputElement: HTMLInputElement) => {
         internalInputRef.current = inputElement;
-        parentRef.current = inputElement?.parentElement;
+        setInputContainer(inputElement?.parentElement ?? null);
 
         if (ref) {
           if (typeof ref === "function") {
@@ -450,7 +454,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
         />
         <DatePicker
           disablePortal={disablePortal}
-          inputContainerRef={parentRef}
+          inputContainer={inputContainer}
           datePickerTriggerRef={datePickerTriggerRef}
           dayPickerProps={pickerProps}
           selectedDate={selectedDate}

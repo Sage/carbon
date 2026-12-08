@@ -19,9 +19,6 @@ import {
 } from "../../components/action-popover";
 import { Menu, MenuItem } from "../../components/menu";
 import MultiActionButton from "../../components/multi-action-button";
-import Link from "../../components/link";
-import { DraggableContainer, DraggableItem } from "../../components/draggable";
-import { Checkbox } from "../../components/checkbox";
 import Form from "../../components/form";
 import {
   FlatTable,
@@ -293,94 +290,6 @@ export const PopoverContainerInDialog: StoryObj = {
     const popover = await screen.findByRole("dialog", { name: /filter/i });
     await waitFor(async () => {
       await expect(popover).toBeVisible();
-    });
-  },
-  decorators: [
-    (StoryToRender) => (
-      <DefaultDecorator>
-        <StoryToRender />
-      </DefaultDecorator>
-    ),
-  ],
-};
-
-export const ComplexPopoverContainer: StoryObj = {
-  render: () => (
-    <Box height={330}>
-      <PopoverContainer title="Popover Container Title" open>
-        <Link href="#example">This is example link text</Link>
-        <Box p="25px 0 15px 0">
-          <Button>Small</Button>
-          <Button ml={2}>Compact</Button>
-        </Box>
-        <Box mt="4px" mb="4px">
-          <Select
-            name="simple"
-            id="simple"
-            label="color"
-            labelInline
-            value=""
-            onChange={() => {}}
-          >
-            <Option text="Amber" value="1" />
-            <Option text="Black" value="2" />
-            <Option text="Blue" value="3" />
-            <Option text="Brown" value="4" />
-            <Option text="Green" value="5" />
-            <Option text="Orange" value="6" />
-            <Option text="Pink" value="7" />
-            <Option text="Purple" value="8" />
-            <Option text="Red" value="9" />
-            <Option text="White" value="10" />
-            <Option text="Yellow" value="11" />
-          </Select>
-        </Box>
-        <DraggableContainer>
-          <DraggableItem key="1" id={1}>
-            <Checkbox
-              name="one"
-              label="Draggable Label One"
-              checked
-              onChange={() => {}}
-            />
-          </DraggableItem>
-          <DraggableItem key="2" id={2}>
-            <Checkbox
-              name="two"
-              label="Draggable Label Two"
-              checked
-              onChange={() => {}}
-            />
-          </DraggableItem>
-          <DraggableItem key="3" id={3}>
-            <Checkbox
-              name="three"
-              label="Draggable Label Three"
-              checked
-              onChange={() => {}}
-            />
-          </DraggableItem>
-          <DraggableItem key="4" id={4}>
-            <Checkbox
-              name="four"
-              label="Draggable Label Four"
-              checked
-              onChange={() => {}}
-            />
-          </DraggableItem>
-        </DraggableContainer>
-      </PopoverContainer>
-    </Box>
-  ),
-  play: async () => {
-    if (!allowInteractions()) return;
-
-    const select = await screen.findByRole("combobox", { name: /color/i });
-    await userEvent.click(select);
-
-    const option = await screen.findByRole("option", { name: /amber/i });
-    await waitFor(async () => {
-      await expect(option).toBeVisible();
     });
   },
   decorators: [

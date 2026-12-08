@@ -14,15 +14,15 @@ jobs:
   chromatic:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           check-latest: true
-      - name: Update npm to 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: Update npm to 11.21.3
+        run: npm install -g npm@11.21.3
       - run: npm ci
       - name: Run chromatic
         run: npx chromatic --project-token ${{ secrets.CHROMATIC_PROJECT_TOKEN }} --only-changed --exit-once-uploaded

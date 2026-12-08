@@ -1,5 +1,11 @@
 import React, { useRef, useState } from "react";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  act,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemPadding } from "../../__spec_helper__/__internal__/test-utils";
 
@@ -21,6 +27,10 @@ import TokensWrapper from "../tokens-wrapper";
 import I18nProvider from "../i18n-provider";
 import { TableBodyContext } from "../table/__internal__/contexts";
 import MenuContext from "../menu/__internal__/menu.context";
+import CarbonProvider from "../carbon-provider";
+import Dialog from "../dialog";
+import Toast from "../toast";
+import TopModalContext from "../carbon-provider/__internal__/top-modal.context";
 
 jest.mock("../../hooks/useMediaQuery");
 jest.mock("../global-header/__internal__/global-header.context", () => {
@@ -157,6 +167,21 @@ describe("open button", () => {
     const openButton = screen.getByRole("button");
     expect(openButton).toHaveAttribute("aria-expanded", "false");
   });
+});
+
+test("positions the popover relative to the open button when rendered controlled with open set to true on mount", async () => {
+  render(
+    <PopoverContainer open title="Title">
+      Content
+    </PopoverContainer>,
+  );
+
+  await waitFor(() =>
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "data-floating-placement",
+      "bottom-start",
+    ),
+  );
 });
 
 test("popup has a title when title prop is passed", () => {
@@ -579,6 +604,230 @@ describe("closing the popup", () => {
     });
   });
 
+  it("consumes the Escape keyup that dismissed it and allows the next Escape to reach its parent", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    await user.keyboard("{Escape}");
+
+    expect(opener).toHaveFocus();
+    expect(onParentKeyUp).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
+  describe.each([false, true])(
+    "Escape ownership (controlled=%s)",
+    (controlled) => {
+      it.each(["Toast", "Dialog"])(
+        "leaves the popover and focus alone when a sibling %s owns Escape",
+        async (overlay) => {
+          const user = userEvent.setup({
+            advanceTimers: jest.advanceTimersByTime,
+          });
+          const onClose = jest.fn();
+          const onDismiss = jest.fn();
+          const Example = ({ overlayOpen = false }) => (
+            <CarbonProvider>
+              <PopoverContainer
+                {...(controlled && { open: true })}
+                onClose={onClose}
+              >
+                <input aria-label="Popover field" />
+              </PopoverContainer>
+              {overlay === "Toast" ? (
+                <Toast open={overlayOpen} onDismiss={onDismiss}>
+                  <button>Overlay action</button>
+                </Toast>
+              ) : (
+                <Dialog
+                  open={overlayOpen}
+                  title="Sibling dialog"
+                  onCancel={onDismiss}
+                >
+                  <button>Overlay action</button>
+                </Dialog>
+              )}
+            </CarbonProvider>
+          );
+          const { rerender } = render(<Example />);
+          const opener = screen.getByRole("button", { name: "Actions" });
+          if (!controlled) await user.click(opener);
+
+          rerender(<Example overlayOpen />);
+          const overlayAction = screen.getByRole("button", {
+            name: "Overlay action",
+          });
+          act(() => {
+            jest.runOnlyPendingTimers();
+          });
+          act(() => {
+            overlayAction.focus();
+          });
+
+          await user.keyboard("{Escape>}");
+
+          expect(onClose).not.toHaveBeenCalled();
+          expect(opener).toHaveAttribute("aria-expanded", "true");
+          expect(overlayAction).toHaveFocus();
+          expect(onDismiss).not.toHaveBeenCalled();
+
+          await user.keyboard("{/Escape}");
+
+          expect(onDismiss).toHaveBeenCalledTimes(1);
+          expect(onClose).not.toHaveBeenCalled();
+          expect(overlayAction).toHaveFocus();
+        },
+      );
+    },
+  );
+
+  describe.each([false, true])(
+    "custom trigger without a ref (controlled=%s)",
+    (controlled) => {
+      it.each([false, true])(
+        "dismisses the popover inside a Dialog with disableEscKey=%s",
+        async (disableEscKey) => {
+          const user = userEvent.setup({
+            advanceTimers: jest.advanceTimersByTime,
+          });
+          const onClose = jest.fn();
+          const onCancel = jest.fn();
+          const Example = () => {
+            const [open, setOpen] = React.useState(false);
+            return (
+              <CarbonProvider>
+                <Dialog
+                  open
+                  title="Parent dialog"
+                  onCancel={onCancel}
+                  disableEscKey={disableEscKey}
+                >
+                  <PopoverContainer
+                    title="Inner popover"
+                    {...(controlled && { open, onOpen: () => setOpen(true) })}
+                    onClose={() => {
+                      onClose();
+                      setOpen(false);
+                    }}
+                    renderOpenComponent={({
+                      onClick,
+                      "aria-expanded": expanded,
+                    }) => (
+                      <button onClick={onClick} aria-expanded={expanded}>
+                        Custom trigger
+                      </button>
+                    )}
+                  >
+                    <input aria-label="Popover field" />
+                  </PopoverContainer>
+                </Dialog>
+              </CarbonProvider>
+            );
+          };
+          render(<Example />);
+          const opener = screen.getByRole("button", { name: "Custom trigger" });
+          await user.click(opener);
+          const field = screen.getByRole("textbox", { name: "Popover field" });
+          await user.click(field);
+
+          fireEvent.keyDown(field, { key: "Escape" });
+          fireEvent.keyUp(field, { key: "Escape" });
+
+          expect(onClose).toHaveBeenCalledTimes(1);
+          expect(opener).toHaveAttribute("aria-expanded", "false");
+          expect(onCancel).not.toHaveBeenCalled();
+          await waitFor(() =>
+            expect(
+              screen.queryByRole("dialog", { name: "Inner popover" }),
+            ).not.toBeInTheDocument(),
+          );
+          // Restore focus explicitly: this renderer deliberately does not supply a
+          // ref for the component's optional focus restoration.
+          act(() => opener.focus());
+          fireEvent.keyDown(opener, { key: "Escape" });
+          fireEvent.keyUp(opener, { key: "Escape" });
+          expect(onCancel).toHaveBeenCalledTimes(disableEscKey ? 0 : 1);
+        },
+      );
+    },
+  );
+
+  it("allows the Escape release through when another modal takes ownership after keydown", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const onParentKeyUp = jest.fn();
+    const Example = ({
+      topModal = null,
+    }: {
+      topModal?: HTMLElement | null;
+    }) => (
+      <TopModalContext.Provider value={{ topModal }}>
+        <div onKeyUp={onParentKeyUp} role="presentation">
+          <PopoverContainer>Content</PopoverContainer>
+        </div>
+      </TopModalContext.Provider>
+    );
+    const { rerender } = render(<Example />);
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    fireEvent.keyDown(opener, { key: "Escape" });
+    expect(opener).toHaveFocus();
+
+    rerender(<Example topModal={document.createElement("div")} />);
+    fireEvent.keyUp(opener, { key: "Escape" });
+
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a held Escape press from reaching its parent after the popover closes", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    fireEvent.keyDown(opener, { key: "Escape" });
+    fireEvent.keyDown(opener, { key: "Escape", repeat: true });
+    fireEvent.keyUp(opener, { key: "Escape" });
+
+    expect(onParentKeyUp).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not consume unrelated keyup events while an Escape release is pending", async () => {
+    const onParentKeyUp = jest.fn();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    render(
+      <div onKeyUp={onParentKeyUp} role="presentation">
+        <PopoverContainer>Content</PopoverContainer>
+      </div>,
+    );
+    const opener = screen.getByRole("button", { name: "Actions" });
+    await user.click(opener);
+
+    fireEvent.keyDown(opener, { key: "Escape" });
+    fireEvent.keyUp(opener, { key: "Enter" });
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyUp(opener, { key: "Escape" });
+    expect(onParentKeyUp).toHaveBeenCalledTimes(1);
+  });
+
   it("closes popup when outside content is clicked", async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     render(
@@ -728,6 +977,11 @@ describe("closing the popup", () => {
     );
 
     await user.click(screen.getByRole("button"));
+    await waitFor(() =>
+      expect(screen.getByRole("dialog")).toHaveAttribute(
+        "data-floating-placement",
+      ),
+    );
 
     // open select list
     await user.click(await screen.findByRole("combobox"));
@@ -905,6 +1159,11 @@ test("if only the open trigger is the only focusable element on screen, when the
 
   const openButton = screen.getByRole("button", { name: "Actions" });
   await user.click(openButton);
+  await waitFor(() =>
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "data-floating-placement",
+    ),
+  );
   await user.tab(); // tab to close icon
   await user.tab(); // tab back out of content to the opening trigger element
 
@@ -1073,6 +1332,11 @@ test("focuses the trigger when there's no other focusable elements and RadioButt
 
   const openButton = screen.getByRole("button");
   await user.click(openButton);
+  await waitFor(() =>
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "data-floating-placement",
+    ),
+  );
   await user.tab(); // tab to close icon
   await user.tab(); // tab to RadioButtonGroup
   await user.tab();
@@ -1367,6 +1631,10 @@ describe("when rendered as a list item of a Menu", () => {
     await user.click(screen.getByRole("button", { name: "Notifications" }));
     await user.click(await screen.findByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: "Black" }));
+    // let the asynchronous repositioning of the popovers flush
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(screen.getByRole("dialog")).toBeVisible();
     expect(onClose).not.toHaveBeenCalled();

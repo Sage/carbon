@@ -1,4 +1,4 @@
-import { flip, offset } from "@floating-ui/dom";
+import { flip, offset } from "@floating-ui/react-dom";
 import React, { useCallback, useRef, useState } from "react";
 
 import Popover from "../../../../__internal__/popover";
@@ -6,6 +6,7 @@ import guid from "../../../../__internal__/utils/helpers/guid";
 import Logger from "../../../../__internal__/utils/logger";
 import StyledDatePickerDialog, {
   DatePickerDescription,
+  DatePickerFooter,
 } from "./date-picker.style";
 import Calendar from "../calendar/calendar.component";
 import CalendarCloseButton from "../calendar/calendar-close-button.component";
@@ -28,7 +29,7 @@ const pickerPopoverMiddleware = [
 let deprecateDisablePortalWarnTriggered = false;
 
 export const DatePicker = ({
-  inputContainerRef,
+  inputContainer,
   datePickerTriggerRef,
   minDate,
   maxDate,
@@ -57,11 +58,12 @@ export const DatePicker = ({
     datePickerDialogAriaLabel,
     datePickerDescription,
     closeButtonLabel,
+    dayPickerLocale,
     localize,
     weekStartsOn,
     weekdaysLong,
     weekdaysShort,
-  } = useDatePickerLocale();
+  } = useDatePickerLocale(dayPickerProps?.locale);
 
   const pickerRef = useRef<HTMLDivElement>(null);
   const [{ monthSelectId, yearSelectId, pickerDescriptionId }] = useState(
@@ -73,10 +75,10 @@ export const DatePicker = ({
   );
 
   const closePickerAndRestoreFocus = useCallback(() => {
-    const input = inputContainerRef.current?.querySelector("input");
+    const input = inputContainer?.querySelector("input");
     (datePickerTriggerRef?.current || input)?.focus();
     onRequestPickerClose();
-  }, [datePickerTriggerRef, inputContainerRef, onRequestPickerClose]);
+  }, [datePickerTriggerRef, inputContainer, onRequestPickerClose]);
 
   const handleDayClick = (
     date?: Date,
@@ -138,7 +140,7 @@ export const DatePicker = ({
   return (
     <Popover
       placement="bottom-start"
-      reference={inputContainerRef}
+      reference={inputContainer}
       middleware={pickerPopoverMiddleware}
       disablePortal={disablePortal}
       disableBackgroundUI={isInTable}
@@ -187,14 +189,17 @@ export const DatePicker = ({
           minDate={minDate}
           maxDate={maxDate}
           weekStartsOn={weekStartsOn}
+          locale={dayPickerLocale}
           weekdaysLong={weekdaysLong}
           weekdaysShort={weekdaysShort}
           setFocusedMonth={setFocusedMonth}
           onDayClick={handleDayClick}
         />
-        <CalendarCloseButton onClick={closePickerAndRestoreFocus}>
-          {closeButtonLabel}
-        </CalendarCloseButton>
+        <DatePickerFooter>
+          <CalendarCloseButton onClick={closePickerAndRestoreFocus}>
+            {closeButtonLabel}
+          </CalendarCloseButton>
+        </DatePickerFooter>
       </StyledDatePickerDialog>
     </Popover>
   );

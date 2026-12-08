@@ -13,7 +13,7 @@ import React, {
 } from "react";
 import { PaddingProps } from "styled-system";
 import { CSSTransition } from "react-transition-group";
-import { flip, offset, shift } from "@floating-ui/dom";
+import { flip, offset, shift } from "@floating-ui/react-dom";
 
 import useMediaQuery from "../../hooks/useMediaQuery";
 import {
@@ -31,6 +31,7 @@ import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener"
 import Events from "../../__internal__/utils/helpers/events";
 import FocusTrap from "../../__internal__/focus-trap";
 import ModalContext from "../../__internal__/modal/modal.context";
+import TopModalContext from "../carbon-provider/__internal__/top-modal.context";
 import useFocusPortalContent, {
   nextElementToFocus,
 } from "../../hooks/__internal__/useFocusPortalContent";
@@ -288,6 +289,7 @@ export const PopoverContainer = forwardRef<
     const [isOpenInternal, setIsOpenInternal] = useState(false);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const openButtonRef = useRef<HTMLButtonElement>(null);
+    const handledEscapeRef = useRef(false);
     const [popoverReference, setPopoverReference] =
       useState<HTMLElement | null>(null);
     const [markerElement, setMarkerElement] =
@@ -304,6 +306,11 @@ export const PopoverContainer = forwardRef<
       : undefined;
     const { inMenu, inMenuItem } = useContext(MenuContext);
     const isMenuListItem = !!inMenu && !inMenuItem;
+    const { topModal } = useContext(TopModalContext);
+    const ownsEscape = useCallback(
+      () => !topModal || topModal.contains(popoverReference),
+      [topModal, popoverReference],
+    );
     const locale = useLocale();
     const isOpen = isControlled ? open : isOpenInternal;
     // as a menu list item, the open component's own root elements are the ones
@@ -358,13 +365,32 @@ export const PopoverContainer = forwardRef<
           },
         );
 
-        if (!eventIsFromSelectInput && isOpen && Events.isEscKey(ev)) {
+        if (
+          !eventIsFromSelectInput &&
+          isOpen &&
+          Events.isEscKey(ev) &&
+          ownsEscape()
+        ) {
+          handledEscapeRef.current = true;
           closePopover(ev);
           openButtonRef.current?.focus({ preventScroll: true });
         }
       },
-      [closePopover, isOpen],
+      [closePopover, isOpen, ownsEscape],
     );
+
+    const handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
+    };
+
+    const handleKeyUpCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (handledEscapeRef.current && Events.isEscKey(ev)) {
+        handledEscapeRef.current = false;
+        // Modal dismissal runs on keyup. The popover already handled this
+        // press on keydown and moved focus back to its trigger.
+        if (ownsEscape()) ev.stopPropagation();
+      }
+    };
 
     useEffect(() => {
       document.addEventListener("keydown", handleEscKey);
@@ -632,7 +658,7 @@ export const PopoverContainer = forwardRef<
         }
       >
         <Popover
-          reference={{ current: reference }}
+          reference={reference}
           placement={getPlacement()}
           popoverStrategy={
             disableAnimation || reduceMotion ? "fixed" : "absolute"
@@ -667,6 +693,8 @@ export const PopoverContainer = forwardRef<
     return (
       <PopoverContainerWrapperStyle
         onMouseDown={handleClick}
+        onKeyDownCapture={handleKeyDownCapture}
+        onKeyUpCapture={handleKeyUpCapture}
         $hasFullWidth={hasFullWidth}
         {...tagComponent("popover-container", rest)}
       >

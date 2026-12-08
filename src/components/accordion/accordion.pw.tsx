@@ -4,6 +4,7 @@ import { checkAccessibility } from "../../../playwright/support/helper";
 
 import {
   AccordionComponent,
+  AccordionWithCustomButton,
   AccordionWithSplitButton,
 } from "./components.test-pw";
 
@@ -114,6 +115,41 @@ test.describe("Simple Variant", () => {
     const scrollPosition = await page.evaluate(() => window.scrollY);
     expect(scrollPosition).toBe(0);
   });
+});
+
+test("should support keyboard interaction with a custom button", async ({
+  mount,
+  page,
+}) => {
+  await mount(<AccordionWithCustomButton />);
+
+  const accordionButton = page.getByRole("button", { name: "Title" });
+
+  await accordionButton.press("Enter");
+
+  await expect(accordionButton).toHaveAttribute("aria-expanded", "true");
+
+  const content = page.getByText("Content");
+  await expect(content).toBeVisible();
+});
+
+test("should support Space key with a custom button and not trigger scroll", async ({
+  mount,
+  page,
+}) => {
+  await mount(<AccordionWithCustomButton />);
+
+  const accordionButton = page.getByRole("button", { name: "Title" });
+
+  await accordionButton.press("Space");
+
+  await expect(accordionButton).toHaveAttribute("aria-expanded", "true");
+
+  const content = page.getByText("Content");
+  await expect(content).toBeVisible();
+
+  const scrollPosition = await page.evaluate(() => window.scrollY);
+  expect(scrollPosition).toBe(0);
 });
 
 test.describe("Accessibility tests for Accordion", () => {

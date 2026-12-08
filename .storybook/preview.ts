@@ -102,6 +102,24 @@ const customViewports = {
 };
 
 const parameters = {
+  options: {
+    storySort: (first = { title: "" }, second = { title: "" }) => {
+      const referenceSections = [
+        "Documentation",
+        "Contributing",
+        "Getting Started",
+        "Internals",
+        "Popover Menu",
+        "Deprecated",
+      ];
+      const sectionRank = (title = "") => {
+        const section = title.split("/")[0];
+        if (section === "Experimental") return 1;
+        return referenceSections.includes(section) ? 2 : 0;
+      };
+      return sectionRank(first.title) - sectionRank(second.title);
+    },
+  },
   docs: {
     canvas: { layout: "padded" },
     theme: sageStorybookTheme,
@@ -127,7 +145,25 @@ const parameters = {
   viewMode: import.meta.env.STORYBOOK_VIEW_MODE,
 };
 
+const isModernisationEnabled =
+  import.meta.env.STORYBOOK_ENABLE_MODERNISATION === "true";
+
 const globalTypes = {
+  ...(isModernisationEnabled && {
+    modernisation: {
+      name: "Modernisation",
+      description: "Apply modernisation token overrides to story content",
+      toolbar: {
+        title: "Modernisation",
+        icon: "paintbrush",
+        dynamicTitle: true,
+        items: [
+          { value: "off", title: "Modernisation: Off" },
+          { value: "on", title: "Modernisation: On" },
+        ],
+      },
+    },
+  }),
   locale: {
     name: "Locale",
     description: "Internationalization locale",
@@ -170,6 +206,7 @@ const loaders =
     : [];
 
 const preview: Preview = {
+  initialGlobals: { modernisation: "off" },
   parameters,
   decorators,
   argTypesEnhancers: [deprecatedJsDocArgTypesEnhancer],
