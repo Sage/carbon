@@ -176,7 +176,6 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
       dragAndDrop,
       announcements,
       currentFiles,
-      fileCount,
       currentFilesProgressSummary,
       currentFilesErrorSummary,
       previouslyUploadedFiles,
@@ -436,14 +435,12 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
                 </StyledFileInputDropZone>
               )}
               {!validationMessagePositionTop && validation}
+              {multiple && currentStatuses.length === 0 && (
+                <Typography m="var(--global-space-none)">
+                  {currentFiles(0)}
+                </Typography>
+              )}
             </Box>
-            {multiple && (
-              <Typography m="var(--global-space-none)">
-                {currentStatusCounts.uploadingCount > 0
-                  ? fileCount.uploading(currentStatusCounts.uploadingCount)
-                  : fileCount.uploaded(currentStatusCounts.completedCount)}
-              </Typography>
-            )}
             {hasFiles && (
               <StyledFileStatusLists
                 ref={statusListRef}

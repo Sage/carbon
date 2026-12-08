@@ -118,12 +118,6 @@ const enGB: Locale & { dataGrid: NonNullable<Locale["dataGrid"]> } = {
     requiredDescription: () => "This field is required.",
     currentFiles: (count) =>
       count === 1 ? `Current file (${count})` : `Current files (${count})`,
-    fileCount: {
-      uploading: (count) =>
-        `${count} ${count === 1 ? "file" : "files"} uploading`,
-      uploaded: (count) =>
-        `${count} ${count === 1 ? "file" : "files"} uploaded`,
-    },
     currentFilesProgressSummary: ({
       totalCount,
       uploadingCount,
