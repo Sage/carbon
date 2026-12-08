@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useContext } from "react";
 import InputContainer from "./input.style";
-import combineRefs from "../utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import SelectTextboxContext from "../../components/select/__internal__/select-textbox/__internal__/select-textbox.context";
 
 export interface InputProps
@@ -108,7 +108,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const localRef = useRef<HTMLInputElement>(null);
-    const combinedRef = combineRefs(ref, localRef);
+    const combinedRef = useCombinedRefs(ref, localRef);
     const { selectType } = useContext(SelectTextboxContext);
 
     useEffect(() => {

@@ -973,3 +973,27 @@ describe("parseValueUnit", () => {
     );
   });
 });
+
+test("keeps its input behaviour registered and consumer ref attached after rerendering", () => {
+  const frame = jest
+    .spyOn(window, "requestAnimationFrame")
+    .mockImplementation((callback: FrameRequestCallback) => {
+      callback(0);
+      return 0;
+    });
+  try {
+    const ref = jest.fn<void, [HTMLTextAreaElement | null]>();
+    const example = () => (
+      <Textarea ref={ref} label="Message" value="" onChange={() => {}} />
+    );
+    const { rerender } = render(example());
+    const textarea = screen.getByRole("textbox");
+    const calls = ref.mock.calls.length;
+    rerender(example());
+    fireEvent.mouseDown(screen.getByRole("presentation"));
+    expect(textarea).toHaveFocus();
+    expect(ref).toHaveBeenCalledTimes(calls);
+  } finally {
+    frame.mockRestore();
+  }
+});

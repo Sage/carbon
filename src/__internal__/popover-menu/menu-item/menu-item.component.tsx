@@ -280,7 +280,6 @@ const ButtonMenuItem = ({
 
   return (
     <StyledMenuItem
-      ref={attachTrigger}
       id={itemId}
       data-component={`popover-${isSubmenu ? "submenu" : "menu"}-item`}
       className={`popover-menu-item${isDisabled ? "-disabled" : ""}`}
@@ -291,6 +290,7 @@ const ButtonMenuItem = ({
       $disabled={isDisabled}
       $isButtonMenu={isButtonMenu}
       {...rest}
+      ref={attachTrigger}
       aria-describedby={resolvedAriaDescribedBy || undefined}
     >
       <MenuItemContext.Provider value={{ isDisabled: !!isDisabled }}>
