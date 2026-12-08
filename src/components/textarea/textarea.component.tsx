@@ -540,7 +540,6 @@ export const Textarea = React.forwardRef(
               autoFocus={autoFocus}
               name={name}
               value={value}
-              ref={callbackRef}
               onChange={onChange}
               onFocus={handleFocus}
               onBlur={handleBlur}
@@ -560,6 +559,7 @@ export const Textarea = React.forwardRef(
               $readOnly={readOnly}
               $resize={resize}
               $size={actualSize}
+              ref={callbackRef}
             />
             {inputIcon && (
               <TextareaIconWrapper

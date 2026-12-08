@@ -41,11 +41,11 @@ export const Crumb = React.forwardRef<HTMLAnchorElement, CrumbProps>(
       return (
         <li>
           <StyledCrumbCurrent
-            ref={ref}
             aria-current="page"
             $inverse={inverse}
             {...rest}
             {...tagComponent("crumb", rest)}
+            ref={ref}
           >
             {children}
           </StyledCrumbCurrent>
@@ -56,12 +56,12 @@ export const Crumb = React.forwardRef<HTMLAnchorElement, CrumbProps>(
     return (
       <li>
         <Link
-          ref={ref}
           inverse={inverse}
           href={href}
           onClick={onClick}
           {...rest}
           {...tagComponent("crumb", rest)}
+          ref={ref}
         >
           {children}
         </Link>

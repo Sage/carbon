@@ -552,7 +552,6 @@ export const SimpleSelect = React.forwardRef<
             <RefComposer refs={[assignInput, controlRef]}>
               {(combinedRef) => (
                 <SelectTextbox
-                  ref={combinedRef}
                   containerRef={setContainerElement}
                   ariaLabel={ariaLabel}
                   ariaLabelledby={ariaLabelledby}
@@ -563,6 +562,7 @@ export const SimpleSelect = React.forwardRef<
                   selectType="simple"
                   {...getTextboxProps()}
                   {...controlProps}
+                  ref={combinedRef}
                   inputWidth={mappedInputWidth}
                   validationMessagePositionTop={validationMessagePositionTop}
                   onChange={() => {}}

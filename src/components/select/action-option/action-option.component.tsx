@@ -10,7 +10,7 @@ export type ActionOptionProps = OptionProps;
  * `onClick` callback runs without changing the selected value.
  */
 const ActionOption = React.forwardRef<HTMLLIElement, ActionOptionProps>(
-  (props, ref) => <StyledActionOption ref={ref} {...props} />,
+  (props, ref) => <StyledActionOption {...props} ref={ref} />,
 );
 
 ActionOption.displayName = "ActionOption";

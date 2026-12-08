@@ -389,7 +389,6 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
 
     return (
       <StyledDateInput
-        ref={wrapperRef}
         role="presentation"
         size={actualSize}
         labelInline={labelInline}
@@ -401,6 +400,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           "data-element": dataElement,
           "data-role": dataRole,
         })}
+        ref={wrapperRef}
         className={`date date-${variant}`}
       >
         <TextInput

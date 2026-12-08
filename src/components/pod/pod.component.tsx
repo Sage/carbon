@@ -145,9 +145,9 @@ const Pod = React.forwardRef<HTMLDivElement, PodProps>(
         alignTitle={alignTitle}
         internalEditButton={internalEditButton}
         height={typeof height === "number" ? `${height}px` : height}
-        ref={ref}
         {...rest}
         {...tagComponent("pod", rest)}
+        ref={ref}
       >
         <StyledBlock
           data-element="block"

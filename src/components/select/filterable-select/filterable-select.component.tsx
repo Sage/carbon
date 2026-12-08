@@ -684,7 +684,6 @@ export const FilterableSelect = React.forwardRef<
       >
         <div ref={containerRef}>
           <SelectTextbox
-            ref={assignInput}
             activeDescendantId={activeDescendantId}
             ariaLabel={ariaLabel}
             ariaLabelledby={ariaLabelledby}
@@ -693,6 +692,7 @@ export const FilterableSelect = React.forwardRef<
             isOpen={isOpen}
             selectType="filterable"
             {...getTextboxProps()}
+            ref={assignInput}
             onChange={handleTextboxChange}
             value={textValue}
           />

@@ -66,9 +66,9 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         {...rest}
         aria-label={ariaLabelValue}
         onClick={handleClick}
-        ref={setRefs}
         disabled={disabled}
         {...tagComponent(rest["data-component"] ?? "icon-button", rest)}
+        ref={setRefs}
       >
         <TooltipProvider
           disabled={disabled}

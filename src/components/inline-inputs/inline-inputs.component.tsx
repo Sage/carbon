@@ -124,10 +124,10 @@ const InlineInputs = ({
       gutter={gutter}
       labelWidth={labelWidth}
       labelInline={inlineLabel}
-      ref={ref}
       role="group"
       {...marginProps}
       {...tagComponent("inline-inputs", rest)}
+      ref={ref}
     >
       {renderLabel()}
       <StyledContentContainer

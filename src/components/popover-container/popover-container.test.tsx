@@ -1377,9 +1377,9 @@ test("should call the exposed `focusButton` method and focus the legacy open but
           }) => (
             <LegacyButton
               type="button"
-              ref={ref}
               aria-haspopup={ariaHasPopup}
               {...rest}
+              ref={ref}
             >
               Legacy Button
             </LegacyButton>
@@ -1411,9 +1411,9 @@ test("should focus the legacy open button when the close button is clicked", asy
       }) => (
         <LegacyButton
           type="button"
-          ref={ref}
           aria-haspopup={ariaHasPopup}
           {...rest}
+          ref={ref}
         >
           Legacy Button
         </LegacyButton>
@@ -1441,9 +1441,9 @@ test("should focus the legacy open button when the user tabs until the popover c
       }) => (
         <LegacyButton
           type="button"
-          ref={ref}
           aria-haspopup={ariaHasPopup}
           {...rest}
+          ref={ref}
         >
           Legacy Button
         </LegacyButton>

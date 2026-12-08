@@ -194,12 +194,12 @@ const Fieldset = ({
   if (applyNewValidation) {
     return (
       <StyledFieldset
-        ref={setRef}
         data-component="fieldset"
         id={uniqueId}
         aria-describedby={combinedAriaDescribedBy || undefined}
         {...rest}
         {...marginProps}
+        ref={setRef}
       >
         {legend && (
           <StyledLegend
@@ -239,12 +239,12 @@ const Fieldset = ({
   return (
     <InputGroupBehaviour blockGroupBehaviour={blockGroupBehaviour}>
       <StyledFieldset
-        ref={setRef}
         data-component="fieldset"
         id={uniqueId}
         aria-describedby={ariaDescribedBy || undefined}
         {...rest}
         {...marginProps}
+        ref={setRef}
       >
         {legend && (
           <InputGroupContext.Consumer>

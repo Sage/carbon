@@ -441,9 +441,9 @@ const DraggableContainer = ({
 
   return (
     <StyledDraggableContainer
-      ref={containerRef}
       $isLinked={Boolean(group)}
       {...filterDragAttributes(rest)}
+      ref={containerRef}
       data-component="draggable-container"
       data-element={dataElement}
       data-role={dataRole}

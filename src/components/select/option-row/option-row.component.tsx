@@ -82,7 +82,6 @@ const OptionRow = React.forwardRef(
     return (
       <StyledOptionRow
         id={internalIdRef}
-        ref={ref}
         aria-selected={isSelected}
         aria-disabled={disabled}
         isDisabled={disabled}
@@ -92,6 +91,7 @@ const OptionRow = React.forwardRef(
         hidden={hidden}
         style={style}
         {...rest}
+        ref={ref}
         data-component="option-row"
       >
         {children}

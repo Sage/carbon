@@ -26,7 +26,7 @@ import I18nProvider from "../i18n-provider";
 const LegacyDateInput = React.forwardRef<
   HTMLInputElement,
   React.ComponentProps<typeof DateInput>
->((props, ref) => <DateInput variant="legacy" ref={ref} {...props} />);
+>((props, ref) => <DateInput variant="legacy" {...props} ref={ref} />);
 
 const ariaLabels = {
   nextMonthButton: () => "foo",

@@ -2580,8 +2580,8 @@ test("menu width matches the controlElement width", async () => {
             >
               <input
                 aria-label="combobox-label"
-                ref={ref}
                 {...controlProps}
+                ref={ref}
                 onClick={() => setOpen(true)}
               />
             </div>
@@ -2637,8 +2637,8 @@ test("re-resolves the reference when the controlElement target is replaced while
             )}
             <input
               aria-label="combobox-label"
-              ref={ref}
               {...controlProps}
+              ref={ref}
               onClick={() => setUseSecond(true)}
             />
           </div>
@@ -2698,8 +2698,8 @@ test("menu width falls back to control wrapper width when controlElement is not 
             <div data-role="input-container" data-testid="input-container">
               <input
                 aria-label="combobox-label"
-                ref={ref}
                 {...controlProps}
+                ref={ref}
                 onClick={() => setOpen(true)}
               />
             </div>
