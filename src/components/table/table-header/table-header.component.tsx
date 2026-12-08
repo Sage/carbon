@@ -67,8 +67,10 @@ const TableHeader = ({
 }: TableHeaderProps) => {
   const isSortable = sortType !== undefined && onSort !== undefined;
   const { variant, size } = useContext(TableContext);
-  let ariaSort: React.AriaAttributes["aria-sort"];
-  if (isSortable) ariaSort = sortType === "unsorted" ? "none" : sortType;
+  const sortDirection = sortType === "unsorted" ? "none" : sortType;
+  const ariaSort: React.AriaAttributes["aria-sort"] = isSortable
+    ? sortDirection
+    : undefined;
 
   return (
     <StyledTableHeaderCell

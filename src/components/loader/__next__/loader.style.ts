@@ -304,9 +304,8 @@ type LabelProps = {
 
 const getStandaloneLabelFont = (size: string) => {
   if (size === "large") return "var(--global-font-static-comp-medium-l)";
-  return size === "small"
-    ? "var(--global-font-static-comp-medium-s)"
-    : "var(--global-font-static-comp-medium-m)";
+  if (size === "small") return "var(--global-font-static-comp-medium-s)";
+  return "var(--global-font-static-comp-medium-m)";
 };
 
 const getRingLabelFont = (size: string, isInsideButton?: boolean) => {
