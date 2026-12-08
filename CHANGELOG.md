@@ -1,3 +1,9 @@
+## [164.5.1](https://github.com/Sage/carbon/compare/v164.5.0...v164.5.1) (2026-12-08)
+
+### Bug Fixes
+
+* preserve ref forwarding across React versions ([ca31e0b](https://github.com/Sage/carbon/commit/ca31e0bf5df7126245fbc9c5bd5a8453ac3c23bb))
+
 ## [164.5.0](https://github.com/Sage/carbon/compare/v164.4.0...v164.5.0) (2026-12-04)
 
 ### Features

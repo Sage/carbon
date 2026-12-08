@@ -27,7 +27,7 @@ import {
   SubmenuRenderProps,
 } from "./contexts";
 import { TagProps } from "../utils/helpers/tags";
-import combineRefs from "../utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import { TableBodyContext } from "../../components/table/__internal__/contexts";
 import { nextElementToFocus } from "../../hooks/__internal__/useFocusPortalContent";
 import { getWindow } from "../dom/globals";
@@ -458,14 +458,11 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
     controlElement === undefined ? controlWrapperElement : controlElement;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const internalListRef = useRef<HTMLUListElement | null>(null);
-  const combinedListRef = useMemo(
-    () => combineRefs(listRef, internalListRef),
-    [listRef],
-  );
+  const combinedListRef = useCombinedRefs(listRef, internalListRef);
   const listId = useRef(id ?? `popover-menu-wrapper-${guid()}`);
   const menuTreeId = parentMenuTreeId ?? listId.current;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const combinedWrapperRef = combineRefs(wrapperRef, ref);
+  const combinedWrapperRef = useCombinedRefs(wrapperRef, ref);
   const wrappedChildren = useMemo(
     () => (wrapItems ? wrapChildrenInItem(children) : children),
     [children, wrapItems],

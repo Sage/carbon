@@ -1,3 +1,4 @@
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   useRef,
   useEffect,
@@ -216,6 +217,23 @@ export interface TextareaProps
 let deprecateOptionalWarnTriggered = false;
 let warnBorderRadiusArrayTooLarge = false;
 
+// Read the InputBehaviour ref from inside its provider while keeping the
+// native textarea ref stable across ordinary parent and context rerenders.
+const TextareaInput = React.forwardRef<
+  HTMLTextAreaElement,
+  React.ComponentPropsWithoutRef<typeof StyledTextareaInput>
+>((props, ref) => {
+  const { inputRef } = useContext(InputContext);
+  const assignInput = useCallback(
+    (element: HTMLTextAreaElement | null) => {
+      inputRef?.({ current: element });
+    },
+    [inputRef],
+  );
+  const combinedRef = useCombinedRefs(ref, assignInput);
+  return <StyledTextareaInput {...props} ref={combinedRef} />;
+});
+
 export const Textarea = React.forwardRef(
   (
     {
@@ -292,22 +310,7 @@ export const Textarea = React.forwardRef(
 
     const internalRef = useRef<HTMLTextAreaElement | null>(null);
 
-    const callbackRef = useCallback(
-      (inputElement: HTMLTextAreaElement | null) => {
-        internalRef.current = inputElement;
-
-        if (!ref) {
-          return;
-        }
-
-        if ("current" in ref) {
-          ref.current = inputElement;
-        } else {
-          ref(inputElement);
-        }
-      },
-      [ref],
-    );
+    const callbackRef = useCombinedRefs(internalRef, ref);
 
     const [characterCountAriaLive, setCharacterCountAriaLive] = useState<
       "off" | "polite"
@@ -502,21 +505,22 @@ export const Textarea = React.forwardRef(
         <InputGroupContext.Consumer>
           {({ onFocus: groupOnFocus, onBlur: groupOnBlur }) => (
             <InputContext.Consumer>
-              {({ onFocus: inputOnFocus, onBlur: inputOnBlur, inputRef }) => (
-                <StyledTextareaInput
+              {({ onFocus: inputOnFocus, onBlur: inputOnBlur }) => (
+                <TextareaInput
                   aria-invalid={!!error || fieldsetError}
                   aria-labelledby={ariaLabelledBy}
                   aria-describedby={combinedAriaDescribedBy}
                   autoFocus={autoFocus}
                   name={name}
                   value={value}
-                  ref={(element) => {
-                    callbackRef(element);
-                    inputRef?.({ current: element });
-                  }}
+                  ref={callbackRef}
                   onChange={onChange}
-                  onFocus={(ev) => handleFocus(ev, inputOnFocus, groupOnFocus)}
-                  onBlur={(ev) => handleBlur(ev, inputOnBlur, groupOnBlur)}
+                  onFocus={(ev: React.FocusEvent<HTMLTextAreaElement>) =>
+                    handleFocus(ev, inputOnFocus, groupOnFocus)
+                  }
+                  onBlur={(ev: React.FocusEvent<HTMLTextAreaElement>) =>
+                    handleBlur(ev, inputOnBlur, groupOnBlur)
+                  }
                   disabled={disabled}
                   readOnly={readOnly}
                   placeholder={disabled ? "" : placeholder}
