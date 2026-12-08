@@ -371,10 +371,9 @@ test.each([
     expect(menu).toHaveStyleRule("padding", dividerPadding, {
       modifier: dividerModifier,
     });
-    expect(screen.getByText("Leading content")).toHaveStyleRule(
-      "padding-right",
-      leadingPadding,
-    );
+    const leadingContent = screen.getByText("Leading content");
+    expect(leadingContent).toHaveStyleRule("gap", leadingPadding);
+    expect(leadingContent).toHaveStyleRule("padding-right", leadingPadding);
   },
 );
 
