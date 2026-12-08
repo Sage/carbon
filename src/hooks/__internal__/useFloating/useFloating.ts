@@ -20,8 +20,8 @@ type OriginalFloatingStyles = Pick<
 >;
 
 export interface UseFloatingProps {
-  reference: RefObject<HTMLElement>;
-  floating: RefObject<HTMLElement>;
+  reference: Readonly<RefObject<HTMLElement | null>>;
+  floating: Readonly<RefObject<HTMLElement | null>>;
   isOpen?: boolean;
   placement?: Placement;
   middleware?: Middleware[];
