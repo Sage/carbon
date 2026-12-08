@@ -1861,6 +1861,113 @@ describe("behaviour as a menu list item", () => {
   const setup = () =>
     userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
+  const renderInDialog = async (
+    openComponent: (props: RenderOpenProps) => JSX.Element,
+    onCancel: () => void,
+  ) => {
+    render(
+      <CarbonProvider>
+        <Dialog open title="Parent dialog" onCancel={onCancel}>
+          <Menu>
+            <PopoverContainer
+              title="Inner popover"
+              renderOpenComponent={openComponent}
+            >
+              Content
+            </PopoverContainer>
+          </Menu>
+        </Dialog>
+      </CarbonProvider>,
+    );
+    // let the Dialog take its initial focus before interacting with its content
+    const dialog = screen.getByRole("dialog", { name: "Parent dialog" });
+    await waitFor(() => expect(dialog).toHaveFocus());
+  };
+
+  it("closes only the popup, not its parent Dialog, when Escape is pressed, and refocuses the open component", async () => {
+    const user = setup();
+    const onCancel = jest.fn();
+    await renderInDialog(buttonOpenComponent, onCancel);
+    const openButton = screen.getByRole("button", { name: "Open" });
+
+    await user.click(openButton);
+    await screen.findByRole("dialog", { name: "Inner popover" });
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: "Inner popover" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(openButton).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes only the popup, not its parent Dialog, when Escape is pressed and the open component has no ref", async () => {
+    const user = setup();
+    const onCancel = jest.fn();
+    await renderInDialog(menuItemOpenComponent, onCancel);
+
+    await user.click(screen.getByRole("button", { name: "Notifications" }));
+    await screen.findByRole("dialog", { name: "Inner popover" });
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: "Inner popover" }),
+      ).not.toBeInTheDocument();
+    });
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("keeps the parent Dialog open when a held Escape closes the popup", async () => {
+    const user = setup();
+    const onCancel = jest.fn();
+    await renderInDialog(buttonOpenComponent, onCancel);
+    const openButton = screen.getByRole("button", { name: "Open" });
+    await user.click(openButton);
+    await screen.findByRole("dialog", { name: "Inner popover" });
+
+    fireEvent.keyDown(openButton, { key: "Escape" });
+    fireEvent.keyDown(openButton, { key: "Escape", repeat: true });
+    fireEvent.keyUp(openButton, { key: "Escape" });
+
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("does not close the popup on Escape when another modal is on top", async () => {
+    const user = setup();
+    const onClose = jest.fn();
+    render(
+      <TopModalContext.Provider
+        value={{ topModal: document.createElement("div") }}
+      >
+        <Menu>
+          <PopoverContainer
+            title="Inner popover"
+            onClose={onClose}
+            renderOpenComponent={buttonOpenComponent}
+          >
+            Content
+          </PopoverContainer>
+        </Menu>
+      </TopModalContext.Provider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    await screen.findByRole("dialog", { name: "Inner popover" });
+
+    await user.keyboard("{Escape}");
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("dialog", { name: "Inner popover" }),
+    ).toBeInTheDocument();
+  });
+
   it("does not call onClose on an outside click while a controlled popup is closed", async () => {
     const user = setup();
     const onClose = jest.fn();

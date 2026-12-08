@@ -272,3 +272,30 @@ export const PopoverContainerOpenInDialog = () => {
     </Dialog>
   );
 };
+
+export const MenuItemAsOpenComponentInDialog = () => {
+  const [dialogOpen, setDialogOpen] = useState(true);
+
+  return (
+    <TokensWrapper>
+      <CarbonProvider>
+        <Dialog
+          open={dialogOpen}
+          title="Parent dialog"
+          onCancel={() => setDialogOpen(false)}
+        >
+          <Menu>
+            <PopoverContainer
+              title="Inner popover"
+              renderOpenComponent={({ onClick }) => (
+                <MenuItem onClick={onClick}>Notifications</MenuItem>
+              )}
+            >
+              You are all caught up!
+            </PopoverContainer>
+          </Menu>
+        </Dialog>
+      </CarbonProvider>
+    </TokensWrapper>
+  );
+};

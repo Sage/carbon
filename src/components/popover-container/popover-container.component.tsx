@@ -307,9 +307,11 @@ export const PopoverContainer = forwardRef<
     const { inMenu, inMenuItem } = useContext(MenuContext);
     const isMenuListItem = !!inMenu && !inMenuItem;
     const { topModal } = useContext(TopModalContext);
+    // as a menu list item there is no wrapper, so the start marker is used
+    const escapeAnchor = isMenuListItem ? markerElement : popoverReference;
     const ownsEscape = useCallback(
-      () => !topModal || topModal.contains(popoverReference),
-      [topModal, popoverReference],
+      () => !topModal || topModal.contains(escapeAnchor),
+      [topModal, escapeAnchor],
     );
     const locale = useLocale();
     const isOpen = isControlled ? open : isOpenInternal;
@@ -379,18 +381,24 @@ export const PopoverContainer = forwardRef<
       [closePopover, isOpen, ownsEscape],
     );
 
-    const handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
-      if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
-    };
+    const handleKeyDownCapture = useCallback(
+      (ev: KeyboardEvent | React.KeyboardEvent<HTMLElement>) => {
+        if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
+      },
+      [],
+    );
 
-    const handleKeyUpCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
-      if (handledEscapeRef.current && Events.isEscKey(ev)) {
-        handledEscapeRef.current = false;
-        // Modal dismissal runs on keyup. The popover already handled this
-        // press on keydown and moved focus back to its trigger.
-        if (ownsEscape()) ev.stopPropagation();
-      }
-    };
+    const handleKeyUpCapture = useCallback(
+      (ev: KeyboardEvent | React.KeyboardEvent<HTMLElement>) => {
+        if (handledEscapeRef.current && Events.isEscKey(ev)) {
+          handledEscapeRef.current = false;
+          // Modal dismissal runs on keyup. The popover already handled this
+          // press on keydown and moved focus back to its trigger.
+          if (ownsEscape()) ev.stopPropagation();
+        }
+      },
+      [ownsEscape],
+    );
 
     useEffect(() => {
       document.addEventListener("keydown", handleEscKey);
@@ -399,6 +407,19 @@ export const PopoverContainer = forwardRef<
         document.removeEventListener("keydown", handleEscKey);
       };
     }, [handleEscKey]);
+
+    // as a menu list item there is no wrapper to capture the Escape key events
+    useEffect(() => {
+      if (!isMenuListItem) return undefined;
+
+      document.addEventListener("keydown", handleKeyDownCapture, true);
+      document.addEventListener("keyup", handleKeyUpCapture, true);
+
+      return () => {
+        document.removeEventListener("keydown", handleKeyDownCapture, true);
+        document.removeEventListener("keyup", handleKeyUpCapture, true);
+      };
+    }, [isMenuListItem, handleKeyDownCapture, handleKeyUpCapture]);
 
     useEffect(() => {
       if (!shouldCoverButton && isOpen) {

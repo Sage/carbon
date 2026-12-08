@@ -10,6 +10,7 @@ import {
   MenuItemAsOpenComponent,
   MenuItemAsOpenComponentInSubmenu,
   MenuItemReplacingItsRoot,
+  MenuItemAsOpenComponentInDialog,
   PopoverContainerOpenInDialog,
   PopoverContainerInDialogWithStrictMode,
 } from "./components.test-pw";
@@ -51,6 +52,33 @@ for (const controlled of [false, true]) {
     await expect(dialogOpener).toBeFocused();
   });
 }
+
+test("Escape dismisses only a menu item popover before its parent dialog", async ({
+  mount,
+  page,
+}) => {
+  await mount(<MenuItemAsOpenComponentInDialog />);
+  const dialog = page.getByRole("dialog", {
+    name: "Parent dialog",
+    exact: true,
+  });
+  await expect(dialog).toBeFocused();
+  await page.getByRole("button", { name: "Notifications" }).click();
+  const popover = page.getByRole("dialog", {
+    name: "Inner popover",
+    exact: true,
+  });
+  await expect(popover).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
+  await expect(popover).toBeHidden();
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
+  await expect(dialog).toBeHidden();
+});
 
 for (const controlled of [false, true]) {
   for (const disableEscKey of [false, true]) {
