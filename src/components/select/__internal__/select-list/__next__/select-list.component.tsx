@@ -105,6 +105,8 @@ const StyledOptionLeading = styled.span<{
 }>`
   display: flex;
   align-items: center;
+  gap: ${({ $size }) =>
+    `var(--global-space-comp-${$size === "small" ? "xs" : "s"})`};
   padding-right: ${({ $size }) =>
     `var(--global-space-comp-${$size === "small" ? "xs" : "s"})`};
 `;
