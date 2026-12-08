@@ -2,8 +2,8 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 import FileUploadStatus from "./file-upload-status.component";
 
 /**
- * Generates the `uploadStatus` props table in file-input.mdx. Tagged `!dev`
- * so it does not appear in the sidebar.
+ * Internal story for FileUploadStatus. Tagged `!dev` so it does not appear in
+ * the sidebar.
  */
 
 const meta: Meta<typeof FileUploadStatus> = {
