@@ -96,6 +96,7 @@ describe("style-prop migration compatibility", () => {
     { width: 100, size: 50 },
     { width: 0.5, theme: { ...baseTheme, sizes: { "0.5": 0.5 } } },
     { gridGap: "2", gridRowGap: -2, gridColumnGap: 0 },
+    { top: 2, gridGap: 2, p: 2, m: -2, theme: { colors: { brand: "red" } } },
     {
       p: "density.compact",
       m: 0,
@@ -151,6 +152,7 @@ describe("style-prop migration compatibility", () => {
         bg="destructive.hover"
         gap={2}
         display="flex"
+        top={2}
       />,
     );
     const box = screen.getByTestId("box");
@@ -167,7 +169,48 @@ describe("style-prop migration compatibility", () => {
       baseTheme.colors.destructive?.hover,
     );
     expect(box).toHaveStyleRule("gap", "var(--spacing200)");
+    expect(box).toHaveStyleRule("top", "var(--spacing200)");
+    expect(grid({ gridGap: 2 })).toEqual({ "grid-gap": "var(--spacing200)" });
   });
+
+  test("Box uses styled-system's spacing fallback with a partial theme", () => {
+    render(
+      <ThemeProvider theme={{ colors: { brand: "red" } }}>
+        <Box data-role="box" top={2} p={2} m={-2} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("box")).toHaveStyleRule("top", "8px");
+    expect(screen.getByTestId("box")).toHaveStyleRule("padding", "8px");
+    expect(screen.getByTestId("box")).toHaveStyleRule("margin", "-8px");
+  });
+
+  test.each(["sticky", "fixed"] as const)(
+    "Box preserves the stacking order for responsive %s positions",
+    (position) => {
+      render(<Box data-role="box" position={[position, "static"]} />);
+      const box = screen.getByTestId("box");
+      expect(box).toHaveStyleRule("position", position);
+      expect(box).toHaveStyleRule("position", "static", {
+        media: "screen and (min-width: 40em)",
+      });
+      expect(box).toHaveStyleRule("z-index", "3");
+    },
+  );
+
+  test.each([
+    ["muted", "0.5"],
+    [0, "0"],
+  ] as const)(
+    "Box resolves opacity %s against the consumer theme",
+    (opacity, expected) => {
+      render(
+        <ThemeProvider theme={{ opacity: { muted: 0.5 } }}>
+          <Box data-role="box" opacity={opacity} />
+        </ThemeProvider>,
+      );
+      expect(screen.getByTestId("box")).toHaveStyleRule("opacity", expected);
+    },
+  );
 
   test("Box honours a consumer's partial theme without injecting Carbon's theme", () => {
     const theme = {

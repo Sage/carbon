@@ -24,6 +24,13 @@ it("changes the opacity", () => {
   ).toEqual({ opacity: 0 });
 });
 
+it("resolves opacity from the consumer scale, including zero values", () => {
+  const theme = { opacity: { muted: 0.5, invisible: 0 } };
+  expect(color({ theme, opacity: "muted" })).toEqual({ opacity: 0.5 });
+  expect(color({ theme, opacity: "invisible" })).toEqual({ opacity: 0 });
+  expect(color({ theme, opacity: 0 })).toEqual({ opacity: 0 });
+});
+
 describe.each([
   ["color", "color"],
   ["bg", "backgroundColor"],

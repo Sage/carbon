@@ -8,7 +8,6 @@ import {
 } from "styled-system";
 import {
   background,
-  color,
   flexbox,
   grid,
   layout,
@@ -237,7 +236,7 @@ describe("style-prop compatibility utilities", () => {
     });
   });
 
-  it("covers grid gap and standalone color compatibility branches", () => {
+  it("covers grid gap and background compatibility branches", () => {
     expect(grid({ gridGap: 0, gridRowGap: "1rem", gridColumnGap: -2 })).toEqual(
       {
         "grid-gap": "var(--spacing000)",
@@ -250,30 +249,6 @@ describe("style-prop compatibility utilities", () => {
     });
     expect(grid({ gridGap: -1, theme: { space: [0, "4px"] } })).toEqual({
       "grid-gap": "-1px",
-    });
-    expect(
-      color({
-        theme: { colors: { brand: "green" } },
-        color: "brand",
-        bg: "red",
-        backgroundColor: "blue",
-        opacity: 0,
-      }),
-    ).toEqual({ color: "green", "background-color": "red", opacity: 0 });
-    expect(color({ backgroundColor: "blue" })).toEqual({
-      color: undefined,
-      "background-color": "blue",
-      opacity: undefined,
-    });
-    expect(color({ color: 1 })).toEqual({
-      color: 1,
-      "background-color": undefined,
-      opacity: undefined,
-    });
-    expect(color({})).toEqual({
-      color: undefined,
-      "background-color": undefined,
-      opacity: undefined,
     });
     expect(background({ backgroundColor: "red" })).toEqual({
       "background-color": "red",

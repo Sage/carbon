@@ -5,6 +5,7 @@ import type { PaletteFunction } from "../palette";
 
 type ColorTheme = {
   colors?: Scale;
+  opacity?: Scale;
   palette?: Record<string, string | PaletteFunction>;
 };
 
@@ -84,8 +85,10 @@ export default ({
       (bg as string) || (backgroundColor as string),
     );
   }
-  if (rest.opacity !== undefined)
-    styles.opacity = rest.opacity as string | number;
+  if (rest.opacity !== undefined) {
+    const opacity = rest.opacity as string | number;
+    styles.opacity = getScaleValue(opacity, theme?.opacity) ?? opacity;
+  }
 
   return styles;
 };

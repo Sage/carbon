@@ -66,9 +66,9 @@ describe("local spacing compatibility", () => {
         },
       }),
     ).toEqual({
-      padding: "var(--spacing100)",
-      "@media print": { padding: "var(--spacing200)" },
-      "@media screen and (min-width: 64em)": { padding: "var(--spacing300)" },
+      padding: "4px",
+      "@media print": { padding: "8px" },
+      "@media screen and (min-width: 64em)": { padding: "16px" },
     });
   });
 
@@ -81,9 +81,9 @@ describe("local spacing compatibility", () => {
         theme: { breakpoints },
       }),
     ).toEqual({
-      padding: "var(--spacing100)",
-      "@media screen and (min-width: 40em)": { padding: "var(--spacing200)" },
-      "@media screen and (min-width: 64em)": { padding: "var(--spacing300)" },
+      padding: "4px",
+      "@media screen and (min-width: 40em)": { padding: "8px" },
+      "@media screen and (min-width: 64em)": { padding: "16px" },
     });
   });
 
@@ -117,12 +117,12 @@ describe("local spacing compatibility", () => {
         theme: { breakpoints: { tablet: "50em" } },
       }),
     ).toEqual({
-      padding: "var(--spacing100)",
-      "@media screen and (min-width: 50em)": { padding: "var(--spacing200)" },
+      padding: "4px",
+      "@media screen and (min-width: 50em)": { padding: "8px" },
     });
     expect(space({ p: [1, 2], theme: { breakpoints: ["30em"] } })).toEqual({
-      padding: "var(--spacing100)",
-      "@media screen and (min-width: 30em)": { padding: "var(--spacing200)" },
+      padding: "4px",
+      "@media screen and (min-width: 30em)": { padding: "8px" },
     });
     expect(
       space({
@@ -132,8 +132,8 @@ describe("local spacing compatibility", () => {
       }),
     ).toEqual({
       "@media screen and (min-width: 64em)": {
-        padding: "var(--spacing100)",
-        margin: "var(--spacing200)",
+        padding: "4px",
+        margin: "8px",
       },
     });
     expect(padding({ p: 1, m: 2 })).toEqual({ padding: "var(--spacing100)" });

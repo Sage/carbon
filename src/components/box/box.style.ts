@@ -40,14 +40,14 @@ const calculatePosition = (
   props: Omit<PositionProps, "zIndex">,
 ): StyleObject => {
   const rules = positionFn(props);
-  const position =
-    typeof props.position === "string" ? props.position : undefined;
+  const { position } = rules;
 
   return {
     ...rules,
-    "z-index": ["sticky", "fixed"].includes(position || "")
-      ? 3
-      : rules["z-index"],
+    "z-index":
+      typeof position === "string" && ["sticky", "fixed"].includes(position)
+        ? 3
+        : rules["z-index"],
   };
 };
 
@@ -55,7 +55,7 @@ const StyledBox = styled.div<
   Omit<BoxProps, "borderRadius"> & {
     cssProps?: {
       color?: string;
-      opacity?: string;
+      opacity?: string | number;
       height?: string;
       width?: string;
     };
@@ -78,11 +78,13 @@ ${({ $borderRadius = "borderRadius000" }) => {
   }}
 
   ${({ cssProps, bg, backgroundColor, ...rest }) =>
-    styledColor({ color: cssProps?.color, bg, backgroundColor, ...rest })}
-
-  ${({ cssProps }) => css`
-    opacity: ${cssProps?.opacity};
-  `}
+    styledColor({
+      color: cssProps?.color,
+      opacity: cssProps?.opacity,
+      bg,
+      backgroundColor,
+      ...rest,
+    })}
 
   ${({ overflowWrap }) =>
     overflowWrap &&

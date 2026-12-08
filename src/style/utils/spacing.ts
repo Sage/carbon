@@ -1,5 +1,6 @@
 import {
   getScaleValue,
+  getSpaceScale,
   isResponsiveObject,
   responsiveStyle,
   sortResponsiveRules,
@@ -8,7 +9,6 @@ import {
   type ResponsiveValue,
   type StyleObject,
 } from "./style-prop-compat";
-import { defaultSpace } from "./style-prop-defaults";
 
 export const spacingTokenValues = {
   none: "var(--global-space-none)",
@@ -103,7 +103,7 @@ export const resolveSpacingValue = (
   if (typeof value === "symbol") return String(value);
   const negative = typeof value === "number" && value < 0;
   const lookup = negative ? Math.abs(value) : value;
-  const space = theme?.space ?? defaultSpace;
+  const space = getSpaceScale(theme);
   const resolved = getScaleValue(lookup, space);
   if (resolved !== undefined) {
     if (!negative)
@@ -144,7 +144,7 @@ const create = <T extends object & PropsWithTheme>(
               item < 0
             ) {
               const resolved =
-                getScaleValue(item, props.theme?.space ?? defaultSpace) ?? item;
+                getScaleValue(item, getSpaceScale(props.theme)) ?? item;
               return typeof resolved === "number" ? `${resolved}px` : resolved;
             }
             return resolveSpacingValue(item, props.theme);

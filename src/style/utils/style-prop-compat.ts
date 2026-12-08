@@ -87,13 +87,6 @@ export interface BackgroundProps {
   backgroundRepeat?: ResponsiveValue;
 }
 
-export interface ColorProps {
-  color?: ResponsiveValue;
-  bg?: ResponsiveValue;
-  backgroundColor?: ResponsiveValue;
-  opacity?: ResponsiveValue;
-}
-
 export type StylePropTheme = {
   [scale: string]: unknown;
   breakpoints?: Array<string | number> | Record<string, string | number>;
@@ -175,6 +168,16 @@ const scaledValue =
       scaleValue(value, (theme?.[scale] as Scale | undefined) ?? defaultScale),
       property,
     );
+
+// An unthemed Box formerly received Carbon's base theme. A non-empty consumer
+// theme without space instead used styled-system's own default scale.
+const styledSystemSpace = [0, 4, 8, 16, 32, 64, 128, 256, 512];
+export const getSpaceScale = (theme?: Theme): Scale =>
+  theme?.space ??
+  (theme && Object.keys(theme).length > 0 ? styledSystemSpace : defaultSpace);
+
+const spaceValue = (value: CSSValue, property: string, theme?: Theme) =>
+  valueFor(scaleValue(value, getSpaceScale(theme)), property);
 
 export const mergeStyleObjects = (target: StyleObject, source: StyleObject) => {
   Object.entries(source).forEach(([key, value]) => {
@@ -353,9 +356,9 @@ export const grid = system(
     gridColumnGap: "grid-column-gap",
   },
   {
-    gridGap: scaledValue("space", defaultSpace),
-    gridRowGap: scaledValue("space", defaultSpace),
-    gridColumnGap: scaledValue("space", defaultSpace),
+    gridGap: spaceValue,
+    gridRowGap: spaceValue,
+    gridColumnGap: spaceValue,
   },
 );
 export const background = system({
@@ -377,33 +380,10 @@ export const position = system(
     zIndex: "z-index",
   },
   {
-    top: scaledValue("space", defaultSpace),
-    right: scaledValue("space", defaultSpace),
-    bottom: scaledValue("space", defaultSpace),
-    left: scaledValue("space", defaultSpace),
+    top: spaceValue,
+    right: spaceValue,
+    bottom: spaceValue,
+    left: spaceValue,
     zIndex: scaledValue("zIndices"),
   },
 );
-
-export const color = (props: {
-  theme?: Theme;
-  color?: CSSValue;
-  bg?: CSSValue;
-  backgroundColor?: CSSValue;
-  opacity?: CSSValue;
-}): StyleObject => {
-  const resolve = (value: CSSValue) =>
-    typeof value === "string"
-      ? (getScaleValue(value, props.theme?.colors) ?? value)
-      : value;
-  return {
-    color: props.color === undefined ? undefined : resolve(props.color),
-    "background-color":
-      props.bg === undefined
-        ? props.backgroundColor === undefined
-          ? undefined
-          : resolve(props.backgroundColor)
-        : resolve(props.bg),
-    opacity: props.opacity,
-  };
-};
