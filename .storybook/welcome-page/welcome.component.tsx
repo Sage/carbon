@@ -5,7 +5,7 @@ import Link from "../../src/components/link";
 import InvoiceWorkspace from "./invoice-workspace";
 import ProfilePreview from "./profile-preview";
 import MeetingPreview from "./meeting-preview";
-import sageLogo from "./footer/sage_logo.svg";
+import sageLogo from "./sage-logo.svg";
 import {
   Page,
   Container,
