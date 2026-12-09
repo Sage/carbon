@@ -34,6 +34,7 @@ import ActionPopoverItem, {
   ActionPopoverItemProps,
 } from "./action-popover-item/action-popover-item.component";
 import Icon from "../icon";
+import { getControlIconSize } from "../icon/icon.utils";
 import Button from "../button/__next__";
 import { TypeaheadHandler } from "../../__internal__/popover-menu/hooks";
 
@@ -148,10 +149,7 @@ export const ActionPopover = forwardRef<
         <>
           {l.actionPopover.buttonLabel?.()}
           {!isInTable && (
-            <Icon
-              type="ellipsis_vertical"
-              size={size === "small" ? "extra-small" : "small"}
-            />
+            <Icon type="ellipsis_vertical" size={getControlIconSize(size)} />
           )}
         </>
       ) : (

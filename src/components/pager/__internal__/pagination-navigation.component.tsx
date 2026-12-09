@@ -14,6 +14,7 @@ import Textbox from "../../textbox";
 import Button from "../../button/__next__";
 
 import Icon from "../../icon";
+import { getControlIconSize } from "../../icon/icon.utils";
 
 import Typography from "../../typography";
 
@@ -126,7 +127,7 @@ const PaginationNavigation = ({
 }: PaginationNavigationProps) => {
   const locale = useLocale();
 
-  const iconSize = size === "small" ? "extra-small" : "small";
+  const iconSize = getControlIconSize(size);
 
   const [currentPageInputValue, setCurrentPageInputValue] = useState<
     string | number

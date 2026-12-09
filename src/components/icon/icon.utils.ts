@@ -1,4 +1,8 @@
-import { ICON_COLOR_TYPES, IconColor } from "./icon.style";
+import { ICON_COLOR_TYPES, IconColor, IconSize } from "./icon.style";
+
+/** Maps a control's size to the icon size it renders: small controls use extra-small icons. */
+export const getControlIconSize = (controlSize?: string): IconSize =>
+  controlSize === "small" ? "extra-small" : "small";
 
 const LEGACY_WHITE_COLORS = new Set([
   "white",

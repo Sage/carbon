@@ -3,6 +3,7 @@ import invariant from "invariant";
 import { MarginProps } from "styled-system";
 import guid from "../utils/helpers/guid";
 import Icon from "../../components/icon";
+import { getControlIconSize } from "../../components/icon/icon.utils";
 import Tooltip from "../../components/tooltip";
 import ValidationIconStyle from "./validation-icon.style";
 import {
@@ -152,7 +153,7 @@ export const ValidationIcon = ({
           tabIndex={tabIndex}
           isPartOfInput={isPartOfInput}
           inputSize={size}
-          size={isPartOfInput && size === "small" ? "extra-small" : "small"}
+          size={isPartOfInput ? getControlIconSize(size) : "small"}
           id={iconId}
           focusable={tabIndex !== -1}
           data-role={`icon-${validationType}`}

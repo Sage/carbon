@@ -192,7 +192,7 @@ const StyledIcon = styled.span.attrs(applyBaseTheme)<
       align-items: center;
       display: inline-flex;
       justify-content: center;
-      ${bg &&
+      ${backgroundSize &&
       css`
         height: ${backgroundSize};
         width: ${backgroundSize};

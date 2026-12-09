@@ -3,6 +3,7 @@ import { SpaceProps } from "styled-system";
 import invariant from "invariant";
 
 import Icon, { IconType, IconProps } from "../icon";
+import { getControlIconSize } from "../icon/icon.utils";
 import StyledButton, {
   StyledButtonSubtext,
   StyledButtonMainText,
@@ -156,7 +157,7 @@ function renderChildren({
   const iconProps: Pick<IconProps, "aria-hidden" | "disabled" | "size"> = {
     "aria-hidden": true,
     disabled,
-    size: size === "small" ? "extra-small" : "small",
+    size: getControlIconSize(size),
   };
 
   const isValidChildren = children !== undefined && children !== false;

@@ -3,6 +3,7 @@ import React, { useRef, useEffect, useMemo } from "react";
 import { StyledButton, StyledMenu, StyledMenuItem } from "./dropdown.style";
 import Box from "../../../../../../box";
 import Icon from "../../../../../../icon";
+import { getControlIconSize } from "../../../../../../icon/icon.utils";
 import useLocale from "../../../../../../../hooks/__internal__/useLocale";
 
 interface DropdownOption {
@@ -207,7 +208,7 @@ const ToolbarDropdown = ({
         <span aria-hidden="true">
           <Icon
             type={isOpen ? "caret_up" : "caret_down"}
-            size={size === "small" ? "extra-small" : "small"}
+            size={getControlIconSize(size)}
           />
         </span>
       </StyledButton>

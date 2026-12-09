@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { MarginProps } from "styled-system";
 import Icon, { IconType } from "../icon";
+import { getControlIconSize } from "../icon/icon.utils";
 import Button from "../button/__next__";
 import StyledSplitButton, {
   StyledPopoverMenuWrapper,
@@ -263,10 +264,7 @@ export const SplitButton = forwardRef<SplitButtonHandle, SplitButtonProps>(
                     onClick={handleToggleClick}
                     isWhite={shouldRenderIsWhiteVariant}
                   >
-                    <Icon
-                      type="dropdown"
-                      size={size === "small" ? "extra-small" : "small"}
-                    />
+                    <Icon type="dropdown" size={getControlIconSize(size)} />
                   </StyledSplitButtonToggle>
                 );
               }}

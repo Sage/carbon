@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import Icon, { IconType } from "../../components/icon";
+import { getControlIconSize } from "../../components/icon/icon.utils";
 import InputIconToggleStyle from "./input-icon-toggle.style";
 import ValidationIcon, {
   ValidationProps,
@@ -113,7 +114,7 @@ const InputIconToggle = ({
         <Icon
           disabled={disabled || readOnly}
           type={type}
-          size={size === "small" ? "extra-small" : "small"}
+          size={getControlIconSize(size)}
         />
       </InputIconToggleStyle>
     );

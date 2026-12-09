@@ -19,6 +19,7 @@ import {
 
 import Button from "../button/__next__";
 import useMediaQuery from "../../hooks/useMediaQuery";
+import { getControlIconSize } from "../icon/icon.utils";
 
 export interface AccordionProps extends SpaceProps, TagProps {
   /* Unique identifier for the Accordion */
@@ -261,7 +262,7 @@ export const Accordion = React.forwardRef<
         data-element="accordion-icon"
         data-role="accordion-icon"
         type={iconType || getIconType()}
-        size={size === "small" ? "extra-small" : "small"}
+        size={getControlIconSize(size)}
         $isExpanded={isExpanded}
         $allowMotion={allowMotion}
       />

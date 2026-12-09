@@ -15,6 +15,7 @@ import {
 } from "../contexts";
 import guid from "../../utils/helpers/guid";
 import Icon from "../../../components/icon";
+import { getControlIconSize } from "../../../components/icon/icon.utils";
 import { buttonMenuItemQuerySelector } from "../utils";
 import MenuOptionItem, {
   type MenuOptionItemProps,
@@ -107,7 +108,7 @@ const cloneSubmenuParent = (
           type="caret_right"
           data-element="submenu-icon"
           ml="auto"
-          size={size === "small" ? "extra-small" : "small"}
+          size={getControlIconSize(size)}
         />
       </SubmenuParentWrapper>
     ),

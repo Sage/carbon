@@ -187,6 +187,22 @@ test("sets the wrapper width and height from the background size when the deprec
   expect(icon).toHaveStyleRule("height", "var(--global-size-m)");
 });
 
+test("sets the wrapper width and height from the deprecated `bgSize` prop when `bg` is not set", () => {
+  render(<Icon type="home" bgSize="large" />);
+
+  const icon = screen.getByTestId("icon");
+  expect(icon).toHaveStyleRule("width", "var(--global-size-m)");
+  expect(icon).toHaveStyleRule("height", "var(--global-size-m)");
+});
+
+test("sets the wrapper width and height from the icon size when only the deprecated `bg` prop is set", () => {
+  render(<Icon type="home" bg="#00b000" size="medium" />);
+
+  const icon = screen.getByTestId("icon");
+  expect(icon).toHaveStyleRule("width", expect.any(String));
+  expect(icon).toHaveStyleRule("height", expect.any(String));
+});
+
 /* styling test for coverage */
 test.each(["circle", "rounded-rect", "square"] as BackgroundShape[])(
   "renders with the correct border radius on the icon background when the `bgShape` is %s",

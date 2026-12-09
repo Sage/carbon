@@ -100,6 +100,22 @@ SplitButtonStory.story = {
   },
 };
 
+export const WithIconSizes = () => (
+  <>
+    {(["small", "medium", "large"] as const).map((size) => (
+      <Box key={size} mb={3}>
+        <SplitButton size={size} iconType="add" text={`Split button - ${size}`}>
+          <Button size={size}>Button 1</Button>
+          <Button size={size}>Button 2</Button>
+          <Button size={size}>Button 3</Button>
+        </SplitButton>
+      </Box>
+    ))}
+  </>
+);
+WithIconSizes.storyName = "With Icon Sizes";
+WithIconSizes.parameters = { chromatic: { disableSnapshot: false } };
+
 export const InOverflowHiddenContainer = () => (
   <Accordion title="Heading">
     <Box p={4}>

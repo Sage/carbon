@@ -8,6 +8,7 @@ import {
   LegacyDatePickerTrigger,
 } from "./date-picker-trigger.style";
 import Icon from "../../../icon";
+import { getControlIconSize } from "../../../icon/icon.utils";
 import useLocale from "../../../../hooks/__internal__/useLocale";
 
 interface DatePickerTriggerProps {
@@ -47,10 +48,7 @@ const DatePickerTrigger = ({
         onClick={onClick}
         onMouseDown={onMouseDown}
       >
-        <Icon
-          type="calendar_today"
-          size={size === "small" ? "extra-small" : "small"}
-        />
+        <Icon type="calendar_today" size={getControlIconSize(size)} />
       </LegacyDatePickerTrigger>
     );
   }
