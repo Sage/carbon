@@ -1,6 +1,6 @@
 // For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
 import storybook from "eslint-plugin-storybook";
- 
+
 import { defineConfig } from "eslint/config";
 import { fixupPluginRules, includeIgnoreFile } from "@eslint/compat";
 import { fileURLToPath } from "url";
@@ -20,20 +20,15 @@ import testingLibrary from "eslint-plugin-testing-library";
 import jestDom from "eslint-plugin-jest-dom";
 import playwright from "eslint-plugin-playwright";
 import js from "@eslint/js";
- 
+
 const cleanGlobals = (globalObj) =>
   Object.entries(globalObj).reduce((cleaned, [key, value]) => {
     cleaned[key.trim()] = value;
     return cleaned;
   }, {});
- 
+
 const gitIgnorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
 
-const jsxKeyAfterSpreadRestriction = {
-  selector: "JSXSpreadAttribute ~ JSXAttribute[name.name='key']",
-  message: "`key` must be placed before any props spread.",
-};
- 
 export default defineConfig([includeIgnoreFile(gitIgnorePath), {
   ...js.configs.recommended,
   plugins: {
@@ -117,7 +112,15 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         allowForLoopAfterthoughts: true,
       },
     ],
-    "no-restricted-syntax": "off",
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector:
+          "JSXOpeningElement > JSXSpreadAttribute ~ JSXAttribute[name.name='key']",
+        message:
+          "Place `key` before any props spread to avoid the createElement fallback.",
+      },
+    ],
     "no-underscore-dangle": "off",
     "no-use-before-define": [
       "error",
@@ -220,7 +223,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
   },
 }, {
   files: ["**/*.mdx"],
- 
+
   ...mdx.flat,
   plugins: {
     mdx: fixupPluginRules(mdx),
@@ -233,7 +236,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
   },
 }, {
   files: ["**/*.ts", "**/*.tsx"],
- 
+
   plugins: {
     "@typescript-eslint": fixupPluginRules(typescriptEslint),
   },
@@ -345,7 +348,6 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     "jest-dom/prefer-to-have-attribute": "off",
     "jest/no-alias-methods": "off",
     "react/jsx-key": "off",
-    "no-restricted-syntax": ["error", jsxKeyAfterSpreadRestriction],
   },
 }, {
   ...playwright.configs["flat/recommended"],
@@ -392,7 +394,6 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     "no-await-in-loop": "off",
     "@typescript-eslint/no-floating-promises": "error",
     "react/jsx-key": "off",
-    "no-restricted-syntax": ["error", jsxKeyAfterSpreadRestriction],
   },
 }, ...storybook.configs["flat/recommended"], {
   files: ["**/*.stories.tsx"],
