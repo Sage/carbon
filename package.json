@@ -30,6 +30,7 @@
     "./lib/*.util": "./lib/*.util.js",
     "./lib/*.hoc": "./lib/*.hoc.js",
     "./lib/*.class": "./lib/*.class.js",
+    "./lib/*/index": "./lib/*/index.js",
     "./lib/*": "./lib/*/index.js"
   },
   "engines": {
