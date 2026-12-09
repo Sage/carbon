@@ -2,6 +2,7 @@ import React from "react";
 import { Source } from "@storybook/addon-docs/blocks";
 import Button from "../../src/components/button/__next__";
 import Link from "../../src/components/link";
+import TokensWrapper from "../../src/components/tokens-wrapper";
 import InvoiceWorkspace from "./invoice-workspace";
 import ProfilePreview from "./profile-preview";
 import MeetingPreview from "./meeting-preview";
@@ -37,53 +38,55 @@ export default function YourNextIdea() {
 
 const Welcome = () => (
   <Page>
-    <Hero>
-      <Container>
-        <Masthead>
-          <Wordmark>
-            Carbon <span aria-hidden="true">/</span> React
-          </Wordmark>
-          <Link
-            href="https://github.com/Sage/carbon"
-            target="_blank"
-            rel="noreferrer"
-            inverse
-            icon="arrow_top_right_circle"
-            iconAlign="right"
-          >
-            Open source, by Sage
-          </Link>
-        </Masthead>
-        <Eyebrow>SAGE’S REACT COMPONENT LIBRARY</Eyebrow>
-        <HeroHeading>
-          Built for business.
-          <br />
-          <span>Made with Carbon.</span>
-        </HeroHeading>
-        <HeroCopy>
-          Great software is in the details. Build yours with thoughtful,
-          accessible components that work beautifully together.
-        </HeroCopy>
-        <Actions>
-          <Button
-            href="./?path=/docs/getting-started-installation--docs"
-            target="_top"
-            size="large"
-          >
-            Start building
-          </Button>
-          <Button
-            href="#carbon-components"
-            variantType="secondary"
-            inverse
-            size="large"
-          >
-            Explore components
-          </Button>
-        </Actions>
-        <p>Real React components. Open source. Ready for your next idea.</p>
-      </Container>
-    </Hero>
+    <TokensWrapper modeSupportOptIn modeOverride="light">
+      <Hero>
+        <Container>
+          <Masthead>
+            <Wordmark>
+              Carbon <span aria-hidden="true">/</span> React
+            </Wordmark>
+            <Link
+              href="https://github.com/Sage/carbon"
+              target="_blank"
+              rel="noreferrer"
+              inverse
+              icon="arrow_top_right_circle"
+              iconAlign="right"
+            >
+              Open source, by Sage
+            </Link>
+          </Masthead>
+          <Eyebrow>SAGE’S REACT COMPONENT LIBRARY</Eyebrow>
+          <HeroHeading>
+            Built for business.
+            <br />
+            <span>Made with Carbon.</span>
+          </HeroHeading>
+          <HeroCopy>
+            Great software is in the details. Build yours with thoughtful,
+            accessible components that work beautifully together.
+          </HeroCopy>
+          <Actions>
+            <Button
+              href="./?path=/docs/getting-started-installation--docs"
+              target="_top"
+              size="large"
+            >
+              Start building
+            </Button>
+            <Button
+              href="#carbon-components"
+              variantType="secondary"
+              inverse
+              size="large"
+            >
+              Explore components
+            </Button>
+          </Actions>
+          <p>Real React components. Open source. Ready for your next idea.</p>
+        </Container>
+      </Hero>
+    </TokensWrapper>
 
     <main>
       <Section id="carbon-showcase">

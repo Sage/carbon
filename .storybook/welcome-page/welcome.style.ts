@@ -1,15 +1,15 @@
 import styled from "styled-components";
 
 export const Page = styled.div`
-  color: var(--colorsUtilityYin090);
-  background: var(--colorsUtilityYang100);
+  color: var(--page-txt-default);
+  background: var(--page-bg-alt);
   line-height: 1.6;
 
   a {
     text-underline-offset: 4px;
   }
   a:focus-visible {
-    outline: 3px solid var(--colorsSemanticFocus500);
+    outline: 3px solid var(--focus-borderalt);
     outline-offset: 4px;
   }
 `;
@@ -94,7 +94,7 @@ export const Actions = styled.div`
 export const Section = styled.section<{ $muted?: boolean }>`
   padding-block: clamp(40px, 6vw, 72px);
   background: ${({ $muted }) =>
-    $muted ? "var(--colorsUtilityMajor025)" : "var(--colorsUtilityYang100)"};
+    $muted ? "var(--page-bg-default)" : "var(--page-bg-alt)"};
   scroll-margin-top: 24px;
   p {
     max-width: 680px;
@@ -138,8 +138,8 @@ export const ComponentCard = styled.article`
   display: flex;
   flex-direction: column;
   padding: 28px;
-  background: var(--colorsUtilityYang100);
-  border: 1px solid var(--colorsUtilityMajor100);
+  background: var(--container-standard-bg-default);
+  border: 1px solid var(--container-standard-border-default);
   border-radius: var(--borderRadius200);
   > h3 {
     margin-top: 0;
@@ -252,7 +252,7 @@ export const CodeBlock = styled.figure`
 
 export const Footer = styled.footer`
   padding-block: 28px;
-  border-top: 1px solid var(--colorsUtilityMajor100);
+  border-top: 1px solid var(--container-standard-border-default);
   font-size: 12px;
   > div {
     display: flex;
@@ -262,7 +262,7 @@ export const Footer = styled.footer`
     justify-content: space-between;
   }
   a {
-    color: var(--colorsActionMajor600);
+    color: var(--link-typical-label-default);
   }
   img {
     display: block;

@@ -355,10 +355,10 @@ const InvoiceWorkspace = () => {
         title="Create an invoice"
         size="medium"
       >
-        <p>
+        <Typography>
           Make it yours. This example only saves invoices in your browser’s
           current page.
-        </p>
+        </Typography>
         <form onSubmit={createInvoice} noValidate>
           <FormFields>
             <Textbox
