@@ -1,3 +1,9 @@
+## [164.5.2](https://github.com/Sage/carbon/compare/v164.5.1...v164.5.2) (2026-12-09)
+
+### Bug Fixes
+
+* **hint-text:** render hint as a div to allow block-level content ([c0ff527](https://github.com/Sage/carbon/commit/c0ff5278d44be0f8b56afdf5efee6c0012d2cc1b))
+
 ## [164.5.1](https://github.com/Sage/carbon/compare/v164.5.0...v164.5.1) (2026-12-08)
 
 ### Bug Fixes
