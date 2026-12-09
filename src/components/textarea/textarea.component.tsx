@@ -8,35 +8,31 @@ import React, {
 } from "react";
 import { MarginProps } from "styled-system";
 
-import { IconType } from "../icon";
-import { ValidationProps } from "../../__internal__/validations";
+import Icon, { IconType } from "../icon";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
-import { InputPresentation } from "../../__internal__/legacy-input";
 import useCharacterCount from "../../hooks/useCharacterCount";
-
-import {
-  InputBehaviour,
-  InputContext,
-  InputGroupContext,
-} from "../../__internal__/input-behaviour";
-import InputIconToggle from "../../__internal__/input-icon-toggle";
 import guid from "../../__internal__/utils/helpers/guid";
 import StyledTextarea, {
-  StyledTextareaFieldLine,
   StyledTextareaInput,
-  StyledTextareaLabelContainer,
-  StyledTextareaValidationContainer,
+  LabelWrapper,
+  InputWrapper,
+  TextareaInputContainer,
+  TextareaIconWrapper,
 } from "./textarea.style";
-import { TooltipProvider } from "../../__internal__/tooltip-provider";
 import useInputAccessibility from "../../hooks/__internal__/useInputAccessibility";
 import ErrorBorder from "../../__internal__/error-border/error-border.style";
-import ValidationMessage from "../../__internal__/validation-message";
+import ValidationMessage from "../../__internal__/validation-message/__next__";
 import Logger from "../../__internal__/utils/logger";
 import { BorderRadiusType } from "../box/box.component";
 import HintText from "../../__internal__/hint-text";
-import { filterStyledSystemMarginProps } from "../../style/utils";
+import {
+  filterStyledSystemMarginProps,
+  filterOutStyledSystemSpacingProps,
+} from "../../style/utils";
 import FieldsetContext from "../fieldset/__internal__/fieldset.context";
 import Label from "../../__internal__/label";
+import FieldsetValidationContext from "../../__internal__/fieldset-validation-context";
+import useRegisterValidationToTabs from "../../hooks/__internal__/useRegisterValidationToTabs/useRegisterValidationToTabs";
 
 import {
   globalFontStaticCompRegularS,
@@ -74,6 +70,9 @@ const textareaTopPaddingBySize = {
   large: parseValueUnit(globalSpaceCompM),
 };
 
+const INPUT_WIDTH = 100;
+const INLINE_INPUT_WIDTH = INPUT_WIDTH - 20;
+
 export const getDefaultMinHeightBySize = (
   size: "small" | "medium" | "large",
 ) => {
@@ -83,73 +82,73 @@ export const getDefaultMinHeightBySize = (
 };
 
 export interface TextareaProps
-  extends ValidationProps,
-    MarginProps,
+  extends MarginProps,
     Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "size">,
     TagProps {
   /** Prop to specify the aria-labelledby property of the component */
   "aria-labelledby"?: string;
   /** id of the input */
   id?: string;
-  /** @deprecated [Legacy] The default value alignment on the input. This property is deprecated and will be removed in future versions. */
+  /**
+   * [Legacy] The default value alignment on the input.
+   * @deprecated This prop is no longer supported.
+   */
   align?: "left" | "right";
   /**
-   * @deprecated [Legacy] Specify a custom border radius for the input. This prop is retained for
-   * backwards compatibility but no longer has any effect (use `borderRadius` instead).
-   * This property is deprecated and will be removed in future versions.
+   * [Legacy] Specify a custom border radius for the input.
+   * @deprecated This prop is no longer supported.
    */
   inputBorderRadius?: BorderRadiusType | BorderRadiusType[];
   /**
-   * @deprecated [Legacy] Id of the validation icon. This prop no longer has any effect as the
-   * legacy validation icon has been removed. This property is deprecated and will be removed
-   * in future versions.
+   * [Legacy] Id of the validation icon.
+   * @deprecated This prop is no longer supported.
    */
   validationIconId?: string;
   /**
-   * @deprecated Breakpoint for adaptive label (inline labels change to top aligned).
-   * This prop no longer has any effect - responsive label behaviour should be handled by
-   * the implementing team. It is retained for backwards compatibility and will be removed
-   * in future versions.
-   **/
+   * Breakpoint for adaptive label (inline labels change to top aligned).
+   * @deprecated This prop is no longer supported. Implement responsive label behavior in the consuming application.
+   */
   adaptiveLabelBreakpoint?: number;
   /** Automatically focus the input on component mount */
   autoFocus?: boolean;
   /** Character limit of the textarea */
   characterLimit?: number;
-  /** Type of the icon that will be rendered next to the input */
+  /**
+   * Type of the icon that will be rendered next to the input.
+   * @deprecated This prop is no longer supported.
+   */
   children?: React.ReactNode;
   /** If true, the component will be disabled */
   disabled?: boolean;
-  /**
-   * Indicate that error has occurred.
-   * Pass string to display icon, tooltip and red border.
-   * Pass true boolean to only display red border.
-   */
+  /** Indicates that an error has occurred. */
   error?: boolean | string;
-  /** Allows the Textareas Height to change based on user input */
+  /** Allows the textarea's height to change based on user input */
   expandable?: boolean;
-  /** Specifies the number of visible text lines. When set, the textarea expands up to this maximum height. */
+  /** Specifies the maximum number of visible text lines. When set, the textarea expands with its content up to this height. The textarea is never smaller than 3 rows. */
   maxRows?: number;
   /** A hint string rendered before the input but after the label. Intended to describe the purpose or content of the input. */
   inputHint?: string;
-  /** @deprecated [Legacy] Help content to be displayed under an input. This property is deprecated and will be removed in future versions. */
+  /**
+   * [Legacy] Help content to be displayed under an input.
+   * @deprecated This prop is no longer supported. Use `inputHint` instead.
+   */
   fieldHelp?: React.ReactNode;
-  /** @deprecated [Legacy] Aria label for rendered help component. This property is deprecated and will be removed in future versions. */
+  /**
+   * [Legacy] Aria label for rendered help component.
+   * @deprecated This prop is no longer supported.
+   */
   helpAriaLabel?: string;
   /**
-   * @deprecated [Legacy] Indicate additional information.
-   * Pass string to display icon, tooltip and blue border.
-   * Pass true boolean to only display blue border.
-   * This property is deprecated and will be removed in future versions.
+   * [Legacy] Indicate additional information.
+   * @deprecated This prop is no longer supported.
    */
   info?: boolean | string;
   /**
    * <a href="https://brand.sage.com/d/NdbrveWvNheA/foundations#/icons/icons" target="_blank">List of supported icons</a>
-   *
    * Icon to display inside of the Textarea
    */
   inputIcon?: IconType;
-  /** @deprecated [Legacy] Width of an input in percentage. Works only when labelInline is true. This property is deprecated and will be removed in future versions. */
+  /** The width of the input as a percentage */
   inputWidth?: number;
   /**
    * Prop for specifying the max width of the input.
@@ -158,19 +157,27 @@ export interface TextareaProps
   maxWidth?: string;
   /** The content of the label for the input */
   label?: string;
-  /** @deprecated Label alignment. This property is deprecated and will be removed in future versions. */
+  /**
+   * Label alignment.
+   * @deprecated This prop is no longer supported.
+   */
   labelAlign?: "left" | "right";
   /**
-   * @deprecated [Legacy] Text applied to label help tooltip. When opted into new design validations
-   * it will render as a hint above the input, unless an `inputHint`
-   * prop is also passed. This property is deprecated and will be removed in future versions.
+   * [Legacy] Text applied to label help tooltip.
+   * @deprecated This prop is no longer supported. Use `inputHint` instead.
    */
   labelHelp?: React.ReactNode;
-  /** When true, label is placed in line an input */
+  /** When true, the label is placed inline with the textarea */
   labelInline?: boolean;
-  /** @deprecated [Legacy] Spacing between label and a field for inline label, given number will be multiplied by base spacing unit (8). This property is deprecated and will be removed in future versions. */
+  /**
+   * [Legacy] Spacing between label and a field for inline label, given number will be multiplied by base spacing unit (8).
+   * @deprecated This prop is no longer supported.
+   */
   labelSpacing?: 1 | 2;
-  /** @deprecated [Legacy] Width of a label in percentage. Works only when labelInline is true. This property is deprecated and will be removed in future versions. */
+  /**
+   * [Legacy] Width of a label in percentage.
+   * @deprecated This prop is no longer supported.
+   */
   labelWidth?: number;
   /** Name of the input */
   name?: string;
@@ -181,58 +188,50 @@ export interface TextareaProps
   /** Adds readOnly property */
   readOnly?: boolean;
   /**
-   * @deprecated [Legacy] Flag to configure component as optional. If the value of this component is not required, use the `required` prop and set it to false instead. This property is deprecated and will be removed in future versions.
+   * [Legacy] Flag to configure component as optional.
+   * @deprecated This prop is no longer supported.
    */
   isOptional?: boolean;
   /** The number of visible text lines for the control. When set, this determines the height of the textarea, and the minHeight property is ignored. */
   rows?: number;
-  /** @deprecated [Legacy] Overrides the default tooltip position. This property is deprecated and will be removed in future versions. */
-  tooltipPosition?: "top" | "bottom" | "left" | "right";
-  /** @deprecated [Legacy] When true, validation icon will be placed on label instead of being placed on the input. This property is deprecated and will be removed in future versions. */
-  validationOnLabel?: boolean;
-  /** The value of the Textbox */
-  value: string;
   /**
-   * Indicate that warning has occurred.
-   * Pass string to display icon, tooltip and orange border.
-   * Pass true boolean to only display orange border.
+   * [Legacy] Overrides the default tooltip position.
+   * @deprecated This prop is no longer supported.
    */
+  tooltipPosition?: "top" | "bottom" | "left" | "right";
+  /**
+   * [Legacy] When true, validation icon will be placed on label instead of being placed on the input.
+   * @deprecated This prop is no longer supported.
+   */
+  validationOnLabel?: boolean;
+  /** The value of the Textarea */
+  value: string;
+  /** Indicates that a warning has occurred. */
   warning?: boolean | string;
-  /** @deprecated Specify a custom border radius for the component. Any valid border-radius design token, or an array of border-radius design tokens. This property is deprecated and will be removed in future versions.*/
+  /**
+   * Specify a custom border radius for the component.
+   * @deprecated This prop is no longer supported.
+   */
   borderRadius?: BorderRadiusType | BorderRadiusType[];
-  /** @deprecated Hides the borders for the component. Please note that validation and focus styling will still be applied. This property is deprecated and will be removed in future versions. */
+  /**
+   * Hides the borders for the component.
+   * @deprecated This prop is no longer supported.
+   */
   hideBorders?: boolean;
   /** Specify the minimum height. This property is only applied if rows is not set. */
   minHeight?: number;
-  /** Render the ValidationMessage above the Textarea when validationRedesignOptIn flag is set */
+  /** Set to false if the validation message should be rendered below the textarea. */
   validationMessagePositionTop?: boolean;
-  /** @deprecated Override the variant component. This property is deprecated and will be removed in future versions. */
+  /**
+   * Override the variant component.
+   * @deprecated This prop is no longer supported.
+   */
   as?: React.ElementType;
   /** Specify the resize behavior of the textarea */
   resize?: "none" | "both" | "horizontal" | "vertical";
   /** Size of the textarea. */
   size?: "small" | "medium" | "large";
 }
-
-let deprecateOptionalWarnTriggered = false;
-let warnBorderRadiusArrayTooLarge = false;
-
-// Read the InputBehaviour ref from inside its provider while keeping the
-// native textarea ref stable across ordinary parent and context rerenders.
-const TextareaInput = React.forwardRef<
-  HTMLTextAreaElement,
-  React.ComponentPropsWithoutRef<typeof StyledTextareaInput>
->((props, ref) => {
-  const { inputRef } = useContext(InputContext);
-  const assignInput = useCallback(
-    (element: HTMLTextAreaElement | null) => {
-      inputRef?.({ current: element });
-    },
-    [inputRef],
-  );
-  const combinedRef = useCombinedRefs(ref, assignInput);
-  return <StyledTextareaInput {...props} ref={combinedRef} />;
-});
 
 export const Textarea = React.forwardRef(
   (
@@ -241,7 +240,7 @@ export const Textarea = React.forwardRef(
       "aria-describedby": ariaDescribedByProp,
       autoFocus,
       inputHint,
-      fieldHelp,
+      fieldHelp: _fieldHelp,
       label,
       children,
       characterLimit,
@@ -249,61 +248,59 @@ export const Textarea = React.forwardRef(
       onFocus,
       onBlur,
       disabled = false,
-      labelInline,
-      labelAlign,
+      labelInline = false,
+      labelAlign: _labelAlign,
       labelHelp,
-      labelSpacing,
+      labelSpacing: _labelSpacing,
       inputIcon,
       id: idProp,
       error,
       warning,
-      info,
+      info: _info,
       name,
       readOnly = false,
       placeholder,
       expandable = false,
       rows,
-      validationOnLabel = false,
+      validationOnLabel: _validationOnLabel,
       adaptiveLabelBreakpoint: _adaptiveLabelBreakpoint,
       inputWidth,
       maxWidth,
-      labelWidth = 30,
-      tooltipPosition,
+      labelWidth: _labelWidth,
+      tooltipPosition: _tooltipPosition,
       value,
       "data-element": dataElement,
       "data-role": dataRole,
-      helpAriaLabel,
-      borderRadius,
-      hideBorders = false,
+      helpAriaLabel: _helpAriaLabel,
+      borderRadius: _borderRadius,
+      hideBorders: _hideBorders,
       required,
-      isOptional,
+      isOptional: _isOptional,
       minHeight,
       validationMessagePositionTop = true,
       resize = "none",
       size = "medium",
       maxRows,
       as: _as,
-      align,
+      align: _align,
       inputBorderRadius: _inputBorderRadius,
       validationIconId: _validationIconId,
       ...rest
     }: TextareaProps,
     ref: React.ForwardedRef<HTMLTextAreaElement>,
   ) => {
-    if (!deprecateOptionalWarnTriggered && isOptional) {
-      deprecateOptionalWarnTriggered = true;
-      Logger.deprecate(
-        "`isOptional` is deprecated in TextArea and support will soon be removed. If the value of this component is not required, use the `required` prop and set it to false instead.",
-      );
-    }
-
-    // should also consume size from context when this size added to textarea
-    const { hasError: fieldsetError, required: fieldsetRequired } =
-      useContext(FieldsetContext);
-    const inlineLabel = labelInline;
+    const {
+      size: fieldsetSize,
+      hasError: fieldsetError,
+      required: fieldsetRequired,
+    } = useContext(FieldsetContext);
+    const { disableErrorBorder } = useContext(FieldsetValidationContext);
+    const actualSize = fieldsetSize || size;
+    const hasError = !!error || !!fieldsetError;
+    const hasValidationFailure = !!(error || warning);
 
     const [textareaMinHeight, setTextareaMinHeight] = useState(
-      getDefaultMinHeightBySize(size),
+      getDefaultMinHeightBySize(actualSize),
     );
 
     const { current: id } = useRef(idProp || guid());
@@ -343,57 +340,30 @@ export const Textarea = React.forwardRef(
 
     // This block of code has been covered in a Playwright test.
     // istanbul ignore next
-    const handleFocus = (
-      ev: React.FocusEvent<HTMLTextAreaElement>,
-      inputOnFocus?: () => void,
-      groupOnFocus?: () => void,
-    ) => {
+    const handleFocus = (ev: React.FocusEvent<HTMLTextAreaElement>) => {
       if (characterLimit) setCharacterCountAriaLive("polite");
       onFocus?.(ev);
-      inputOnFocus?.();
-      groupOnFocus?.();
     };
 
     // This block of code has been covered in a Playwright test.
     // istanbul ignore next
-    const handleBlur = (
-      ev: React.FocusEvent<HTMLTextAreaElement>,
-      inputOnBlur?: () => void,
-      groupOnBlur?: () => void,
-    ) => {
+    const handleBlur = (ev: React.FocusEvent<HTMLTextAreaElement>) => {
       if (characterLimit) setCharacterCountAriaLive("off");
       onBlur?.(ev);
-      inputOnBlur?.();
-      groupOnBlur?.();
     };
 
-    if (
-      Array.isArray(borderRadius) &&
-      borderRadius.length > 4 &&
-      !warnBorderRadiusArrayTooLarge
-    ) {
-      Logger.warn(
-        "The `borderRadius` prop in `Textarea` component only supports up to 4 values.",
-      );
-      warnBorderRadiusArrayTooLarge = true;
-    }
+    const maxRowsHeight = maxRows
+      ? maxRows * textareaRowHeightBySize[actualSize] +
+        2 * textareaTopPaddingBySize[actualSize]
+      : undefined;
+    const shouldExpand = expandable || !!maxRows;
 
     const expandTextarea = useCallback(() => {
-      let maxRowsHeight: number | undefined;
-      if (maxRows) {
-        maxRowsHeight =
-          maxRows * textareaRowHeightBySize[size] +
-          2 * textareaTopPaddingBySize[size];
-      }
-
       const textarea = internalRef.current;
-      if (
-        textarea?.scrollHeight &&
-        textarea?.scrollHeight > textareaMinHeight &&
-        textarea?.scrollHeight <= (maxRowsHeight ?? textarea.scrollHeight)
-      ) {
+      if (textarea?.scrollHeight) {
         // need to reset scroll position of the nearest parent which scrolls
         let scrollElement: HTMLElement | null = textarea;
+        // istanbul ignore next: scroll restoration relies on real layout, covered in Playwright
         while (scrollElement && !scrollElement?.scrollTop) {
           scrollElement = scrollElement?.parentElement || null;
         }
@@ -402,33 +372,35 @@ export const Textarea = React.forwardRef(
 
         // Reset height to allow shrinking when lines are removed
         textarea.style.height = "auto";
-        // Set the height so all content is shown
-        textarea.style.height = `${Math.max(
+        // Set the height so all content is shown, up to the maxRows height
+        const contentHeight = Math.min(
           textarea.scrollHeight,
-          textareaMinHeight,
-        )}px`;
+          maxRowsHeight ?? textarea.scrollHeight,
+        );
+        textarea.style.height = `${Math.max(contentHeight, textareaMinHeight)}px`;
 
+        // istanbul ignore next: scroll restoration relies on real layout, covered in Playwright
         if (scrollElement && scrollPosition) {
           scrollElement.scrollTop = scrollPosition;
         }
       }
-    }, [textareaMinHeight, maxRows, size]);
+    }, [textareaMinHeight, maxRowsHeight]);
 
     const { labelId, validationId, ariaDescribedBy } = useInputAccessibility({
       id,
       validationRedesignOptIn: true,
       error,
       warning,
-      info,
       label,
-      fieldHelp,
     });
+
+    useRegisterValidationToTabs(!!error, !!warning, id);
 
     const [characterCount, visuallyHiddenHintId] = useCharacterCount(
       value,
       characterLimit,
       characterCountAriaLive,
-      size,
+      actualSize,
       disabled,
     );
 
@@ -437,223 +409,172 @@ export const Textarea = React.forwardRef(
         setTextareaMinHeight(internalRef?.current?.scrollHeight || 0);
       } else {
         if (!minHeight) {
-          setTextareaMinHeight(getDefaultMinHeightBySize(size));
+          setTextareaMinHeight(getDefaultMinHeightBySize(actualSize));
           return;
         }
 
         setTextareaMinHeight(
-          minHeight > getDefaultMinHeightBySize(size)
+          minHeight > getDefaultMinHeightBySize(actualSize)
             ? minHeight
-            : getDefaultMinHeightBySize(size),
+            : getDefaultMinHeightBySize(actualSize),
         );
       }
-    }, [minHeight, rows, size]);
+    }, [minHeight, rows, actualSize]);
 
     useEffect(() => {
-      if (expandable) {
+      if (shouldExpand) {
         expandTextarea();
       }
     });
 
     useEffect(() => {
-      if (expandable) {
+      if (shouldExpand) {
         window.addEventListener("resize", expandTextarea);
-        setTextareaMinHeight(internalRef?.current?.clientHeight || 0);
+        // Measure the base height without any height already applied for the initial content
+        const textarea = internalRef.current as HTMLTextAreaElement;
+        const { height } = textarea.style;
+        textarea.style.height = "";
+        setTextareaMinHeight(textarea.clientHeight);
+        textarea.style.height = height;
         // need to also run expandTextarea when the Sage UI font completes loading, to prevent strange scroll
         // behaviour when it only loads after the component is rendered
         document.fonts?.addEventListener("loadingdone", expandTextarea);
       }
 
       return () => {
-        if (expandable) {
+        if (shouldExpand) {
           window.removeEventListener("resize", expandTextarea);
           document.fonts?.removeEventListener("loadingdone", expandTextarea);
         }
       };
-    }, [expandTextarea, expandable]);
+    }, [expandTextarea, shouldExpand]);
 
-    const hasIconInside = !!(inputIcon || (validationId && !validationOnLabel));
+    const resolvedInputWidth =
+      inputWidth ?? (labelInline ? INLINE_INPUT_WIDTH : INPUT_WIDTH);
 
     const hintId = useRef(guid());
-    const inputHintId = inputHint ? hintId.current : undefined;
+    const hasHint = !!(inputHint || labelHelp);
+    const inputHintId = hasHint ? hintId.current : undefined;
 
-    const describedByArray = validationMessagePositionTop
-      ? [ariaDescribedBy, inputHintId]
-      : [inputHintId, ariaDescribedBy];
     const combinedAriaDescribedBy = [
-      ...describedByArray,
+      inputHintId,
+      ariaDescribedBy,
       visuallyHiddenHintId,
       ariaDescribedByProp,
     ]
       .filter(Boolean)
       .join(" ");
 
-    const input = (
-      <InputPresentation // TODO: `InputPresentation` is a legacy component and should be replaced as part of FE-7735
-        disabled={disabled}
-        readOnly={readOnly}
-        inputWidth={
-          typeof inputWidth === "number" ? inputWidth : 100 - labelWidth
-        }
-        maxWidth={maxWidth}
-        error={error || fieldsetError}
+    const validationMessage = hasValidationFailure && !disableErrorBorder && (
+      <ValidationMessage
+        id={validationId}
+        size={actualSize}
+        error={error}
         warning={warning}
-        info={info}
-        borderRadius={borderRadius}
-        hideBorders={hideBorders}
-      >
-        <InputGroupContext.Consumer>
-          {({ onFocus: groupOnFocus, onBlur: groupOnBlur }) => (
-            <InputContext.Consumer>
-              {({ onFocus: inputOnFocus, onBlur: inputOnBlur }) => (
-                <TextareaInput
-                  aria-invalid={!!error || fieldsetError}
-                  aria-labelledby={ariaLabelledBy}
-                  aria-describedby={combinedAriaDescribedBy}
-                  autoFocus={autoFocus}
-                  name={name}
-                  value={value}
-                  ref={callbackRef}
-                  onChange={onChange}
-                  onFocus={(ev: React.FocusEvent<HTMLTextAreaElement>) =>
-                    handleFocus(ev, inputOnFocus, groupOnFocus)
-                  }
-                  onBlur={(ev: React.FocusEvent<HTMLTextAreaElement>) =>
-                    handleBlur(ev, inputOnBlur, groupOnBlur)
-                  }
-                  disabled={disabled}
-                  readOnly={readOnly}
-                  placeholder={disabled ? "" : placeholder}
-                  rows={rows}
-                  id={id}
-                  data-element="input"
-                  data-role="input"
-                  required={required || fieldsetRequired}
-                  {...rest}
-                />
-              )}
-            </InputContext.Consumer>
-          )}
-        </InputGroupContext.Consumer>
-        {children}
-        <InputIconToggle
-          disabled={disabled}
-          readOnly={readOnly}
-          inputIcon={inputIcon}
-          error={error}
-          warning={warning}
-          info={info}
-        />
-      </InputPresentation>
+      />
     );
 
-    const marginProps = filterStyledSystemMarginProps(rest);
+    const errorBorder = hasValidationFailure && !disableErrorBorder && (
+      <ErrorBorder data-role="error-border" $warning={!!(!error && warning)} />
+    );
 
     return (
-      <TooltipProvider
-        tooltipPosition={tooltipPosition}
-        helpAriaLabel={helpAriaLabel}
+      <StyledTextarea
+        $labelInline={labelInline}
+        $size={actualSize}
+        {...filterStyledSystemMarginProps(rest)}
+        {...tagComponent("textarea", {
+          "data-element": dataElement,
+          "data-role": dataRole,
+        })}
       >
-        <InputBehaviour>
-          <StyledTextarea
-            labelInline={inlineLabel}
-            hasIcon={hasIconInside}
-            minHeight={textareaMinHeight}
-            {...marginProps}
-            {...tagComponent("textarea", {
-              "data-element": dataElement,
-              "data-role": dataRole,
-            })}
-            $resize={resize}
-            $maxWidth={maxWidth}
-            $size={size}
-            $readOnly={readOnly}
-            $hasHint={!!inputHint}
-            $isRequired={required}
-            $disabled={disabled}
-            $hasWarning={!!warning}
-            $hasError={!!error}
-            borderRadius={borderRadius}
-            $labelSpacing={labelSpacing}
-            $labelWidth={labelWidth}
-            $hideBorders={hideBorders}
-            $labelAlign={labelAlign}
-            $labelInline={inlineLabel}
-            $align={align}
+        {(label || hasHint) && (
+          <LabelWrapper
+            data-role="label-wrapper"
+            $labelInline={labelInline}
+            $size={actualSize}
+            $labelWrapperWidth={
+              labelInline ? 100 - resolvedInputWidth : undefined
+            }
           >
-            <StyledTextareaFieldLine $labelInline={inlineLabel}>
-              {label && (
-                <StyledTextareaLabelContainer
-                  data-role="textarea-label-container"
-                  $labelInline={inlineLabel}
-                  $labelAlign={labelAlign}
-                  $labelSpacing={labelSpacing}
-                  $size={size}
-                >
-                  <Label
-                    id={labelId}
-                    htmlFor={id}
-                    size={size}
-                    isRequired={required}
-                    disabled={disabled}
-                    readOnly={readOnly}
-                  >
-                    {label}
-                  </Label>
-                </StyledTextareaLabelContainer>
-              )}
-              {(inputHint || labelHelp) && (
-                <HintText
-                  size={size}
-                  id={inputHintId}
-                  data-element="input-hint"
-                >
-                  {inputHint || labelHelp}
-                </HintText>
-              )}
-
-              <StyledTextareaValidationContainer
-                labelInline={inlineLabel}
-                $inputWidth={inputWidth}
-                $labelWidth={labelWidth}
+            {label && (
+              <Label
+                id={labelId}
+                htmlFor={id}
+                size={actualSize}
+                isRequired={required}
+                disabled={disabled}
+                readOnly={readOnly}
               >
-                {validationMessagePositionTop && (
-                  <>
-                    <ValidationMessage
-                      error={error}
-                      validationId={validationId}
-                      warning={warning}
-                      validationMessagePositionTop={
-                        validationMessagePositionTop
-                      }
-                    />
-                    {(error || warning) && (
-                      <ErrorBorder $warning={!!(!error && warning)} />
-                    )}
-                  </>
-                )}
-                {input}
-                {!validationMessagePositionTop && (
-                  <>
-                    <ValidationMessage
-                      error={error}
-                      validationId={validationId}
-                      warning={warning}
-                      validationMessagePositionTop={
-                        validationMessagePositionTop
-                      }
-                    />
-                    {(error || warning) && (
-                      <ErrorBorder $warning={!!(!error && warning)} />
-                    )}
-                  </>
-                )}
-                {characterCount}
-              </StyledTextareaValidationContainer>
-            </StyledTextareaFieldLine>
-          </StyledTextarea>
-        </InputBehaviour>
-      </TooltipProvider>
+                {label}
+              </Label>
+            )}
+            {hasHint && (
+              <HintText id={inputHintId} size={actualSize} disabled={disabled}>
+                {inputHint || labelHelp}
+              </HintText>
+            )}
+          </LabelWrapper>
+        )}
+        <InputWrapper
+          data-role="input-wrapper"
+          $maxWidth={maxWidth}
+          $inputWidth={resolvedInputWidth}
+        >
+          {validationMessagePositionTop && validationMessage}
+          <TextareaInputContainer
+            data-role="textarea-input-container"
+            $disabled={disabled}
+            $error={hasError}
+            $readOnly={readOnly}
+            $hasValidation={!!error || !!warning}
+            $validationTop={validationMessagePositionTop}
+            $resize={resize}
+            $size={actualSize}
+          >
+            <StyledTextareaInput
+              aria-invalid={hasError}
+              aria-labelledby={ariaLabelledBy}
+              aria-describedby={combinedAriaDescribedBy}
+              autoFocus={autoFocus}
+              name={name}
+              value={value}
+              ref={callbackRef}
+              onChange={onChange}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              disabled={disabled}
+              readOnly={readOnly}
+              placeholder={disabled ? "" : placeholder}
+              rows={rows}
+              id={id}
+              data-element="input"
+              data-role="input"
+              required={required || fieldsetRequired}
+              {...filterOutStyledSystemSpacingProps(rest)}
+              $disabled={disabled}
+              $hasIcon={!!inputIcon}
+              $minHeight={textareaMinHeight}
+              $maxHeight={maxRowsHeight}
+              $readOnly={readOnly}
+              $resize={resize}
+              $size={actualSize}
+            />
+            {inputIcon && (
+              <TextareaIconWrapper
+                aria-hidden="true"
+                data-element="textarea-input-icon"
+                $size={actualSize}
+              >
+                <Icon type={inputIcon} disabled={disabled || readOnly} />
+              </TextareaIconWrapper>
+            )}
+          </TextareaInputContainer>
+          {!validationMessagePositionTop && validationMessage}
+          {errorBorder}
+          {characterCount}
+        </InputWrapper>
+      </StyledTextarea>
     );
   },
 );

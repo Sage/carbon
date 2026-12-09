@@ -1,6 +1,5 @@
 import styled, { css } from "styled-components";
 import { margin } from "styled-system";
-import InputPresentation from "../../__internal__/legacy-input/input-presentation.style";
 import { StyledLabelContainer } from "../../__internal__/legacy-label/label.style";
 import applyBaseTheme from "../../style/themes/apply-base-theme";
 import { InlineInputsProps } from "./inline-inputs.component";
@@ -62,31 +61,6 @@ const StyledContentContainer = styled.div<InlineInputsProps>`
     css`
       margin-bottom: 0;
       margin-left: -${spacings[gutter]}px;
-
-      ${gutter === "none" &&
-      css`
-        ${StyledInlineInput} + ${StyledInlineInput} ${InputPresentation} {
-          border-left: none;
-        }
-
-        ${StyledInlineInput}:not(:first-of-type):not(:last-of-type) ${InputPresentation} {
-          border-radius: var(--borderRadius000);
-        }
-
-        ${StyledInlineInput}:first-of-type:not(:last-of-type) ${InputPresentation} {
-          border-top-right-radius: var(--borderRadius000);
-          border-bottom-right-radius: var(--borderRadius000);
-          border-top-left-radius: var(--borderRadius050);
-          border-bottom-left-radius: var(--borderRadius050);
-        }
-
-        ${StyledInlineInput}:last-of-type:not(:first-of-type) ${InputPresentation} {
-          border-top-left-radius: var(--borderRadius000);
-          border-bottom-left-radius: var(--borderRadius000);
-          border-top-right-radius: var(--borderRadius050);
-          border-bottom-right-radius: var(--borderRadius050);
-        }
-      `}
     `}
 `;
 

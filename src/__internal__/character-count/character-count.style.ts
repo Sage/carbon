@@ -1,40 +1,47 @@
 import styled, { css } from "styled-components";
-
 import applyBaseTheme from "../../style/themes/apply-base-theme";
 import visuallyHidden from "../../style/utils/visually-hidden";
 
-import { getFont } from "../../components/textarea/textarea.style";
-import type { TextAreaSize } from "../../components/textarea/textarea.style";
-
-const StyledCharacterCountWrapper = styled.div``;
+const sizeMap = {
+  small: {
+    font: "var(--global-font-static-comp-regular-s)",
+    fontOverLimit: "var(--global-font-static-comp-medium-s)",
+    paddingTop: "var(--global-space-comp-xs)",
+  },
+  medium: {
+    font: "var(--global-font-static-comp-regular-m)",
+    fontOverLimit: "var(--global-font-static-comp-medium-m)",
+    paddingTop: "var(--global-space-comp-xs)",
+  },
+  large: {
+    font: "var(--global-font-static-comp-regular-l)",
+    fontOverLimit: "var(--global-font-static-comp-medium-l)",
+    paddingTop: "var(--global-space-comp-s)",
+  },
+};
 
 const StyledCharacterCount = styled.div.attrs(applyBaseTheme)<{
   isOverLimit: boolean;
-  isLarge?: boolean;
-  $size?: TextAreaSize;
+  $size: "small" | "medium" | "large";
   $disabled?: boolean;
 }>`
-  text-align: left;
-  ${({ $size }) => getFont($size || "medium", "regular")};
-  margin: ${({ $size }) =>
-    `${$size === "large" ? "var(--global-space-comp-s)" : "var(--global-space-comp-xs)"} 0px`};
-  color: ${({ isOverLimit, $disabled }) =>
-    $disabled
-      ? "var(--input-typical-txt-disabled)"
-      : isOverLimit
-        ? " var(--input-validation-label-error)"
-        : "var(--input-typical-txt-alt)"};
+  ${({ isOverLimit, $size, $disabled }) => css`
+    text-align: left;
+    color: var(--input-typical-txt-alt);
+    font: ${sizeMap[$size].font};
+    padding-top: ${sizeMap[$size].paddingTop};
 
-  ${({ isLarge }) =>
-    isLarge &&
+    ${isOverLimit &&
     css`
-      font: var(--global-font-static-comp-regular-l);
-    `}
-  ${({ isOverLimit, $size }) =>
-    isOverLimit &&
+      font: ${sizeMap[$size].fontOverLimit};
+      color: var(--input-validation-label-error);
+    `};
+
+    ${$disabled &&
     css`
-      ${getFont($size || "medium", "medium")};
+      color: var(--input-typical-txt-disabled);
     `}
+  `}
 `;
 
 const VisuallyHiddenCharacterCount = styled.div`
@@ -58,7 +65,6 @@ const VisuallyHiddenHint = styled.div`
 `;
 
 export {
-  StyledCharacterCountWrapper,
   StyledCharacterCount,
   VisuallyHiddenCharacterCount,
   VisuallyHiddenHint,
