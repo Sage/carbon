@@ -28,7 +28,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -37,8 +37,8 @@ jobs:
           node-version: ">=24.11.0 24"
           check-latest: true
 
-      - name: Update npm to 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: Update npm to 11.21.3
+        run: npm install -g npm@11.21.3
 
       - name: Install dependencies
         run: npm ci

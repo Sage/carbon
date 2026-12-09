@@ -1,5 +1,11 @@
 import React, { useRef, useState } from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemMargin } from "../../../__spec_helper__/__internal__/test-utils";
 import {
@@ -1854,7 +1860,6 @@ describe("when the `listActionButton` is passed", () => {
 
   it("should call the `onListAction` callback when the element is clicked", async () => {
     const onListActionFn = jest.fn();
-    const user = userEvent.setup();
     render(
       <FilterableSelect
         openOnFocus
@@ -1870,9 +1875,8 @@ describe("when the `listActionButton` is passed", () => {
     act(() => {
       screen.getByRole("combobox").focus();
     });
-    await user.click(
-      await screen.findByRole("button", { name: "mock button" }),
-    );
+    const action = await screen.findByRole("button", { name: "mock button" });
+    fireEvent.click(action);
 
     expect(onListActionFn).toHaveBeenCalled();
   });

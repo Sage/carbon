@@ -19,6 +19,7 @@ import {
   PageComponent,
   PageComponentWithTitle,
   PagesComponent,
+  PagesWithInitialIndex,
 } from "./components.test-pw";
 
 test.describe("Prop checks for Pages component", () => {
@@ -26,18 +27,14 @@ test.describe("Prop checks for Pages component", () => {
     ["number", 1],
     ["string", "1"],
   ].forEach(([type, propValue]) => {
-    // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-    test.skip(`When initialPageIndex prop is passed as ${type}, should show the title that matches the one on the page with that index`, async ({
+    test(`When initialpageIndex prop is passed as ${type}, should show the title that matches the one on the page with that index`, async ({
       mount,
       page,
     }) => {
-      await mount(<PagesComponent initialpageIndex={propValue} />);
+      await mount(<PagesWithInitialIndex initialpageIndex={propValue} />);
 
-      await dataComponentButtonByText(page, "Open Preview").click();
-      const pageComponentTitle = getDataElementByValue(page, "title").nth(1);
-      await waitForAnimationEnd(pageComponentTitle);
-
-      await expect(pageComponentTitle).toHaveText("My Second Page");
+      await expect(getDataElementByValue(page, "visible-page")).toHaveCount(1);
+      await expect(page.getByRole("heading")).toHaveText("My Second Page");
     });
   });
 
@@ -45,19 +42,16 @@ test.describe("Prop checks for Pages component", () => {
     ["number", 1],
     ["string", "1"],
   ].forEach(([type, propValue]) => {
-    // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-    test.skip(`When pageIndex prop is passed as ${type}, should show the title that matches the one on the page with that index`, async ({
+    test(`When pageIndex prop is passed as ${type}, should show the title that matches the one on the page with that index`, async ({
       mount,
       page,
     }) => {
       await mount(<PagesComponent pageIndex={propValue} />);
 
       await dataComponentButtonByText(page, "Open Preview").click();
-      await waitForAnimationEnd(getComponent(page, "page"));
-
-      await expect(getDataElementByValue(page, "title")).toHaveText(
-        "My Second Page",
-      );
+      await expect(page.getByRole("dialog")).toBeFocused();
+      await expect(getDataElementByValue(page, "visible-page")).toHaveCount(1);
+      await expect(page.getByRole("heading")).toHaveText("My Second Page");
     });
   });
 
@@ -139,22 +133,19 @@ test.describe("Prop checks for Pages component", () => {
     );
   });
 
-  [CHARACTERS.DIACRITICS, CHARACTERS.SPECIALCHARACTERS].forEach(
-    ([testTitle]) => {
-      // TODO: Skipped due to flaky focus behaviour. To review in FE-6428
-      test.skip(`Page component should render as expected with title prop set to ${testTitle}`, async ({
-        mount,
-        page,
-      }) => {
-        await mount(<PageComponentWithTitle testTitle={testTitle} />);
+  [CHARACTERS.DIACRITICS, CHARACTERS.SPECIALCHARACTERS].forEach((testTitle) => {
+    test(`Page component should render as expected with title prop set to ${testTitle}`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(<PageComponentWithTitle testTitle={testTitle} />);
 
-        const pageComponent = getComponent(page, "page");
-        await waitForAnimationEnd(pageComponent);
+      const pageComponent = getComponent(page, "page");
+      await waitForAnimationEnd(pageComponent);
 
-        await expect(pageComponent).toHaveText(`${testTitle}`);
-      });
-    },
-  );
+      await expect(pageComponent).toHaveText(`${testTitle}`);
+    });
+  });
 });
 
 test.describe("Accessibility tests for Pages component", () => {

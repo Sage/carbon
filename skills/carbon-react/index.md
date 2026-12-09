@@ -36,6 +36,7 @@
 - [Confirm](components/confirm.md) (deprecated)
 - [Content](components/content.md) (deprecated)
 - [Crumb](components/crumb.md)
+- [DataGrid](components/data-grid.md) — An accessible, editable grid for navigating and updating structured tabular data.
 - [DateInput](components/date-input.md)
 - [DateRange](components/date-range.md)
 - [Dd](components/dd.md)
@@ -46,7 +47,9 @@
 - [Divider](components/divider.md) — A vertical or horizontal line that visually separates adjacent content.
 - [Dl](components/dl.md)
 - [DraggableContainer](components/draggable-container.md)
+- [DraggableContainerGroup](components/draggable-container-group.md)
 - [DraggableItem](components/draggable-item.md)
+- [DragHandle](components/drag-handle.md)
 - [Drawer](components/drawer.md) — Displays sidebar content alongside a main content area.
 - [Dropdown](components/dropdown.md)
 - [Dt](components/dt.md)
@@ -142,7 +145,7 @@
 - [StepSequence](components/step-sequence.md)
 - [StepSequenceItem](components/step-sequence-item.md)
 - [Switch](components/switch.md) — A control that turns a single setting on or off, with the change taking effect as soon as the user toggles it.
-- [Tab](components/tab.md)
+- [Tab](components/tab.md) (deprecated)
 - [Table](components/table.md)
 - [TableBody](components/table-body.md)
 - [TableCell](components/table-cell.md)
@@ -153,7 +156,7 @@
 - [TabListNext](components/tab-list-next.md)
 - [TabNext](components/tab-next.md)
 - [TabPanelNext](components/tab-panel-next.md)
-- [Tabs](components/tabs.md)
+- [Tabs](components/tabs.md) (deprecated)
 - [TabsHandleNext](components/tabs-handle-next.md)
 - [TabsNext](components/tabs-next.md)
 - [Textarea](components/textarea.md)

@@ -13,7 +13,7 @@ import React, {
 } from "react";
 import { PaddingProps } from "styled-system";
 import { CSSTransition } from "react-transition-group";
-import { flip, offset, shift } from "@floating-ui/dom";
+import { flip, offset, shift } from "@floating-ui/react-dom";
 
 import useMediaQuery from "../../hooks/useMediaQuery";
 import {
@@ -31,6 +31,7 @@ import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener"
 import Events from "../../__internal__/utils/helpers/events";
 import FocusTrap from "../../__internal__/focus-trap";
 import ModalContext from "../../__internal__/modal/modal.context";
+import TopModalContext from "../carbon-provider/__internal__/top-modal.context";
 import useFocusPortalContent, {
   nextElementToFocus,
 } from "../../hooks/__internal__/useFocusPortalContent";
@@ -57,7 +58,7 @@ export interface RenderOpenProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label"?: string;
   id?: string;
   "aria-expanded": boolean;
@@ -105,7 +106,7 @@ export interface RenderCloseProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label": string;
   closeButtonDataProps?: Pick<TagProps, "data-role" | "data-element">;
 }
@@ -154,7 +155,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    * `({isOpen, data-element, onClick, ref, aria-label}) => ()`
    *
    */
-  renderOpenComponent?: (args: RenderOpenProps) => JSX.Element;
+  renderOpenComponent?: (args: RenderOpenProps) => React.JSX.Element;
   /**
    * A function that will render the close component.
    *
@@ -162,7 +163,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    *
    * `({data-element, tabIndex, onClick, ref, aria-label}) => ()`
    */
-  renderCloseComponent?: (args: RenderCloseProps) => JSX.Element;
+  renderCloseComponent?: (args: RenderCloseProps) => React.JSX.Element;
   /** The content of the popover-container */
   children?: React.ReactNode;
   /**
@@ -283,6 +284,7 @@ export const PopoverContainer = forwardRef<
     const [isOpenInternal, setIsOpenInternal] = useState(false);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const openButtonRef = useRef<HTMLButtonElement>(null);
+    const handledEscapeRef = useRef(false);
     const [popoverReference, setPopoverReference] =
       useState<HTMLDivElement | null>(null);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
@@ -292,6 +294,11 @@ export const PopoverContainer = forwardRef<
       ? `PopoverContainer_${guid.current}`
       : undefined;
     const { inMenu } = useContext(MenuContext);
+    const { topModal } = useContext(TopModalContext);
+    const ownsEscape = useCallback(
+      () => !topModal || topModal.contains(popoverReference),
+      [topModal, popoverReference],
+    );
     const locale = useLocale();
     const isOpen = isControlled ? open : isOpenInternal;
 
@@ -341,13 +348,32 @@ export const PopoverContainer = forwardRef<
           },
         );
 
-        if (!eventIsFromSelectInput && isOpen && Events.isEscKey(ev)) {
+        if (
+          !eventIsFromSelectInput &&
+          isOpen &&
+          Events.isEscKey(ev) &&
+          ownsEscape()
+        ) {
+          handledEscapeRef.current = true;
           closePopover(ev);
           openButtonRef.current?.focus({ preventScroll: true });
         }
       },
-      [closePopover, isOpen],
+      [closePopover, isOpen, ownsEscape],
     );
+
+    const handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
+    };
+
+    const handleKeyUpCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
+      if (handledEscapeRef.current && Events.isEscKey(ev)) {
+        handledEscapeRef.current = false;
+        // Modal dismissal runs on keyup. The popover already handled this
+        // press on keydown and moved focus back to its trigger.
+        if (ownsEscape()) ev.stopPropagation();
+      }
+    };
 
     useEffect(() => {
       document.addEventListener("keydown", handleEscKey);
@@ -550,6 +576,8 @@ export const PopoverContainer = forwardRef<
     return (
       <PopoverContainerWrapperStyle
         onMouseDown={handleClick}
+        onKeyDownCapture={handleKeyDownCapture}
+        onKeyUpCapture={handleKeyUpCapture}
         $hasFullWidth={hasFullWidth}
         {...tagComponent("popover-container", rest)}
       >
@@ -573,7 +601,7 @@ export const PopoverContainer = forwardRef<
           }
         >
           <Popover
-            reference={{ current: popoverReference }}
+            reference={popoverReference}
             placement={getPlacement()}
             popoverStrategy={
               disableAnimation || reduceMotion ? "fixed" : "absolute"

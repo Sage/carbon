@@ -73,3 +73,13 @@ test("should apply alt colour when `disabled` prop is false", () => {
   const element = screen.getByTestId("hint-text");
   expect(element).toHaveStyleRule("color", "var(--input-labelset-label-alt)");
 });
+
+test("should render as a div so block-level children are valid", () => {
+  render(
+    <HintText size="medium">
+      <div>block hint</div>
+    </HintText>,
+  );
+
+  expect(screen.getByTestId("hint-text").tagName).toBe("DIV");
+});

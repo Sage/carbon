@@ -108,10 +108,6 @@ export const ValidationPositionTop = () => {
   );
 };
 ValidationPositionTop.storyName = "Validation position top";
-ValidationPositionTop.parameters = {
-  chromatic: { disableSnapshot: false },
-  themeProvider: { chromatic: { theme: "sage" } },
-};
 
 export const ValidationPositionLeft = () => {
   return (
@@ -140,10 +136,6 @@ export const ValidationPositionLeft = () => {
   );
 };
 ValidationPositionLeft.storyName = "Validation position left";
-ValidationPositionLeft.parameters = {
-  chromatic: { disableSnapshot: false },
-  themeProvider: { chromatic: { theme: "sage" } },
-};
 
 export const WithAdditionalTitleSiblingsRedesign = () => {
   const [errors, setErrors] = useState({
@@ -211,10 +203,6 @@ export const WithAdditionalTitleSiblingsRedesign = () => {
 };
 WithAdditionalTitleSiblingsRedesign.storyName =
   "Validation Additional Title Siblings";
-WithAdditionalTitleSiblingsRedesign.parameters = {
-  chromatic: { disableSnapshot: false },
-  themeProvider: { chromatic: { theme: "sage" } },
-};
 
 export const LegacyResponsiveLarge = () => {
   const tabsData = Array(20)
@@ -248,10 +236,6 @@ export const LegacyResponsiveLarge = () => {
   );
 };
 LegacyResponsiveLarge.storyName = "Responsive Large with error";
-LegacyResponsiveLarge.parameters = {
-  chromatic: { disableSnapshot: false, viewports: [1200, 600] },
-  themeProvider: { chromatic: { theme: "sage" } },
-};
 
 export const TabsInSidebar = (
   props: Partial<TabsProps> & Partial<TabProps>,
@@ -281,12 +265,6 @@ export const TabsInSidebar = (
   );
 };
 TabsInSidebar.storyName = "Tabs in sidebar";
-TabsInSidebar.parameters = {
-  info: { disable: true },
-  chromatic: {
-    disableSnapshot: false,
-  },
-};
 
 export const TabsInSidebarPositionedLeft = (
   props: Partial<TabsProps> & Partial<TabProps>,
@@ -316,12 +294,6 @@ export const TabsInSidebarPositionedLeft = (
   );
 };
 TabsInSidebarPositionedLeft.storyName = "Tabs in sidebar positioned left";
-TabsInSidebarPositionedLeft.parameters = {
-  info: { disable: true },
-  chromatic: {
-    disableSnapshot: false,
-  },
-};
 
 export const LegacyWithHorizontalScrollbarInsideForm = (args: TabsProps) => {
   const onSubmit = () => {};
@@ -395,7 +367,3 @@ export const TabsWithHref = (args: TabsProps) => (
   </Box>
 );
 TabsWithHref.storyName = "Tabs as links (with href)";
-TabsWithHref.parameters = {
-  chromatic: { disableSnapshot: false },
-  themeProvider: { chromatic: { theme: "sage" } },
-};

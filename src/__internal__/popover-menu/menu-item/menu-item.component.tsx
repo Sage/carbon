@@ -1,4 +1,10 @@
-import React, { useContext, useRef, useCallback, useEffect } from "react";
+import React, {
+  useContext,
+  useRef,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import styled, { css } from "styled-components";
 import {
   PopoverMenuContext,
@@ -10,7 +16,6 @@ import {
 import guid from "../../utils/helpers/guid";
 import Icon from "../../../components/icon";
 import { buttonMenuItemQuerySelector } from "../utils";
-import combineRefs from "../../utils/helpers/combine-refs";
 import MenuOptionItem, {
   type MenuOptionItemProps,
 } from "./menu-option-item.component";
@@ -33,6 +38,10 @@ interface StyledMenuItemProps {
 interface SubmenuControlProps extends PopoverControlProps {
   disabled?: boolean;
 }
+
+type SubmenuParentProps = React.PropsWithChildren<
+  Partial<SubmenuControlProps> & { "data-element"?: string }
+>;
 
 const StyledMenuItem = styled.li<StyledMenuItemProps>`
   ${menuItemLayout}
@@ -88,15 +97,18 @@ const cloneSubmenuParent = (
   submenuControlProps: SubmenuControlProps,
 ) => {
   /* istanbul ignore if */
-  if (!React.isValidElement(children) || React.Children.count(children) !== 1) {
+  if (
+    !React.isValidElement<SubmenuParentProps>(children) ||
+    React.Children.count(children) !== 1
+  ) {
     return children;
   }
 
-  return React.cloneElement(children as React.ReactElement, {
+  return React.cloneElement(children, {
     "data-element": "submenu-parent",
     children: (
       <SubmenuParentWrapper data-element="submenu-parent-wrapper">
-        {(children as React.ReactElement).props.children}
+        {children.props.children}
         <Icon type="caret_right" data-element="submenu-icon" ml="auto" />
       </SubmenuParentWrapper>
     ),
@@ -126,7 +138,7 @@ const getChildDisabledState = (node: React.ReactNode): boolean => {
 };
 
 const focusFirstSubmenuItem = (
-  submenuRef: React.RefObject<HTMLUListElement>,
+  submenuRef: Readonly<React.RefObject<HTMLUListElement | null>>,
 ) => {
   const firstSubmenuItem = submenuRef.current?.querySelector(
     buttonMenuItemQuerySelector(true),
@@ -149,8 +161,16 @@ const ButtonMenuItem = ({
   "aria-describedby": ariaDescribedBy,
   ...rest
 }: MenuItemProps) => {
-  const ref = useRef<HTMLLIElement | null>(null);
-  const combinedRef = combineRefs(ref, measureElement);
+  const [triggerElement, setTriggerElement] = useState<HTMLLIElement | null>(
+    null,
+  );
+  const attachTrigger = useCallback(
+    (element: HTMLLIElement | null) => {
+      setTriggerElement(element);
+      if (typeof measureElement === "function") measureElement(element);
+    },
+    [measureElement],
+  );
   const {
     size,
     isButtonMenu,
@@ -199,7 +219,7 @@ const ButtonMenuItem = ({
     if (!submenuOpen) return;
 
     focusFirstSubmenuItem(submenuRef);
-  }, [submenuOpen]);
+  }, [submenuOpen, triggerElement]);
 
   const handleSubmenuClose = useCallback(
     (ev: React.KeyboardEvent<HTMLLIElement>) => {
@@ -240,11 +260,11 @@ const ButtonMenuItem = ({
       size,
       onClose: () => onSubmenuClose?.(),
       ref: submenuRef,
-      triggerRef: ref,
+      triggerElement,
       control: (controlProps: PopoverControlProps) => {
         return (
           <StyledMenuItem
-            ref={combinedRef}
+            ref={attachTrigger}
             id={itemId}
             data-component="popover-menu-item"
             className={`popover-menu-item${isDisabled ? "-disabled" : ""}`}
@@ -267,7 +287,6 @@ const ButtonMenuItem = ({
 
   return (
     <StyledMenuItem
-      ref={combinedRef}
       id={itemId}
       data-component={`popover-${isSubmenu ? "submenu" : "menu"}-item`}
       className={`popover-menu-item${isDisabled ? "-disabled" : ""}`}
@@ -278,6 +297,7 @@ const ButtonMenuItem = ({
       $disabled={isDisabled}
       $isButtonMenu={isButtonMenu}
       {...rest}
+      ref={attachTrigger}
       aria-describedby={resolvedAriaDescribedBy || undefined}
     >
       <MenuItemContext.Provider value={{ isDisabled: !!isDisabled }}>

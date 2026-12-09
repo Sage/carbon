@@ -183,6 +183,22 @@ describe("Event tests", () => {
     expect(onDismissMock).toHaveBeenCalledTimes(1);
   });
 
+  it("cancels a pending dismissal when unmounted in Strict Mode", () => {
+    const onDismiss = jest.fn();
+    const { unmount } = render(
+      <React.StrictMode>
+        <Toast open timeout={2000} onDismiss={onDismiss} disableAutoFocus>
+          Pending toast
+        </Toast>
+      </React.StrictMode>,
+    );
+
+    unmount();
+    act(() => jest.advanceTimersByTime(2000));
+
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
   it("should not call the `onDismiss` callback if a value is passed to the `timeout` prop but `open` is false", () => {
     const onDismissMock = jest.fn();
     render(
@@ -530,7 +546,7 @@ test.each<[ToastProps["variant"], string]>([
 test("should not throw when ref is a function", () => {
   expect(() => {
     render(
-      <Toast onDismiss={() => {}} ref={(ref) => ref}>
+      <Toast onDismiss={() => {}} ref={() => {}}>
         foobar
       </Toast>,
     );

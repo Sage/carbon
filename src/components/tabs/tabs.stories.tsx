@@ -31,6 +31,10 @@ const meta: Meta<typeof Tabs> = {
   argTypes: {
     ...styledSystemProps,
   },
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    themeProvider: { chromatic: { theme: "sage" } },
+  },
 };
 
 export default meta;
@@ -523,6 +527,7 @@ export const WithCustomLayout: Story = () => {
   );
 };
 WithCustomLayout.storyName = "With Custom Layout";
+WithCustomLayout.parameters = { chromatic: { disableSnapshot: false } };
 
 export const WithHeaderWidth: Story = () => {
   return (
@@ -551,6 +556,7 @@ export const WithHeaderWidth: Story = () => {
   );
 };
 WithHeaderWidth.storyName = "With Header Width";
+WithHeaderWidth.parameters = { chromatic: { disableSnapshot: false } };
 
 export const Responsive: Story = () => {
   const tabsData = Array(20)

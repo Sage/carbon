@@ -36,7 +36,7 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: "refs/pull/${{ github.event.inputs.number }}/head"
           fetch-depth: 0
@@ -46,8 +46,8 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true
 
-      - name: Update npm to 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: Update npm to 11.21.3
+        run: npm install -g npm@11.21.3
       - name: Install dependencies
         run: npm ci
 
