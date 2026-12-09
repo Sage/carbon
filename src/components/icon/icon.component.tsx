@@ -15,8 +15,6 @@ import { isLegacyWhiteColor, resolveSemanticColor } from "./icon.utils";
 import { IconType } from "./icon-type";
 import { TooltipPositions } from "../tooltip/tooltip.config";
 
-export type { IconSize };
-
 export type LegacyIconTypes =
   | "help"
   | "maintenance"
