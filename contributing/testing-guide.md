@@ -59,11 +59,11 @@ GitHub Actions runs component tests for a particular Pull Request when it is cre
 
 Run `npm run build && npm run test:smoke` to check the package consumers install. The smoke runner packs Carbon, installs the tarball in a temporary consumer outside the checkout, and removes that consumer when finished. It requires npm registry access to install dependencies. Peer and type dependency versions match the repository lockfile; Carbon's transitive dependencies resolve from their published ranges under the repository's `.npmrc` release-age policy and exclusions, copied into the consumer. The runner invokes npm's CLI through Node so it does not require a platform-specific npm shell wrapper.
 
-The checks cover direct Node SSR, Vite SSR with default dependency externalization, and Vite SSR with Carbon bundled. Each renders components, checks the React 18 `inert` attribute, collects styled-components CSS, and resolves representative component, locale, theme, and font stylesheet entry points. A TypeScript NodeNext consumer also checks the emitted declarations and selected prop constraints. It uses `skipLibCheck` to avoid checking every dependency's declarations; it still checks the consumer's imports and assignments. These checks complement component and browser tests rather than proving SSR compatibility for every component.
+The checks cover direct Node SSR, Vite SSR with default dependency externalization, and Vite SSR with Carbon bundled. Each renders a Button, collects styled-components CSS, and resolves representative component, locale, theme, and font stylesheet entry points. A TypeScript NodeNext consumer also checks the emitted declarations and selected prop constraints. It uses `skipLibCheck` to avoid checking every dependency's declarations; it still checks the consumer's imports and assignments. These checks complement component and browser tests rather than proving SSR compatibility for every component.
 
 CI runs `test:smoke` after the build on both supported Node majors (24 and 26). Fixtures live under `scripts/smoke/fixtures/`.
 
-The installed `lib/package.json` must declare ESM. React coverage follows the locked React 18 version; React 17 is outside this branch's supported peer range. The deprecated Option `inert` prop is intentionally exercised to cover this PR's boolean migration and should be replaced in the fixtures when the API is removed.
+The installed `lib/package.json` must declare ESM. React coverage follows the version in the repository lockfile. These checks focus on ESM packaging and do not depend on the separate `inert` API migration or React 17 removal.
 
 ## Browser-based component tests
 
