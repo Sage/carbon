@@ -18,7 +18,8 @@ import GlobalHeader from "../../global-header";
 const defaultOpenState = isChromatic();
 
 const meta: Meta<typeof ResponsiveVerticalMenu> = {
-  title: "Vertical Menu/Responsive",
+  id: "vertical-menu-responsive",
+  title: "Components/Vertical Menu/Responsive",
   component: ResponsiveVerticalMenu,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

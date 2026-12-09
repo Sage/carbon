@@ -15,7 +15,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof Dd> = {
-  title: "Dd",
+  id: "dd",
+  title: "Components/Dd",
   component: Dd,
   tags: ["!dev"],
   argTypes: {

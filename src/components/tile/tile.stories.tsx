@@ -38,7 +38,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof Tile> = {
-  title: "Tile",
+  id: "tile",
+  title: "Components/Tile",
   component: Tile,
   argTypes: {
     ...styledSystemProps,

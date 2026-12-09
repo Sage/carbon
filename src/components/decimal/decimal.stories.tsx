@@ -11,7 +11,8 @@ const styledSystemProps = generateStyledSystemProps({
 }) as Partial<ArgTypes<DecimalProps>>;
 
 const meta: Meta<typeof Decimal> = {
-  title: "Decimal Input",
+  id: "decimal-input",
+  title: "Components/Decimal Input",
   component: Decimal,
   argTypes: {
     ...styledSystemProps,

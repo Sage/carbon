@@ -22,7 +22,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Image> = {
-  title: "Image",
+  id: "image",
+  title: "Components/Image",
   component: Image,
   argTypes: {
     ...styledSystemProps,

@@ -3,7 +3,8 @@ import { action } from "storybook/actions";
 import { SimpleColorPicker, SimpleColor } from ".";
 
 export default {
-  title: "Simple Color Picker/Test",
+  id: "simple-color-picker-test",
+  title: "Components/Simple Color Picker/Test",
   includeStories: [
     "Default",
     "ValidationsStringComponent",

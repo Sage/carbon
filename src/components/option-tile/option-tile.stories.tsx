@@ -3,7 +3,8 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 import { OptionTile, OptionTileGroup } from ".";
 
 const meta: Meta<typeof OptionTile> = {
-  title: "Option Tile",
+  id: "option-tile",
+  title: "Components/Option Tile",
   component: OptionTile,
   parameters: {
     chromatic: { disableSnapshot: false },

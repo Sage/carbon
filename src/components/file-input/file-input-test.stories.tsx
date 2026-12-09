@@ -12,8 +12,9 @@ import {
 } from "./file-input.style";
 
 export default {
+  id: "file-input-test",
   component: FileInput,
-  title: "File Input/Test",
+  title: "Components/File Input/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

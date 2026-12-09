@@ -15,7 +15,8 @@ const styledSystemProps = generateStyledSystemProps({
 const defaultOpenState = isChromatic();
 
 const meta: Meta<typeof AdvancedColorPicker> = {
-  title: "Advanced Color Picker",
+  id: "advanced-color-picker",
+  title: "Components/Advanced Color Picker",
   component: AdvancedColorPicker,
   argTypes: {
     ...styledSystemProps,

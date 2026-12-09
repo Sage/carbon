@@ -88,6 +88,14 @@ Run the following command once to set-up your local environment:
 npm run setup
 ```
 
+Storybook 11 requires TypeScript 5.9 or newer. When upgrading Storybook, upgrade TypeScript first if necessary and run `npm run type-check` before running the Storybook upgrader.
+
+For function-based stories, assign annotations directly with `Story.args`, `Story.argTypes`, `Story.parameters`, and `Story.storyName`. Storybook 11 ignores the legacy `Story.story = { ... }` form, including default args and Chromatic snapshot overrides.
+
+The sidebar groups main component stories under `Components/`, followed by Experimental and the existing documentation sections. Component story metadata and standalone component MDX pages retain explicit IDs from before this grouping change, so existing story and documentation links remain valid. When reorganising stories, preserve those IDs rather than deriving new ones from the sidebar title. No Storybook dependency patch is required.
+
+The standalone Welcome landing page lives in `.storybook/welcome-page/welcome.mdx` and is the first entry in the stories configuration. Link to it using `?path=/docs/welcome--docs`.
+
 Now you're ready to contribute!
 
 ## Optional supplementary tools

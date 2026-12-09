@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta = {
-  title: "Checkbox/Test",
+  id: "checkbox-test",
+  title: "Components/Checkbox/Test",
   component: Checkbox,
   argTypes: {
     ...styledSystemProps,

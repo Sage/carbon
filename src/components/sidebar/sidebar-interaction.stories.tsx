@@ -105,7 +105,8 @@ const expectBackgroundNotToScroll = (
 };
 
 export default {
-  title: "Sidebar/Interactions",
+  id: "sidebar-interactions",
+  title: "Components/Sidebar/Interactions",
   parameters: {
     info: { disable: true },
     themeProvider: { chromatic: { theme: "sage" } },

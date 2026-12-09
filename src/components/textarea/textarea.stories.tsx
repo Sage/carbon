@@ -36,7 +36,8 @@ const disabledControls = Object.fromEntries(
 );
 
 const meta: Meta<typeof Textarea> = {
-  title: "Textarea",
+  id: "textarea",
+  title: "Components/Textarea",
   component: Textarea,
   parameters: {
     chromatic: {

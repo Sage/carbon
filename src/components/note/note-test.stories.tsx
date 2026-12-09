@@ -12,7 +12,8 @@ import LinkPreview from "../link-preview";
 import Typography from "../typography";
 
 export default {
-  title: "Note/Test",
+  id: "note-test",
+  title: "Components/Note/Test",
   parameters: {
     info: { disable: true },
     chromatic: {
@@ -37,12 +38,10 @@ export const DefaultStory = ({
   );
 };
 
-DefaultStory.story = {
-  name: "default",
-  args: {
-    name: "Lauren Smith",
-    createdDate: "23 May 2020, 12:08 PM",
-  },
+DefaultStory.storyName = "default";
+DefaultStory.args = {
+  name: "Lauren Smith",
+  createdDate: "23 May 2020, 12:08 PM",
 };
 
 export const InlineControlMenuButton = ({
@@ -79,12 +78,10 @@ export const InlineControlMenuButton = ({
   );
 };
 
-InlineControlMenuButton.story = {
-  name: "inline control menu button",
-  args: {
-    name: "Lauren Smith",
-    createdDate: "23 May 2020, 12:08 PM",
-  },
+InlineControlMenuButton.storyName = "inline control menu button";
+InlineControlMenuButton.args = {
+  name: "Lauren Smith",
+  createdDate: "23 May 2020, 12:08 PM",
 };
 
 InlineControlMenuButton.parameters = {
@@ -142,9 +139,7 @@ export const TitleNodes = () => {
   );
 };
 
-TitleNodes.story = {
-  name: "Title Nodes",
-};
+TitleNodes.storyName = "Title Nodes";
 
 TitleNodes.parameters = { chromatic: { disableSnapshot: false } };
 
@@ -226,9 +221,7 @@ export const AllVariants = () => {
   );
 };
 
-AllVariants.story = {
-  name: "All Variants",
-};
+AllVariants.storyName = "All Variants";
 
 AllVariants.parameters = {
   themeProvider: { chromatic: { theme: "sage" } },

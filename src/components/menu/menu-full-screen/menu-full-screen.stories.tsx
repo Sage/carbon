@@ -8,7 +8,8 @@ import MenuFullscreen from "./menu-full-screen.component";
  */
 
 const meta: Meta<typeof MenuFullscreen> = {
-  title: "Menu Full Screen",
+  id: "menu-full-screen",
+  title: "Components/Menu Full Screen",
   component: MenuFullscreen,
   tags: ["!dev"],
   parameters: {

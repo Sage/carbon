@@ -8,7 +8,8 @@ import FlatTableBody from "./flat-table-body.component";
  */
 
 const meta: Meta<typeof FlatTableBody> = {
-  title: "Flat Table Body",
+  id: "flat-table-body",
+  title: "Components/Flat Table Body",
   component: FlatTableBody,
   tags: ["!dev"],
   parameters: {

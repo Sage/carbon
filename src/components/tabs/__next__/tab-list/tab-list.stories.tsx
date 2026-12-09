@@ -7,7 +7,8 @@ import TabList from "./tab-list.component";
  */
 
 const meta: Meta<typeof TabList> = {
-  title: "TabList",
+  id: "tablist",
+  title: "Components/TabList",
   component: TabList,
   tags: ["!dev"],
   parameters: {

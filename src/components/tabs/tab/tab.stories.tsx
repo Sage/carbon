@@ -7,7 +7,8 @@ import { Tab } from "./tab.component";
  */
 
 const meta: Meta<typeof Tab> = {
-  title: "LegacyTab",
+  id: "legacytab",
+  title: "Components/LegacyTab",
   component: Tab,
   tags: ["!dev"],
   parameters: {

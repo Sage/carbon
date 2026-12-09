@@ -12,7 +12,8 @@ import Typography, { List, ListItem } from "../typography";
 const testDateValue = "07/10/2026";
 
 export default {
-  title: "Date Input/Test",
+  id: "date-input-test",
+  title: "Components/Date Input/Test",
   component: DateInput,
   parameters: {
     info: { disable: true },

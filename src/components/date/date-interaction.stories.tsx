@@ -46,7 +46,8 @@ const NavigationExample = ({
 };
 
 export default {
-  title: "Date Input/Interactions",
+  id: "date-input-interactions",
+  title: "Components/Date Input/Interactions",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
   },

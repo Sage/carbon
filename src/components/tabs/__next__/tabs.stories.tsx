@@ -32,7 +32,8 @@ type PlaygroundArgs = TabsProps & {
 };
 
 const meta: Meta<PlaygroundArgs> = {
-  title: "Tabs",
+  id: "tabs",
+  title: "Components/Tabs",
   component: Tabs,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

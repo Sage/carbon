@@ -66,7 +66,6 @@ export const globalThemeProvider = {
   theme: {
     name: "Theme",
     description: "Global theme for components",
-    defaultValue: sageTheme.name,
     toolbar: {
       title: "Theme",
       icon: "paintbrush",

@@ -7,7 +7,8 @@ import TableHeader from "./table-header.component";
  * It contains the tag: ["!dev"] so that it is not included in the sidebar.
  */
 const meta: Meta<typeof TableHeader> = {
-  title: "Table Header",
+  id: "table-header",
+  title: "Components/Table Header",
   component: TableHeader,
   tags: ["!dev"],
   parameters: {

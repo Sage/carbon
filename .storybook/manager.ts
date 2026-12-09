@@ -21,13 +21,15 @@ addons.register(INTERACTION_TOGGLE_ADDON_ID, () => {
   addons.add(INTERACTION_TOGGLE_TOOL_ID, {
     type: types.TOOL,
     title: "Interaction toggle",
-    match: ({ viewMode, tabId }) => viewMode === "story" && !tabId,
+    match: ({ viewMode }) => viewMode === "story",
     render: InteractionToggle,
   });
 });
 
 addons.setConfig({
   theme: sageTheme,
-  panelPosition: "bottom",
+  layout: {
+    panelPosition: "bottom",
+  },
   selectedPanel: "storybook/a11y/panel",
 });

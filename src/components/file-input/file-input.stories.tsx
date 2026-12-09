@@ -15,7 +15,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof FileInput> = {
-  title: "File Input",
+  id: "file-input",
+  title: "Components/File Input",
   component: FileInput,
   argTypes: {
     ...styledSystemProps,

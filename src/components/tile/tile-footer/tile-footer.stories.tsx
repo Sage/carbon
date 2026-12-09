@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof TileFooter> = {
-  title: "Tile Footer",
+  id: "tile-footer",
+  title: "Components/Tile Footer",
   component: TileFooter,
   tags: ["!dev"],
   argTypes: {

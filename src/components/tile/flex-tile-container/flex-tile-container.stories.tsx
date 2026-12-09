@@ -7,7 +7,8 @@ import FlexTileContainer from "./flex-tile-container.component";
  */
 
 const meta: Meta<typeof FlexTileContainer> = {
-  title: "Flex Tile Container",
+  id: "flex-tile-container",
+  title: "Components/Flex Tile Container",
   component: FlexTileContainer,
   tags: ["!dev"],
   parameters: {

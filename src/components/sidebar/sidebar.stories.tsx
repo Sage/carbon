@@ -22,7 +22,8 @@ const styledSystemProps = generateStyledSystemProps({
 const defaultOpenState = isChromatic();
 
 const meta: Meta<typeof Sidebar> = {
-  title: "Sidebar",
+  id: "sidebar",
+  title: "Components/Sidebar",
   component: Sidebar,
   argTypes: {
     ...styledSystemProps,

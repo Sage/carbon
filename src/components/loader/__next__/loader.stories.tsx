@@ -13,7 +13,8 @@ const darkGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Loader> = {
-  title: "Loader",
+  id: "loader",
+  title: "Components/Loader",
   component: Loader,
   parameters: { chromatic: { disableSnapshot: true } },
 };

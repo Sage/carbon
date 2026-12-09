@@ -7,7 +7,8 @@ import TableFoot from "./table-foot.component";
  * It contains the tag: ["!dev"] so that it is not included in the sidebar.
  */
 const meta: Meta<typeof TableFoot> = {
-  title: "Table Foot",
+  id: "table-foot",
+  title: "Components/Table Foot",
   component: TableFoot,
   tags: ["!dev"],
   parameters: {

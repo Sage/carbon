@@ -32,13 +32,31 @@ const getStories = () =>
   });
 
 const config: StorybookConfig = {
+  storySorts: [
+    (first, second) => {
+      const referenceSections = [
+        "Documentation",
+        "Contributing",
+        "Getting Started",
+        "Internals",
+        "Popover Menu",
+        "Deprecated",
+      ];
+      const sectionRank = (title = "") => {
+        const section = title.split("/")[0];
+        if (section === "Experimental") return 1;
+        return referenceSections.includes(section) ? 2 : 0;
+      };
+      return sectionRank(first.title) - sectionRank(second.title);
+    },
+  ],
   framework: {
     name: "@storybook/react-vite",
     options: { strictMode: enableReactStrictMode },
   },
 
   stories: [
-    "./welcome-page/welcome.stories.jsx",
+    "./welcome-page/welcome.mdx",
     "../docs/*.mdx",
     "../docs/*.stories.tsx",
     ...getStories(),

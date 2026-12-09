@@ -14,7 +14,8 @@ const blackBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Link> = {
-  title: "Link",
+  id: "link",
+  title: "Components/Link",
   component: Link,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

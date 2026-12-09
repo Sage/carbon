@@ -42,7 +42,8 @@ const renderTextboxes = (count: number, keyPrefix: string) =>
   ));
 
 export default {
-  title: "Form/Test",
+  id: "form-test",
+  title: "Components/Form/Test",
   component: Form,
   parameters: {
     info: { disable: true },

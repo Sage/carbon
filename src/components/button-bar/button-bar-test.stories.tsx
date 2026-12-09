@@ -48,13 +48,11 @@ export const Default = (args: Partial<ButtonBarProps>) => (
     </ButtonBar>
   </>
 );
-Default.story = {
-  args: {
-    ...commonArgsButtonBar,
-  },
-  argTypes: {
-    ...commonArgTypesButtonBar,
-  },
+Default.args = {
+  ...commonArgsButtonBar,
+};
+Default.argTypes = {
+  ...commonArgTypesButtonBar,
 };
 
 export const WithDisabledButtons = (args: Partial<ButtonBarProps>) => (
@@ -100,13 +98,11 @@ export const WithDisabledButtons = (args: Partial<ButtonBarProps>) => (
     </ButtonBar>
   </>
 );
-WithDisabledButtons.story = {
-  args: {
-    ...commonArgsButtonBar,
-  },
-  argTypes: {
-    ...commonArgTypesButtonBar,
-  },
+WithDisabledButtons.args = {
+  ...commonArgsButtonBar,
+};
+WithDisabledButtons.argTypes = {
+  ...commonArgTypesButtonBar,
 };
 
 export const Preview = () => {

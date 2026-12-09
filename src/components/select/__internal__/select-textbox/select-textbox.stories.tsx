@@ -7,7 +7,8 @@ import SelectTextbox from "./select-textbox.component";
  */
 
 const meta: Meta<typeof SelectTextbox> = {
-  title: "Select Textbox",
+  id: "select-textbox",
+  title: "Components/Select Textbox",
   component: SelectTextbox,
   tags: ["!dev"],
   parameters: {

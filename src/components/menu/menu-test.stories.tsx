@@ -18,7 +18,8 @@ import CarbonLogo from "../../../logo/carbon-logo.png";
 import isChromatic from "../../../.storybook/isChromatic";
 
 const meta: Meta<typeof Menu> = {
-  title: "Menu/Test",
+  id: "menu-test",
+  title: "Components/Menu/Test",
   component: Menu,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

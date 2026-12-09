@@ -221,78 +221,74 @@ export const Visual = () => {
   );
 };
 
-Default.story = {
-  name: "default",
-  args: {
-    item11500: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 7",
-      gridRow: "1 / 1",
-      justifySelf: "stretch",
-      maxWidth: "1500px",
-    },
-    item11300: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 13",
-      gridRow: "1 / 1",
-      justifySelf: "stretch",
-      maxWidth: "1300px",
-    },
-    item1900: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 9",
-      gridRow: "2 / 2",
-      justifySelf: "stretch",
-      maxWidth: "900px",
-    },
-    item21300: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 13",
-      gridRow: "2 / 2",
-      justifySelf: "stretch",
-      maxWidth: "1300px",
-    },
-    item21500: {
-      alignSelf: "stretch",
-      gridColumn: "7 / 13",
-      gridRow: "1 / 1",
-      justifySelf: "stretch",
-      maxWidth: "1500px",
-    },
-    item2900: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 9",
-      gridRow: "3 / 3",
-      justifySelf: "stretch",
-      maxWidth: "900px",
-    },
-    item31300: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 13",
-      gridRow: "3 / 3",
-      justifySelf: "stretch",
-      maxWidth: "1300px",
-    },
-    item31500: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 13",
-      gridRow: "2 / 2",
-      justifySelf: "stretch",
-      maxWidth: "1500px",
-    },
-    item3900: {
-      alignSelf: "stretch",
-      gridColumn: "1 / 9",
-      gridRow: "1 / 1",
-      justifySelf: "stretch",
-      maxWidth: "900px",
-    },
+Default.storyName = "default";
+Default.args = {
+  item11500: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 7",
+    gridRow: "1 / 1",
+    justifySelf: "stretch",
+    maxWidth: "1500px",
+  },
+  item11300: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 13",
+    gridRow: "1 / 1",
+    justifySelf: "stretch",
+    maxWidth: "1300px",
+  },
+  item1900: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 9",
+    gridRow: "2 / 2",
+    justifySelf: "stretch",
+    maxWidth: "900px",
+  },
+  item21300: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 13",
+    gridRow: "2 / 2",
+    justifySelf: "stretch",
+    maxWidth: "1300px",
+  },
+  item21500: {
+    alignSelf: "stretch",
+    gridColumn: "7 / 13",
+    gridRow: "1 / 1",
+    justifySelf: "stretch",
+    maxWidth: "1500px",
+  },
+  item2900: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 9",
+    gridRow: "3 / 3",
+    justifySelf: "stretch",
+    maxWidth: "900px",
+  },
+  item31300: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 13",
+    gridRow: "3 / 3",
+    justifySelf: "stretch",
+    maxWidth: "1300px",
+  },
+  item31500: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 13",
+    gridRow: "2 / 2",
+    justifySelf: "stretch",
+    maxWidth: "1500px",
+  },
+  item3900: {
+    alignSelf: "stretch",
+    gridColumn: "1 / 9",
+    gridRow: "1 / 1",
+    justifySelf: "stretch",
+    maxWidth: "900px",
   },
 };
 
-Visual.story = {
-  name: "visual",
-};
+Visual.storyName = "visual";
 
 export const SimpleGridExample = ({ ...itemProps }) => {
   return (

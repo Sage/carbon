@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof SplitButton> = {
-  title: "Split Button",
+  id: "split-button",
+  title: "Components/Split Button",
   component: SplitButton,
   argTypes: {
     ...styledSystemProps,

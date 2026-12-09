@@ -9,8 +9,9 @@ import Typography from "../../typography";
 import Dialog from "../../dialog";
 
 export default {
+  id: "select-multiselect-test",
   component: MultiSelect,
-  title: "Select/MultiSelect/Test",
+  title: "Components/Select/MultiSelect/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

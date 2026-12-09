@@ -15,7 +15,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Box> = {
-  title: "Box",
+  id: "box",
+  title: "Components/Box",
   component: Box,
   parameters: {
     themeProvider: { chromatic: { theme: "none" } },

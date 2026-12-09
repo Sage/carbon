@@ -23,7 +23,8 @@ import Typography from "../typography";
 import Dialog from "../dialog";
 
 export default {
-  title: "Action Popover/Test",
+  id: "action-popover-test",
+  title: "Components/Action Popover/Test",
   includeStories: [
     "Default",
     "HrefItemsBasic",

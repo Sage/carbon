@@ -2,6 +2,7 @@ import { Preview } from "@storybook/react-vite";
 import { parameters as defaultArgTypesParameters } from "@storybook/react/entry-preview-argtypes";
 import type { StrictArgTypes } from "storybook/internal/types";
 import { configure } from "storybook/test";
+import { sageTheme } from "../src/style/themes";
 
 import "../src/style/fonts.css";
 
@@ -102,24 +103,6 @@ const customViewports = {
 };
 
 const parameters = {
-  options: {
-    storySort: (first = { title: "" }, second = { title: "" }) => {
-      const referenceSections = [
-        "Documentation",
-        "Contributing",
-        "Getting Started",
-        "Internals",
-        "Popover Menu",
-        "Deprecated",
-      ];
-      const sectionRank = (title = "") => {
-        const section = title.split("/")[0];
-        if (section === "Experimental") return 1;
-        return referenceSections.includes(section) ? 2 : 0;
-      };
-      return sectionRank(first.title) - sectionRank(second.title);
-    },
-  },
   docs: {
     canvas: { layout: "padded" },
     theme: sageStorybookTheme,
@@ -167,7 +150,6 @@ const globalTypes = {
   locale: {
     name: "Locale",
     description: "Internationalization locale",
-    defaultValue: "en-GB",
     toolbar: {
       title: "Locale",
       icon: "globe",
@@ -206,7 +188,11 @@ const loaders =
     : [];
 
 const preview: Preview = {
-  initialGlobals: { modernisation: "off" },
+  initialGlobals: {
+    modernisation: "off",
+    locale: "en-GB",
+    theme: sageTheme.name,
+  },
   parameters,
   decorators,
   argTypesEnhancers: [deprecatedJsDocArgTypesEnhancer],

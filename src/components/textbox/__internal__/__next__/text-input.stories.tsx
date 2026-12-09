@@ -9,7 +9,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof TextInput> = {
-  title: "TextInput",
+  id: "textinput",
+  title: "Components/TextInput",
   component: TextInput,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

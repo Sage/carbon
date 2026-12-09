@@ -67,15 +67,13 @@ export const Default = ({
   );
 };
 
-Default.story = {
-  name: "default",
-  args: {
-    children: "This is help text",
-    tooltipPosition: "top",
-    href: "http://www.sage.com",
-    type: "help",
-    tooltipBgColor: "",
-    tooltipFontColor: "",
-    tooltipFlipOverrides: "left",
-  },
+Default.storyName = "default";
+Default.args = {
+  children: "This is help text",
+  tooltipPosition: "top",
+  href: "http://www.sage.com",
+  type: "help",
+  tooltipBgColor: "",
+  tooltipFontColor: "",
+  tooltipFlipOverrides: "left",
 };

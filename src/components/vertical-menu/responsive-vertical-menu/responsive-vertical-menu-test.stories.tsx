@@ -32,7 +32,8 @@ const whiteTextRow: React.CSSProperties = {
 };
 
 export default {
-  title: "Vertical Menu/Responsive/Test",
+  id: "vertical-menu-responsive-test",
+  title: "Components/Vertical Menu/Responsive/Test",
   component: ResponsiveVerticalMenu,
   parameters: {
     info: { disable: true },

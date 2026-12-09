@@ -5,7 +5,8 @@ import isChromatic from "../../../.storybook/isChromatic";
 const renderedInChromatic = isChromatic();
 
 const meta: Meta<typeof Preview> = {
-  title: "Tokens Wrapper",
+  id: "tokens-wrapper",
+  title: "Components/Tokens Wrapper",
   component: Preview,
   parameters: {
     layout: "fullscreen",

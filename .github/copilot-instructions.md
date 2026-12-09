@@ -4,7 +4,7 @@
 
 - Carbon is Sage's public TypeScript React component library. It supports React 17 and 18 and uses styled-components v5 and Sage design tokens.
 - Public API is defined by exports from component `index.ts` files and `src/index.ts`, not source location. Unexported code, including code under `__internal__/`, is private. Components live under `src/components/`; hooks, locales, and shared styles live under `src/hooks/`, `src/locales/`, and `src/style/`.
-- Jest and Testing Library cover component behavior with 100% branch, function, line, and statement thresholds. Playwright covers real-browser behavior; Storybook 10 and Chromatic cover documentation and visual states.
+- Jest and Testing Library cover component behavior with 100% branch, function, line, and statement thresholds. Playwright covers real-browser behavior; Storybook 11 and Chromatic cover documentation and visual states.
 
 ## Pull request reviews
 

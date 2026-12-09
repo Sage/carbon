@@ -24,7 +24,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof DraggableContainer> = {
-  title: "Draggable",
+  id: "draggable",
+  title: "Components/Draggable",
   component: DraggableContainer,
   argTypes: {
     ...styledSystemProps,

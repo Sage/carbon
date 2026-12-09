@@ -14,7 +14,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Breadcrumbs> = {
-  title: "Breadcrumbs",
+  id: "breadcrumbs",
+  title: "Components/Breadcrumbs",
   component: Breadcrumbs,
   subcomponents: { Crumb },
   argTypes: {

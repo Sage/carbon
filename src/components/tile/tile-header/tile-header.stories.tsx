@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof TileHeader> = {
-  title: "Tile Header",
+  id: "tile-header",
+  title: "Components/Tile Header",
   component: TileHeader,
   tags: ["!dev"],
   argTypes: {

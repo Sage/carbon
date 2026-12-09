@@ -7,7 +7,8 @@ import Sort from "./sort.component";
  */
 
 const meta: Meta<typeof Sort> = {
-  title: "Sort",
+  id: "sort",
+  title: "Components/Sort",
   component: Sort,
   tags: ["!dev"],
   parameters: {

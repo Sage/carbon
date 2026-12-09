@@ -7,7 +7,8 @@ import TableRow from "./table-row.component";
  * It contains the tag: ["!dev"] so that it is not included in the sidebar.
  */
 const meta: Meta<typeof TableRow> = {
-  title: "Table Row",
+  id: "table-row",
+  title: "Components/Table Row",
   component: TableRow,
   tags: ["!dev"],
   parameters: {

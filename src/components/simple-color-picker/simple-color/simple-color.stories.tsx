@@ -7,7 +7,8 @@ import SimpleColor from "./simple-color.component";
  */
 
 const meta: Meta<typeof SimpleColor> = {
-  title: "Simple Color",
+  id: "simple-color",
+  title: "Components/Simple Color",
   component: SimpleColor,
   tags: ["!dev"],
   parameters: {

@@ -52,7 +52,8 @@ const InteractiveComponent = ({
 };
 
 export default {
-  title: "Select/Interactions",
+  id: "select-interactions",
+  title: "Components/Select/Interactions",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
   },

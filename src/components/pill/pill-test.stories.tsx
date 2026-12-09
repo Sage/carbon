@@ -10,7 +10,8 @@ const darkGreyBackground: React.CSSProperties = {
 };
 
 export default {
-  title: "Pill/Test",
+  id: "pill-test",
+  title: "Components/Pill/Test",
   component: Pill,
   parameters: {
     info: { disable: true },
