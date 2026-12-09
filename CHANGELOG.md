@@ -1,3 +1,9 @@
+## [164.6.0](https://github.com/Sage/carbon/compare/v164.5.2...v164.6.0) (2026-12-09)
+
+### Features
+
+* **button-toggle:** add animations to component ([557d34a](https://github.com/Sage/carbon/commit/557d34a01ae2482a991db2ad62c5d6d7da27958f))
+
 ## [164.5.2](https://github.com/Sage/carbon/compare/v164.5.1...v164.5.2) (2026-12-09)
 
 ### Bug Fixes
