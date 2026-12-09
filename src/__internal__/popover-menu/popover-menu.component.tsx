@@ -999,7 +999,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   return isSubmenu ? (
     rendered
   ) : (
-    <div ref={combinedWrapperRef} data-component="popover-menu" {...rest}>
+    <div data-component="popover-menu" {...rest} ref={combinedWrapperRef}>
       {rendered}
     </div>
   );

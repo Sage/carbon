@@ -124,7 +124,6 @@ export const renderClose = ({
   return (
     <Button
       onClick={onClick}
-      ref={ref}
       aria-label={ariaLabel}
       variantType="subtle"
       size="small"
@@ -132,6 +131,7 @@ export const renderClose = ({
         "data-element": dataElement,
         ...closeButtonDataProps,
       })}
+      ref={ref}
       py={0}
       px={2}
     >
@@ -472,12 +472,12 @@ export const PopoverContainer = forwardRef<
         $roundness={roundness}
         $borderRadius={borderRadius}
         $size={size}
-        ref={popoverContentNodeRef}
         tabIndex={-1}
         disableAnimation={disableAnimation || reduceMotion}
         zIndex={isWithinGlobalHeader ? 10000 : 2000}
         $inMenu={inMenu}
         {...filterStyledSystemPaddingProps(rest)}
+        ref={popoverContentNodeRef}
       >
         <MenuContext.Provider value={{ inMenu: false }}>
           <PopoverContainerHeaderStyle

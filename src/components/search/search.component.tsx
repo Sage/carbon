@@ -398,13 +398,13 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
               ariaLabel ||
               (label ? undefined : locale.search.searchButtonText())
             }
-            ref={combinedRef}
             containerRef={containerRef}
             {...popoverControlProps}
             // only pass the aria-describedby prop to the input when the popoverControlProps are present, as this indicates that the input is being rendered within a popover menu
             {...(popoverControlProps && {
               "aria-describedby": assistiveHintId.current,
             })}
+            ref={combinedRef}
             inputIcon={
               <>
                 <Divider
@@ -416,7 +416,6 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
                   as="div"
                 />
                 <Button
-                  ref={buttonRef}
                   aria-label={searchButtonAriaLabel || searchButtonText}
                   className="search-button"
                   iconType="search"
@@ -431,6 +430,7 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
                   {...(onClick && {
                     onClick: () => onClick({ target: { name, id, value } }),
                   })}
+                  ref={buttonRef}
                 />
               </>
             }

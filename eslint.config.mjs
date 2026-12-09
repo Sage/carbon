@@ -31,6 +31,7 @@ const gitIgnorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
 
 export default defineConfig([includeIgnoreFile(gitIgnorePath), {
   ...js.configs.recommended,
+  files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mdx}"],
   plugins: {
     react: fixupPluginRules(react),
     "react-hooks": fixupPluginRules(reactHooks),
@@ -112,7 +113,15 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         allowForLoopAfterthoughts: true,
       },
     ],
-    "no-restricted-syntax": "off",
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector:
+          'JSXOpeningElement > JSXAttribute[name.name="ref"] ~ JSXSpreadAttribute',
+        message:
+          "Spread props before the explicit ref so the ref cannot be overwritten.",
+      },
+    ],
     "no-underscore-dangle": "off",
     "no-use-before-define": [
       "error",

@@ -57,10 +57,10 @@ export const CalendarSelect = forwardRef<
         })}
       >
         <StyledSelect
-          ref={selectRef}
           disabled={disabled}
           {...valueProps}
           {...rest}
+          ref={selectRef}
         >
           {options?.map((option) => (
             <option

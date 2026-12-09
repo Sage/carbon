@@ -29,7 +29,7 @@ jest.mock("@floating-ui/react-dom", () => {
 const TypicalDateInput = React.forwardRef<
   HTMLInputElement,
   React.ComponentProps<typeof DateInput>
->((props, ref) => <DateInput variant="typical" ref={ref} {...props} />);
+>((props, ref) => <DateInput variant="typical" {...props} ref={ref} />);
 
 TypicalDateInput.displayName = "TypicalDateInput";
 

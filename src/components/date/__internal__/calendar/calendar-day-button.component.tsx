@@ -21,7 +21,7 @@ const CalendarDayButton = ({
   }, [modifiers.focused]);
 
   return (
-    <button ref={ref} {...buttonProps}>
+    <button {...buttonProps} ref={ref}>
       {ariaLabel ? (
         <>
           <span aria-hidden="true">{children}</span>

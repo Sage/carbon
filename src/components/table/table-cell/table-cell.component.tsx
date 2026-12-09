@@ -97,10 +97,10 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 
     return (
       <StyledTableCell
-        ref={ref}
         id={id}
         $size={size}
         {...props}
+        ref={ref}
         data-component={`${isSubRow ? "subrow-" : ""}table-cell`}
         data-role={`${isSubRow ? "subrow-" : ""}table-cell`}
         $isExpandable={isExpandable}

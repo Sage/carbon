@@ -84,8 +84,8 @@ export const Small = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -198,8 +198,8 @@ export const SmallWithDisabledItems = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -354,8 +354,8 @@ export const SmallWithCustomWidth = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -468,8 +468,8 @@ export const SmallWithHeadingIcons = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -583,8 +583,8 @@ export const Medium = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -697,8 +697,8 @@ export const MediumWithDisabledItems = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -853,8 +853,8 @@ export const MediumWithCustomWidth = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -970,8 +970,8 @@ export const MediumWithHeadingIcons = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1085,8 +1085,8 @@ export const Large = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1202,8 +1202,8 @@ export const LargeWithDisabledItems = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1358,8 +1358,8 @@ export const LargeWithCustomWidth = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1472,8 +1472,8 @@ export const LargeWithHeadingIcons = () => {
                 setOpen(true);
               }
             }}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1565,8 +1565,8 @@ export const HoverItem = () => {
             label="large"
             value={""}
             onChange={() => {}}
-            ref={ref}
             {...props}
+            ref={ref}
           />
         )}
       >
@@ -1646,8 +1646,8 @@ export const PopoverMenuButtonSmall = () => {
         }}
         popoverControl={(ref, { role, ...props }) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
             variantType="tertiary"
             size="small"
@@ -1720,8 +1720,8 @@ export const PopoverMenuButtonSmallDisabledItems = () => {
         }}
         popoverControl={(ref, { role, ...props }) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
             variantType="tertiary"
             size="small"
@@ -1796,8 +1796,8 @@ export const PopoverMenuButtonMedium = () => {
         }}
         popoverControl={(ref, { role, ...props }) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
             variantType="tertiary"
             size="medium"
@@ -1872,8 +1872,8 @@ export const PopoverMenuButtonLarge = () => {
         }}
         popoverControl={(ref, { role, ...props }) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
             variantType="tertiary"
             size="large"
@@ -1950,8 +1950,8 @@ export const PopoverMenuButtonPlacementStart = () => {
         placement="bottom-start"
         popoverControl={(ref, { role, ...props }) => (
           <ButtonNext
-            ref={ref}
             {...props}
+            ref={ref}
             onClick={() => setOpen((p) => !p)}
             variantType="tertiary"
             size="medium"

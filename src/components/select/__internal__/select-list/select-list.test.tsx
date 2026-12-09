@@ -43,7 +43,6 @@ const SelectListWithInput = ({
         <input type="textbox" ref={inputRef} id="textbox" name="textbox" />
       </label>
       <SelectList
-        ref={ref}
         isOpen={open}
         anchorElement={inputRef.current as HTMLInputElement}
         onSelect={(ev) => {
@@ -54,6 +53,7 @@ const SelectListWithInput = ({
           setOpen(false);
         }}
         {...rest}
+        ref={ref}
       >
         {children}
       </SelectList>

@@ -110,7 +110,6 @@ export const Form = ({
 
   return (
     <StyledForm
-      ref={formRef}
       id={id}
       className={stickyFooter ? "sticky" : ""}
       $stickyFooter={stickyFooter}
@@ -121,6 +120,7 @@ export const Form = ({
       $isInModal={isInModal}
       {...rest}
       {...tagComponent("form", rest)}
+      ref={formRef}
     >
       <StyledFormContent
         data-element="form-content"
@@ -136,7 +136,6 @@ export const Form = ({
         <StyledFormFooter
           data-element="form-footer"
           data-role="form-footer"
-          ref={formFooterRef}
           $hasFooterChildren={!!footerChildren}
           $stickyFooter={stickyFooter}
           {...(stickyFooter && { $stickyFooterVariant: stickyFooterVariant })}
@@ -144,6 +143,7 @@ export const Form = ({
           $buttonAlignment={buttonAlignment}
           $fullWidthButtons={fullWidthButtons}
           {...footerPadding}
+          ref={formFooterRef}
         >
           {footerChildren || (
             <>

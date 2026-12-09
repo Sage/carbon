@@ -204,8 +204,8 @@ export const Message = React.forwardRef<HTMLDivElement, MessageProps>(
         isSubtle={isSubtle}
         id={id}
         width={width}
-        ref={messageRef}
         {...marginProps}
+        ref={messageRef}
         tabIndex={-1}
       >
         {!isSubtle && renderVariantIcon()}

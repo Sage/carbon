@@ -513,7 +513,6 @@ export const Textarea = React.forwardRef(
                   autoFocus={autoFocus}
                   name={name}
                   value={value}
-                  ref={callbackRef}
                   onChange={onChange}
                   onFocus={(ev: React.FocusEvent<HTMLTextAreaElement>) =>
                     handleFocus(ev, inputOnFocus, groupOnFocus)
@@ -530,6 +529,7 @@ export const Textarea = React.forwardRef(
                   data-role="input"
                   required={required || fieldsetRequired}
                   {...rest}
+                  ref={callbackRef}
                 />
               )}
             </InputContext.Consumer>

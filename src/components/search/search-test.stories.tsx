@@ -159,7 +159,7 @@ const AutoFocusSearch = (props: React.ComponentProps<typeof Search>) => {
     ref.current?.focus();
   }, []);
 
-  return <Search ref={ref} {...props} />;
+  return <Search {...props} ref={ref} />;
 };
 
 export const HoverAndFocusStyling = () => (
