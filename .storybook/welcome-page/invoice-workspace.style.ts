@@ -1,11 +1,11 @@
 import styled from "styled-components";
 
 export const Workspace = styled.section`
-  border: 1px solid var(--colorsUtilityMajor100);
+  border: 1px solid var(--container-standard-border-default);
   border-radius: var(--borderRadius200);
   overflow: hidden;
-  background: var(--colorsUtilityYang100);
-  box-shadow: 0 16px 40px var(--colorsUtilityYin015);
+  background: var(--container-standard-bg-default);
+  box-shadow: var(--global-depth-lvl2);
   min-width: 0;
 `;
 
@@ -16,8 +16,8 @@ export const WorkspaceBar = styled.div`
   justify-content: space-between;
   gap: 12px;
   padding: 14px 24px;
-  background: var(--colorsUtilityMajor025);
-  border-bottom: 1px solid var(--colorsUtilityMajor100);
+  background: var(--container-standard-bg-alt);
+  border-bottom: 1px solid var(--container-standard-border-default);
   font-size: 13px;
   > span:first-child {
     font-weight: 700;
@@ -104,7 +104,7 @@ export const WorkspaceFooter = styled.div`
   margin-top: 20px;
   font-size: 12px;
   a {
-    color: var(--colorsActionMajor600);
+    color: var(--link-typical-label-default);
   }
 `;
 
@@ -115,6 +115,7 @@ export const FormFields = styled.div`
 `;
 
 export const InvoiceDetails = styled.dl`
+  color: var(--container-standard-txt-default);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;

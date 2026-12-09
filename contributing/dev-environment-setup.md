@@ -100,6 +100,8 @@ The standalone Welcome landing page lives in `.storybook/welcome-page/welcome.md
 
 The Welcome showcase uses current Carbon components with fictional, in-memory invoice data. Its summary uses Tile, its invoices use the subtle-white Table variant, and its highlighted code uses Storybook's Source block. The building-block previews demonstrate a profile that starts in its Skeleton state and uses a "Finished loading" Switch to reveal matching Portrait/Typography content, plus a meeting planner using Date Input, Select, and Message. The planner only previews details; it does not book meetings. Keep `TokensWrapper` around the page: standalone MDX does not receive the component canvas decorators. When changing the showcase, check search, filtering, sorting, invoice dialogs, profile loading/finished layout alignment, meeting date validation and calendar/Select keyboard interaction, reduced-motion Skeleton rendering, code examples, and narrow-screen layouts. The footer's npm badge links to the latest published package, independently of the documentation version being viewed.
 
+Welcome uses mode-aware semantic tokens but deliberately pins its outer `TokensWrapper` to `modeOverride="light"`, with no public mode control. For internal dark-mode checks, temporarily change that override to `"dark"` in `welcome.mdx` and restore `"light"` before committing. Check custom surfaces, text, links, focus states, validation, and portalled dialogs/dropdowns in both modes. The hero has its own light token scope to preserve its black/Sage-green branding and inverse controls; the code window also intentionally stays dark.
+
 Now you're ready to contribute!
 
 ## Optional supplementary tools
