@@ -1,3 +1,9 @@
+## [164.7.0](https://github.com/Sage/carbon/compare/v164.6.0...v164.7.0) (2026-12-09)
+
+### Features
+
+* **textarea:** update styles and deprecate unsupported props ([c6e2278](https://github.com/Sage/carbon/commit/c6e2278c185c105170ca0a7e51e7c09e0295c36a))
+
 ## [164.6.0](https://github.com/Sage/carbon/compare/v164.5.2...v164.6.0) (2026-12-09)
 
 ### Features
