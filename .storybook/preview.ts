@@ -1,6 +1,4 @@
 import { Preview } from "@storybook/react-vite";
-import { parameters as defaultArgTypesParameters } from "@storybook/react/entry-preview-argtypes";
-import type { StrictArgTypes } from "storybook/internal/types";
 import { configure } from "storybook/test";
 import { sageTheme } from "../src/style/themes";
 
@@ -13,83 +11,6 @@ import withLocaleSelector from "./with-locale-selector";
 import { withThemeProvider, globalThemeProvider } from "./withThemeProvider";
 import withReducedMotion from "./with-reduced-motion";
 import withFusionTokens from "./with-fusion-tokens";
-
-type DocgenProp = {
-  tags?: {
-    deprecated?: string;
-  };
-};
-
-type DocgenComponent = {
-  __docgenInfo?: {
-    props?: Record<string, DocgenProp | undefined>;
-  };
-};
-
-// Temporary workaround for Storybook docs not rendering JSDoc @deprecated tag text
-// from extracted argTypes in this repo's current Storybook version line.
-// Applied to both the main story's argTypes (via argTypesEnhancers) and each
-// subcomponent's argTypes (via a docs.extractArgTypes wrapper below) so the
-// "Deprecation Warning" chip appears in every ArgTypes tab.
-const applyDeprecatedJsDocTags = <T extends Record<string, unknown>>(
-  component: unknown,
-  argTypes: T,
-): T => {
-  const docgenProps = (component as DocgenComponent | undefined)?.__docgenInfo
-    ?.props;
-
-  if (!docgenProps || !argTypes) {
-    return argTypes;
-  }
-
-  return Object.entries(argTypes).reduce((acc, [argName, argType]) => {
-    const deprecationMessage = docgenProps[argName]?.tags?.deprecated?.trim();
-
-    if (!deprecationMessage) {
-      (acc as Record<string, unknown>)[argName] = argType;
-      return acc;
-    }
-
-    const typedArgType = argType as {
-      table?: { jsDocTags?: Record<string, unknown> } & Record<string, unknown>;
-    };
-
-    (acc as Record<string, unknown>)[argName] = {
-      ...typedArgType,
-      table: {
-        ...typedArgType.table,
-        jsDocTags: {
-          ...typedArgType.table?.jsDocTags,
-          deprecated: deprecationMessage,
-        },
-      },
-    };
-
-    return acc;
-  }, {} as T);
-};
-
-const deprecatedJsDocArgTypesEnhancer = ((context) =>
-  applyDeprecatedJsDocTags(
-    context.component,
-    context.argTypes,
-  )) satisfies NonNullable<Preview["argTypesEnhancers"]>[number];
-
-// Storybook's ArgTypes docs block extracts subcomponent argTypes directly via
-// `parameters.docs.extractArgTypes(component)` and bypasses argTypesEnhancers,
-// so wrap the framework default to reapply the deprecation shim for subcomponents.
-type ExtractArgTypes = (component: unknown) => StrictArgTypes | null;
-const defaultExtractArgTypes = (
-  defaultArgTypesParameters as { docs?: { extractArgTypes?: ExtractArgTypes } }
-).docs?.extractArgTypes;
-
-const extractArgTypesWithDeprecatedJsDoc: ExtractArgTypes = (component) => {
-  const argTypes = defaultExtractArgTypes?.(component) ?? null;
-  if (!argTypes) {
-    return argTypes;
-  }
-  return applyDeprecatedJsDocTags(component, argTypes);
-};
 
 // Configure the testIdAttribute to look for data-role when querying elements using `getByTestId`.
 configure({ testIdAttribute: "data-role" });
@@ -106,7 +27,6 @@ const parameters = {
   docs: {
     canvas: { layout: "padded" },
     theme: sageStorybookTheme,
-    extractArgTypes: extractArgTypesWithDeprecatedJsDoc,
   },
   a11y: {
     // axe-core optionsParameter (https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#options-parameter)
@@ -195,7 +115,6 @@ const preview: Preview = {
   },
   parameters,
   decorators,
-  argTypesEnhancers: [deprecatedJsDocArgTypesEnhancer],
   globalTypes,
   loaders,
 };

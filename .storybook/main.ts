@@ -55,6 +55,20 @@ const config: StorybookConfig = {
     options: { strictMode: enableReactStrictMode },
   },
 
+  features: {
+    docgenServer: true,
+  },
+
+  experimental_docgenProvider: [
+    {
+      moduleSpecifier: path.join(
+        projectRoot,
+        "scripts/storybook/docgen-provider.mjs",
+      ),
+      options: { projectRoot },
+    },
+  ],
+
   stories: [
     "./welcome-page/welcome.mdx",
     "../docs/*.mdx",
@@ -143,33 +157,6 @@ const config: StorybookConfig = {
 
   typescript: {
     check: false,
-    reactDocgen: "react-docgen-typescript",
-    // Exclude legacy Switch component from react-docgen as it's intended to be removed
-    // in a future release and causes confusion for Storybook generating docs.
-    reactDocgenTypescriptOptions: {
-      exclude: ["**/switch/switch.component.tsx", "**/.storybook/**"],
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
-      shouldIncludePropTagMap: true,
-      propFilter: (prop) => {
-        const parentFile = prop.parent?.fileName;
-
-        if (!parentFile) {
-          return true;
-        }
-
-        if (parentFile.includes(".storybook")) {
-          return false;
-        }
-
-        // Prevent inherited DOM and third-party utility types from flooding docs tables.
-        if (parentFile.includes("/node_modules/")) {
-          return false;
-        }
-
-        return true;
-      },
-    },
   },
 
   docs: {},

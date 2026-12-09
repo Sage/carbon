@@ -6,6 +6,7 @@ const meta: Meta<typeof OptionTile> = {
   id: "option-tile",
   title: "Components/Option Tile",
   component: OptionTile,
+  subcomponents: { OptionTileGroup },
   parameters: {
     chromatic: { disableSnapshot: false },
     themeProvider: { chromatic: { theme: "sage" } },
