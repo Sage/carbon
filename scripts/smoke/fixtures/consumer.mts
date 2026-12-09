@@ -24,6 +24,7 @@ export const locale: Partial<Locale> = frFR;
 export const theme: Partial<ThemeObject> = sageTheme;
 
 // These checks also fail if declaration resolution silently widens to any.
+// Keep this migration check while Option supports its deprecated inert prop.
 // @ts-expect-error Option's inert prop deliberately accepts booleans only.
 export const invalidInert: OptionProps["inert"] = "";
 // @ts-expect-error Keep the design-token union through declaration imports.

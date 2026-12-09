@@ -8,10 +8,13 @@ import { build } from "vite";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "carbon-smoke-"));
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-
 function runNpm(args, cwd = directory) {
-  return execFileSync(npm, args, { cwd, encoding: "utf8" });
+  const npmCli = process.env.npm_execpath;
+  assert.ok(npmCli, "Run the smoke checks using npm run test:smoke");
+  return execFileSync(process.execPath, [npmCli, ...args], {
+    cwd,
+    encoding: "utf8",
+  });
 }
 
 function runNode(args) {
@@ -57,6 +60,9 @@ try {
       type: "module",
     }),
   );
+  // Preserve the release-age policy and its package exclusions rather than
+  // resolving the isolated consumer's dependencies with npm's defaults.
+  fs.copyFileSync(path.join(repo, ".npmrc"), path.join(directory, ".npmrc"));
   process.stdout.write("Installing packed Carbon in an isolated consumer…\n");
   runNpm([
     "install",
@@ -66,6 +72,14 @@ try {
     path.join(directory, packed.filename),
     ...dependencies,
   ]);
+
+  const installedLib = JSON.parse(
+    fs.readFileSync(
+      path.join(directory, "node_modules/carbon-react/lib/package.json"),
+      "utf8",
+    ),
+  );
+  assert.equal(installedLib.type, "module", "The installed lib must be ESM");
 
   fs.cpSync(new URL("./fixtures/", import.meta.url), directory, {
     recursive: true,

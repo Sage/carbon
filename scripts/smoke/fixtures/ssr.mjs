@@ -28,6 +28,8 @@ try {
     React.createElement(
       "ul",
       null,
+      // Deliberately exercise this PR's inert migration while Option supports
+      // the prop. Replace this fixture when that deprecated API is removed.
       React.createElement(Option, {
         inert: true,
         text: "Unavailable",
