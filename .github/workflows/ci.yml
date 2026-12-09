@@ -165,3 +165,5 @@ jobs:
           MIN_RELEASE_AGE: ${{ steps.age.outputs.min-release-age }}
       - run: npm ci
       - run: npm run build
+      - name: Smoke test the published package and SSR
+        run: npm run test:smoke
