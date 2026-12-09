@@ -98,6 +98,8 @@ The sidebar groups main component stories under `Components/`, followed by Exper
 
 The standalone Welcome landing page lives in `.storybook/welcome-page/welcome.mdx` and is the first entry in the stories configuration. Link to it using `?path=/docs/welcome--docs`.
 
+The Welcome showcase uses current Carbon components with fictional, in-memory invoice data. Its summary uses Tile, its invoices use the subtle-white Table variant, and its highlighted code uses Storybook's Source block. The building-block previews demonstrate a profile that starts in its Skeleton state and uses a "Finished loading" Switch to reveal matching Portrait/Typography content, plus a meeting planner using Date Input, Select, and Message. The planner only previews details; it does not book meetings. Keep `TokensWrapper` around the page: standalone MDX does not receive the component canvas decorators. When changing the showcase, check search, filtering, sorting, invoice dialogs, profile loading/finished layout alignment, meeting date validation and calendar/Select keyboard interaction, reduced-motion Skeleton rendering, code examples, and narrow-screen layouts. The footer's npm badge links to the latest published package, independently of the documentation version being viewed.
+
 Now you're ready to contribute!
 
 ## Optional supplementary tools
