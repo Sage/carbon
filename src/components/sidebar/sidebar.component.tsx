@@ -1,4 +1,5 @@
-import React, { useCallback, useRef, RefObject } from "react";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
+import React, { useRef, RefObject } from "react";
 import { PaddingProps, WidthProps } from "styled-system";
 
 import type { ModalProps } from "../../__internal__/modal";
@@ -112,7 +113,7 @@ export interface SidebarProps
   /** Makes the footer stick to the bottom of the Sidebar when content scrolls. */
   stickyFooter?: boolean;
   /** an optional array of refs to containers whose content should also be reachable by tabbing from the sidebar */
-  focusableContainers?: RefObject<HTMLElement>[];
+  focusableContainers?: Readonly<RefObject<HTMLElement | null>>[];
   /** Optional selector to identify the focusable elements, if not provided a default selector is used */
   focusableSelectors?: string;
   /** Padding to be set on the Sidebar header */
@@ -191,15 +192,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
 
     const sidebarRef = useRef<HTMLDivElement | null>(null);
 
-    const setRefs = useCallback(
-      (reference: HTMLDivElement) => {
-        sidebarRef.current = reference;
-        if (!ref) return;
-        if (typeof ref === "object") ref.current = reference;
-        if (typeof ref === "function") ref(reference);
-      },
-      [ref],
-    );
+    const setRefs = useCombinedRefs(sidebarRef, ref);
 
     const isTopModal = useModalAria(sidebarRef, hidden);
 

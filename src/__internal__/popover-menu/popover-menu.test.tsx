@@ -6,10 +6,12 @@ import {
   screen,
   waitFor,
   fireEvent,
+  act,
 } from "@testing-library/react";
 import PopoverMenu, {
   FocusableHandle,
   PopoverMenuProps,
+  getSubmenuOffset,
   menuPopoverMiddleware,
 } from "./popover-menu.component";
 import {
@@ -24,7 +26,7 @@ import userEvent from "@testing-library/user-event";
 import Button from "../../components/button/__next__";
 import Icon from "../../components/icon";
 import { PopoverControlProps } from "./contexts";
-import * as floatingUi from "@floating-ui/dom";
+import * as floatingUi from "@floating-ui/react-dom";
 import { useHandleDropdownMenuKeyDown } from "./hooks";
 
 interface AdditionalControlProps extends PopoverControlProps {
@@ -33,7 +35,7 @@ interface AdditionalControlProps extends PopoverControlProps {
 }
 
 const popoverControlButton = (
-  ref: React.RefObject<HTMLButtonElement>,
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>,
   props: AdditionalControlProps,
 ) => (
   <Button {...props} ref={ref}>
@@ -42,7 +44,7 @@ const popoverControlButton = (
 );
 
 const popoverControlInput = (
-  ref: React.RefObject<HTMLInputElement>,
+  ref: Readonly<React.RefObject<HTMLInputElement | null>>,
   props: AdditionalControlProps,
 ) => <input aria-label="combobox-label" {...props} ref={ref} />;
 
@@ -235,10 +237,31 @@ const createRect = (width: number, height = 40) =>
   }) as DOMRect;
 
 describe("PopoverMenu - optional hiding", () => {
+  it("positions the menu against the control wrapper when rendered open on mount", async () => {
+    const autoUpdateSpy = jest.spyOn(floatingUi, "autoUpdate");
+    try {
+      renderPopoverMenu({ open: true });
+
+      await waitFor(() => expect(autoUpdateSpy).toHaveBeenCalled());
+
+      const [reference, floating] = autoUpdateSpy.mock.calls[0];
+      expect(reference).toHaveAttribute(
+        "data-component",
+        "popover-menu-control",
+      );
+      expect(reference).toContainElement(
+        screen.getByLabelText("combobox-label"),
+      );
+      expect(floating).toBe(screen.getByTestId("menu-wrapper"));
+    } finally {
+      autoUpdateSpy.mockRestore();
+    }
+  });
+
   it.each([undefined, false, true])(
     "only includes hide middleware when enabled (hideWhenReferenceHidden=%s)",
     async (hideWhenReferenceHidden) => {
-      const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+      const useFloatingSpy = jest.spyOn(floatingUi, "useFloating");
       try {
         renderPopoverMenu({ open: true, hideWhenReferenceHidden });
         const hideMiddleware = [expect.objectContaining({ name: "hide" })];
@@ -248,14 +271,12 @@ describe("PopoverMenu - optional hiding", () => {
         const middleware = matchMiddleware(hideMiddleware);
 
         await waitFor(() => {
-          expect(computePositionSpy).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.anything(),
+          expect(useFloatingSpy).toHaveBeenCalledWith(
             expect.objectContaining({ middleware }),
           );
         });
       } finally {
-        computePositionSpy.mockRestore();
+        useFloatingSpy.mockRestore();
       }
     },
   );
@@ -264,7 +285,7 @@ describe("PopoverMenu - optional hiding", () => {
     "inherits the parent's hide option in submenus (hideWhenReferenceHidden=%s)",
     async (hideWhenReferenceHidden) => {
       const user = userEvent.setup();
-      const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+      const useFloatingSpy = jest.spyOn(floatingUi, "useFloating");
       try {
         render(
           <PopoverMenuWithState<HTMLButtonElement>
@@ -284,15 +305,14 @@ describe("PopoverMenu - optional hiding", () => {
           : expect.not.arrayContaining;
         const middleware = matchMiddleware(hideMiddleware);
 
-        wrappers.forEach((wrapper) => {
-          expect(computePositionSpy).toHaveBeenCalledWith(
-            expect.anything(),
-            wrapper,
-            expect.objectContaining({ middleware }),
-          );
+        expect(useFloatingSpy.mock.calls.length).toBeGreaterThanOrEqual(
+          wrappers.length,
+        );
+        useFloatingSpy.mock.calls.forEach(([options]) => {
+          expect(options).toEqual(expect.objectContaining({ middleware }));
         });
       } finally {
-        computePositionSpy.mockRestore();
+        useFloatingSpy.mockRestore();
       }
     },
   );
@@ -1125,7 +1145,533 @@ describe("PopoverMenu - Select configuration", () => {
   });
 });
 
+describe("pending initial button-menu focus", () => {
+  let frames: Map<number, FrameRequestCallback>;
+  let requestFrame: jest.SpyInstance<number, [FrameRequestCallback]>;
+  let cancelFrame: jest.SpyInstance<void, [number]>;
+
+  beforeEach(() => {
+    frames = new Map();
+    let nextId = 0;
+    requestFrame = jest
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((callback: FrameRequestCallback) => {
+        nextId += 1;
+        frames.set(nextId, callback);
+        return nextId;
+      });
+    cancelFrame = jest
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation((id: number) => {
+        frames.delete(id);
+      });
+  });
+
+  afterEach(() => {
+    requestFrame.mockRestore();
+    cancelFrame.mockRestore();
+  });
+
+  const runFrame = () => {
+    act(() => {
+      for (const [id, callback] of Array.from(frames)) {
+        if (frames.delete(id)) callback(performance.now());
+      }
+    });
+  };
+
+  it.each([true, false])(
+    "preserves pointer-opened submenu focus before the first frame with disablePortal=%s",
+    async (disablePortal) => {
+      const user = userEvent.setup();
+      render(
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          disablePortal={disablePortal}
+          popoverControl={popoverControlButton}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "Button label" }));
+      await user.click(screen.getByRole("button", { name: "Item 2" }));
+      const submenuItem = screen.getByRole("button", { name: "Subitem 1" });
+      expect(submenuItem).toHaveFocus();
+
+      runFrame();
+
+      expect(submenuItem).toHaveFocus();
+      expect(screen.getAllByRole("list")).toHaveLength(2);
+    },
+  );
+
+  it.each([true, false])(
+    "preserves keyboard-opened submenu focus before the first frame with disablePortal=%s",
+    async (disablePortal) => {
+      const user = userEvent.setup();
+      render(
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          disablePortal={disablePortal}
+          popoverControl={popoverControlButton}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "Button label" }));
+      // With the opening frame held, the first ArrowDown enters the menu.
+      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
+      const submenuItem = screen.getByRole("button", { name: "Subitem 1" });
+      expect(submenuItem).toHaveFocus();
+
+      runFrame();
+
+      expect(submenuItem).toHaveFocus();
+    },
+  );
+
+  it("preserves keyboard navigation within the root menu before the first frame", async () => {
+    const user = userEvent.setup();
+    render(
+      <PopoverMenuWithState<HTMLButtonElement>
+        isButtonMenu
+        popoverControl={popoverControlButton}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Button label" }));
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    const item = screen.getByRole("button", { name: "Item 2" });
+    expect(item).toHaveFocus();
+
+    runFrame();
+
+    expect(item).toHaveFocus();
+  });
+
+  it("preserves an item's autofocus established before the opening effect", () => {
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: (
+        <>
+          <Button>First item</Button>
+          <button autoFocus>Autofocused item</button>
+        </>
+      ),
+    });
+    const item = screen.getByRole("button", { name: "Autofocused item" });
+    expect(item).toHaveFocus();
+
+    runFrame();
+
+    expect(item).toHaveFocus();
+  });
+
+  it("preserves Escape restoration when the controlled parent has not closed yet", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: buttonChildren,
+      onClose,
+    });
+    act(() => screen.getByRole("button", { name: "Item 1" }).focus());
+    await user.keyboard("{Escape}");
+    const trigger = screen.getByRole("button", { name: "Button label" });
+    expect(trigger).toHaveFocus();
+
+    runFrame();
+
+    expect(trigger).toHaveFocus();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves Tab's destination when the controlled parent has not closed yet", () => {
+    const onClose = jest.fn();
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: buttonChildren,
+      onClose,
+    });
+    render(<button>After</button>);
+    const first = screen.getByRole("button", { name: "Item 1" });
+    act(() => first.focus());
+    fireEvent.keyDown(first, { key: "Tab" });
+    const after = screen.getByRole("button", { name: "After" });
+    expect(after).toHaveFocus();
+
+    runFrame();
+
+    expect(after).toHaveFocus();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])(
+    "does not focus a menu after a click-away close request (previously focused=%s)",
+    async (previouslyFocused) => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      renderPopoverMenu<HTMLButtonElement>({
+        open: true,
+        isButtonMenu: true,
+        popoverControl: popoverControlButton,
+        children: buttonChildren,
+        onClose,
+      });
+      render(<button>Outside</button>);
+      const outside = screen.getByRole("button", { name: "Outside" });
+      if (previouslyFocused)
+        act(() => screen.getByRole("button", { name: "Item 1" }).focus());
+      await user.click(outside);
+      expect(outside).toHaveFocus();
+
+      runFrame();
+
+      expect(outside).toHaveFocus();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("allows focus dismissal after a menu item was focused before the initial frame", () => {
+    const onClose = jest.fn();
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: buttonChildren,
+      onClose,
+    });
+    render(<button>Outside</button>);
+    const outside = screen.getByRole("button", { name: "Outside" });
+    act(() => {
+      screen.getByRole("button", { name: "Item 1" }).focus();
+      outside.focus();
+    });
+
+    runFrame();
+
+    expect(outside).toHaveFocus();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { opening: "click", expected: "Item 1" },
+    { opening: "ArrowDown", expected: "Item 1" },
+    { opening: "ArrowUp", expected: "Item 3" },
+  ])(
+    "still performs initial focus when opened with $opening and focus has not moved",
+    async ({ opening, expected }) => {
+      const user = userEvent.setup();
+      render(
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          popoverControl={popoverControlButton}
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: "Button label" });
+      if (opening === "click") {
+        await user.click(trigger);
+      } else {
+        act(() => trigger.focus());
+        await user.keyboard(`{${opening}}`);
+      }
+      expect(trigger).toHaveFocus();
+
+      runFrame();
+
+      expect(screen.getByRole("button", { name: expected })).toHaveFocus();
+    },
+  );
+
+  it("cancels pending initial focus when the menu unmounts", async () => {
+    const user = userEvent.setup();
+    render(<button>Outside</button>);
+    const { unmount } = render(
+      <PopoverMenuWithState<HTMLButtonElement>
+        isButtonMenu
+        popoverControl={popoverControlButton}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Button label" }));
+    const outside = screen.getByRole("button", { name: "Outside" });
+    act(() => outside.focus());
+    unmount();
+
+    runFrame();
+
+    expect(outside).toHaveFocus();
+  });
+});
+
 describe("PopoverMenu - button menu", () => {
+  it("does not request dismissal again when a click follows focus loss before the parent closes the menu", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    render(<button>Outside control</button>);
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: buttonChildren,
+      onClose,
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+    );
+
+    const outside = screen.getByRole("button", { name: "Outside control" });
+    act(() => outside.focus());
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+    await user.click(outside);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { pointerEnd: "pointerUp", destination: "trigger" },
+    { pointerEnd: "pointerCancel", destination: "trigger" },
+    { pointerEnd: "pointerUp", destination: "body" },
+  ] as const)(
+    "defers trigger pointer dismissal until $pointerEnd when focus moves to $destination",
+    async ({ pointerEnd, destination }) => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      render(
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          disablePortal={false}
+          popoverControl={popoverControlButton}
+          onClose={onClose}
+        >
+          {buttonChildren}
+        </PopoverMenuWithState>,
+      );
+      const trigger = screen.getByRole("button", { name: "Button label" });
+      await user.click(trigger);
+      const item = screen.getByRole("button", { name: "Item 1" });
+      await waitFor(() => expect(item).toHaveFocus());
+
+      fireEvent.pointerDown(trigger);
+      const target = destination === "body" ? document.body : trigger;
+      act(() => {
+        item.blur();
+        target.focus();
+      });
+      await act(async () => {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      });
+
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole("list")).toBeVisible();
+
+      fireEvent[pointerEnd](trigger);
+
+      await waitFor(() =>
+        expect(screen.queryByRole("list")).not.toBeInTheDocument(),
+      );
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(target).toHaveFocus();
+    },
+  );
+
+  it("preserves a hidden menu after body focus loss but dismisses it for an outside control", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    render(
+      <>
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          disablePortal={false}
+          popoverControl={popoverControlButton}
+          onClose={onClose}
+        >
+          {buttonChildren}
+        </PopoverMenuWithState>
+        <button>Outside control</button>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "Button label" });
+    await user.click(trigger);
+    const item = screen.getByRole("button", { name: "Item 1" });
+    await waitFor(() => expect(item).toHaveFocus());
+    const wrapper = screen.getByTestId("menu-wrapper");
+    act(() => {
+      wrapper.style.visibility = "hidden";
+      item.blur();
+    });
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
+    });
+
+    expect(document.body).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("list", { hidden: true })).not.toBeVisible();
+
+    const outside = screen.getByRole("button", { name: "Outside control" });
+    act(() => outside.focus());
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("list", { hidden: true }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(outside).toHaveFocus();
+  });
+
+  it("dismisses a visible menu when its focused item blurs to the body", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    render(
+      <PopoverMenuWithState<HTMLButtonElement>
+        isButtonMenu
+        popoverControl={popoverControlButton}
+        onClose={onClose}
+      >
+        {buttonChildren}
+      </PopoverMenuWithState>,
+    );
+    await user.click(screen.getByRole("button", { name: "Button label" }));
+    const item = screen.getByRole("button", { name: "Item 1" });
+    await waitFor(() => expect(item).toHaveFocus());
+    act(() => item.blur());
+
+    await waitFor(() =>
+      expect(screen.queryByRole("list")).not.toBeInTheDocument(),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.body).toHaveFocus();
+  });
+
+  it("does not dismiss during initial focus setup before a menu item has received focus", async () => {
+    const onClose = jest.fn();
+    render(<button>Outside control</button>);
+    renderPopoverMenu<HTMLButtonElement>({
+      open: true,
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      children: buttonChildren,
+      onClose,
+    });
+    act(() => screen.getByRole("button", { name: "Outside control" }).focus());
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+    );
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("list")).toBeVisible();
+  });
+
+  it("does not focus the Tab destination twice when onClose has already focused it", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <PopoverMenuWithState<HTMLButtonElement>
+          isButtonMenu
+          disablePortal={false}
+          popoverControl={popoverControlButton}
+          onClose={() =>
+            screen.getByRole("button", { name: "After menu" }).focus()
+          }
+        >
+          {buttonChildren}
+        </PopoverMenuWithState>
+        <button>After menu</button>
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Button label" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+    );
+    const destination = screen.getByRole("button", { name: "After menu" });
+    const focusSpy = jest.spyOn(destination, "focus");
+    try {
+      await user.tab();
+
+      expect(destination).toHaveFocus();
+      expect(focusSpy).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    } finally {
+      focusSpy.mockRestore();
+    }
+  });
+
+  it.each(["trigger", "outside control"])(
+    "closes after focus leaves the menu for the %s without moving focus back",
+    async (destination) => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      render(
+        <>
+          <PopoverMenuWithState<HTMLButtonElement>
+            isButtonMenu
+            disablePortal={false}
+            popoverControl={popoverControlButton}
+            onClose={onClose}
+          >
+            {buttonChildren}
+          </PopoverMenuWithState>
+          <button>Outside control</button>
+        </>,
+      );
+      const trigger = screen.getByRole("button", { name: "Button label" });
+      await user.click(trigger);
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+      );
+      const target =
+        destination === "trigger"
+          ? trigger
+          : screen.getByRole("button", { name: "Outside control" });
+
+      act(() => target.focus());
+
+      await waitFor(() =>
+        expect(screen.queryByRole("list")).not.toBeInTheDocument(),
+      );
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledWith(expect.any(FocusEvent));
+      expect(target).toHaveFocus();
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+    },
+  );
+
+  it("keeps the root menu open while focus moves between items and into its portalled submenu", async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    render(
+      <PopoverMenuWithState<HTMLButtonElement>
+        isButtonMenu
+        disablePortal={false}
+        popoverControl={popoverControlButton}
+        onClose={onClose}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Button label" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+    );
+    await user.keyboard("{ArrowDown}{ArrowRight}");
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
+    });
+
+    expect(screen.getByRole("button", { name: "Subitem 1" })).toHaveFocus();
+    expect(screen.getAllByRole("list")).toHaveLength(2);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it.each([false, true])(
     "preserves Tab order when a custom control does not attach its ref (shift=%s)",
     async (shift) => {
@@ -1223,6 +1769,22 @@ describe("PopoverMenu - button menu", () => {
     const items = screen.getAllByRole("listitem");
 
     expect(items).toHaveLength(3);
+  });
+
+  it("applies the action radius to the menu items", () => {
+    renderPopoverMenu<HTMLButtonElement>({
+      isButtonMenu: true,
+      popoverControl: popoverControlButton,
+      open: true,
+      children: buttonChildren,
+    });
+
+    screen.getAllByRole("listitem").forEach((item) => {
+      expect(item).toHaveStyleRule(
+        "border-radius",
+        "var(--global-radius-action-m)",
+      );
+    });
   });
 
   it.each([
@@ -1557,7 +2119,9 @@ describe("PopoverMenu - button menu", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "Button label" }));
-      await user.click(screen.getByRole("button", { name: "Item 1" }));
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus(),
+      );
       await user.keyboard("{ArrowDown}{ArrowRight}");
       expect(screen.getByRole("button", { name: "Subitem 1" })).toHaveFocus();
 
@@ -1566,6 +2130,7 @@ describe("PopoverMenu - button menu", () => {
         screen.queryByRole("button", { name: "Subitem 1" }),
       ).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Item 1" })).toBeVisible();
+      expect(screen.getByRole("button", { name: "Item 2" })).toHaveFocus();
       expect(onClose).not.toHaveBeenCalled();
 
       await user.click(document.body);
@@ -1633,6 +2198,11 @@ describe("PopoverMenu - button menu", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "Button label" }));
+      // Opening schedules focus on the first item for the next animation frame.
+      // Wait for that before opening a submenu so it cannot steal submenu focus.
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus();
+      });
       const parentItem = screen.getByRole("button", { name: "Item 2" });
       await user.click(parentItem);
 
@@ -1837,6 +2407,71 @@ test("renders the list container with the expected max-height when size is large
   );
 });
 
+test.each([
+  ["small", "xs", "xs"],
+  ["medium", "s", "s"],
+  ["large", "m", "s"],
+] as const)(
+  "renders the menu wrapper with the expected padding when size is %s",
+  (size, verticalPadding, horizontalPadding) => {
+    renderPopoverMenu({ open: true, size });
+    const menuWrapper = screen.getByTestId("menu-wrapper");
+
+    expect(menuWrapper).toHaveStyleRule("box-sizing", "border-box");
+    expect(menuWrapper).toHaveStyleRule(
+      "padding",
+      `var(--global-space-comp-${verticalPadding}) var(--global-space-comp-${horizontalPadding})`,
+    );
+  },
+);
+
+describe("getSubmenuOffset", () => {
+  const createReference = (wrapperPadding?: string) => {
+    const reference = document.createElement("li");
+
+    if (wrapperPadding === undefined) return reference;
+
+    const wrapper = document.createElement("div");
+    wrapper.setAttribute("data-role", "menu-wrapper");
+    wrapper.style.paddingRight = wrapperPadding;
+    wrapper.appendChild(reference);
+    document.body.appendChild(wrapper);
+
+    return reference;
+  };
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("returns the parent menu's horizontal padding", () => {
+    expect(
+      getSubmenuOffset({ elements: { reference: createReference("8px") } }),
+    ).toBe(8);
+  });
+
+  it("returns 0 when the parent menu has no resolvable padding", () => {
+    expect(
+      getSubmenuOffset({ elements: { reference: createReference("") } }),
+    ).toBe(0);
+  });
+
+  it("returns 0 when the reference is not inside a menu", () => {
+    expect(
+      getSubmenuOffset({ elements: { reference: createReference() } }),
+    ).toBe(0);
+  });
+});
+
+test("applies the action radius to the options", () => {
+  renderPopoverMenu({ open: true });
+
+  expect(screen.getByRole("option", { name: "Item 3" })).toHaveStyleRule(
+    "border-radius",
+    "var(--global-radius-action-m)",
+  );
+});
+
 test("wraps any non-option children in list item with role of option", () => {
   render(
     <PopoverMenu
@@ -1850,6 +2485,45 @@ test("wraps any non-option children in list item with role of option", () => {
   );
 
   expect(screen.getByRole("option", { name: "Not an option" })).toBeVisible();
+});
+
+test("preserves caller-managed options and treats the reference and portalled menu as inside clicks", async () => {
+  const user = userEvent.setup();
+  const onClose = jest.fn();
+  const CallerManagedMenu = () => {
+    const [referenceElement, setReferenceElement] =
+      React.useState<HTMLDivElement | null>(null);
+
+    return (
+      <>
+        <div ref={setReferenceElement}>
+          <PopoverMenu<HTMLInputElement>
+            open
+            disablePortal={false}
+            wrapItems={false}
+            clickAwayWithinReference
+            controlElement={referenceElement}
+            onClose={onClose}
+            popoverControl={popoverControlInput}
+          >
+            <li role="option" aria-selected="false">
+              Caller option
+            </li>
+          </PopoverMenu>
+          <button>Reference action</button>
+        </div>
+        <button>Outside action</button>
+      </>
+    );
+  };
+  render(<CallerManagedMenu />);
+
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: "Reference action" }));
+  await user.click(screen.getByRole("option", { name: "Caller option" }));
+  expect(onClose).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Outside action" }));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 test("clicking the menu wrapper does not close the menu", async () => {
@@ -1871,7 +2545,7 @@ test("clicking the menu wrapper does not close the menu", async () => {
   expect(onClose).not.toHaveBeenCalled();
 });
 
-test("menu width matches the controlReference element width", async () => {
+test("menu width matches the controlElement width", async () => {
   const rectSpy = jest
     .spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockImplementation(function (this: HTMLElement) {
@@ -1888,20 +2562,21 @@ test("menu width matches the controlReference element width", async () => {
 
   const MenuWithReferenceSelector = () => {
     const [open, setOpen] = React.useState(false);
-    const controlReference = React.useRef<HTMLDivElement>(null);
+    const [controlElement, setControlElement] =
+      React.useState<HTMLDivElement | null>(null);
 
     return (
       <PopoverMenu<HTMLInputElement>
         open={open}
         onOpen={() => {}}
         onClose={() => setOpen(false)}
-        controlReference={controlReference}
+        controlElement={controlElement}
         popoverControl={(ref, controlProps) => (
           <div>
             <div
               data-role="input-container"
               data-testid="input-container"
-              ref={controlReference}
+              ref={setControlElement}
             >
               <input
                 aria-label="combobox-label"
@@ -1931,7 +2606,71 @@ test("menu width matches the controlReference element width", async () => {
   rectSpy.mockRestore();
 });
 
-test("menu width falls back to control wrapper width when controlReference is not provided", async () => {
+test("re-resolves the reference when the controlElement target is replaced while open", async () => {
+  const autoUpdateSpy = jest.spyOn(floatingUi, "autoUpdate");
+
+  const MenuWithSwappableReference = () => {
+    const [useSecond, setUseSecond] = React.useState(false);
+    const [controlElement, setControlElement] =
+      React.useState<HTMLDivElement | null>(null);
+
+    return (
+      <PopoverMenu<HTMLInputElement>
+        open
+        onOpen={() => {}}
+        onClose={() => {}}
+        controlElement={controlElement}
+        popoverControl={(ref, controlProps) => (
+          <div>
+            {useSecond ? (
+              <div
+                key="second"
+                data-role="anchor-second"
+                ref={setControlElement}
+              />
+            ) : (
+              <div
+                key="first"
+                data-role="anchor-first"
+                ref={setControlElement}
+              />
+            )}
+            <input
+              aria-label="combobox-label"
+              ref={ref}
+              {...controlProps}
+              onClick={() => setUseSecond(true)}
+            />
+          </div>
+        )}
+      >
+        <MenuItem>Option 1</MenuItem>
+      </PopoverMenu>
+    );
+  };
+
+  try {
+    render(<MenuWithSwappableReference />);
+
+    await waitFor(() => {
+      const { calls } = autoUpdateSpy.mock;
+      expect(calls.at(-1)?.[0]).toHaveAttribute("data-role", "anchor-first");
+    });
+
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "combobox-label" }),
+    );
+
+    await waitFor(() => {
+      const { calls } = autoUpdateSpy.mock;
+      expect(calls.at(-1)?.[0]).toHaveAttribute("data-role", "anchor-second");
+    });
+  } finally {
+    autoUpdateSpy.mockRestore();
+  }
+});
+
+test("menu width falls back to control wrapper width when controlElement is not provided", async () => {
   const rectSpy = jest
     .spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockImplementation(function (this: HTMLElement) {

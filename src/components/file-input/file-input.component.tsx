@@ -11,7 +11,7 @@ import { type ValidationProps } from "../../__internal__/validations";
 import { InputBehaviour } from "../../__internal__/input-behaviour";
 import FormField from "../../__internal__/form-field";
 import { type TagProps } from "../../__internal__/utils/helpers/tags";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import useUniqueId from "../../hooks/__internal__/useUniqueId";
 import useInputAccessibility from "../../hooks/__internal__/useInputAccessibility/useInputAccessibility";
 import useIsFileDraggedOverDocument from "../../hooks/__internal__/useIsFileDraggedOverDocument";
@@ -191,6 +191,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
     const requiredDescriptionId = required ? `${inputId}-required` : undefined;
 
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const combinedRef = useCombinedRefs(ref, inputRef);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
 
     const isFileDraggedOverDocument = useIsFileDraggedOverDocument();
@@ -371,7 +372,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
             <Box position="relative" minWidth={minWidth} maxWidth={maxWidth}>
               {validationMessagePositionTop && validation}
               <StyledHiddenFileInput
-                ref={combineRefs(ref, inputRef)}
+                ref={combinedRef}
                 id={inputId}
                 name={inputName}
                 type="file"

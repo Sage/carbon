@@ -485,6 +485,17 @@ describe("Switch", () => {
       expect(screen.queryByTestId("hint-text")).not.toBeInTheDocument();
     });
 
+    it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
+      "sets aria-disabled on %s when the switch is disabled",
+      (hintProp) => {
+        renderSwitch({ [hintProp]: "Some helpful hint", disabled: true });
+        expect(screen.getByTestId("hint-text")).toHaveAttribute(
+          "aria-disabled",
+          "true",
+        );
+      },
+    );
+
     it("sets the hint text id to inputHintId.current", () => {
       // guid mock returns "guid-123" for every call;
       // internalId = "guid-123", labelId = "guid-123-label", inputHintId = "guid-123-hint"
@@ -512,6 +523,30 @@ describe("Switch", () => {
   });
 
   describe("deprecated props", () => {
+    it.each([undefined, null])(
+      "uses labelHelp as the accessible description when inputHint is %s",
+      (inputHint) => {
+        renderSwitch({
+          label: "Notifications",
+          inputHint,
+          labelHelp: "Choose whether to receive notifications",
+        });
+
+        expect(
+          screen.getByRole("switch", { name: "Notifications" }),
+        ).toHaveAccessibleDescription(
+          "Choose whether to receive notifications",
+        );
+      },
+    );
+
+    it("does not fall back to labelHelp when inputHint is an empty string", () => {
+      renderSwitch({ inputHint: "", labelHelp: "Legacy hint" });
+
+      expect(screen.queryByText("Legacy hint")).not.toBeInTheDocument();
+      expect(screen.getByRole("switch")).not.toHaveAccessibleDescription();
+    });
+
     it("renders hint text from labelHelp when inputHint is not provided", () => {
       renderSwitch({ labelHelp: "Help from labelHelp" });
       expect(screen.getByTestId("hint-text")).toHaveTextContent(
@@ -537,6 +572,9 @@ describe("Switch", () => {
       expect(hintTexts).toHaveLength(2);
       expect(hintTexts[0]).toHaveTextContent("Input hint");
       expect(hintTexts[1]).toHaveTextContent("Field help");
+      expect(screen.getByRole("switch")).toHaveAccessibleDescription(
+        "Input hint",
+      );
     });
 
     it("prefers inputHint over labelHelp when both are provided", () => {

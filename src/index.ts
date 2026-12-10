@@ -94,6 +94,28 @@ export type { ConfirmProps } from "./components/confirm";
 export { default as Content } from "./components/content";
 export type { ContentProps } from "./components/content";
 
+export { DataGrid } from "./components/__experimental__/data-grid";
+export type {
+  DataGridActionColumn,
+  DataGridApi,
+  DataGridBeforeRowChangeParams,
+  DataGridBeforeRowChangeResult,
+  DataGridCellError,
+  DataGridCellParams,
+  DataGridCellType,
+  DataGridCellWeight,
+  DataGridCheckboxColumn,
+  DataGridColumn,
+  DataGridDropdownColumn,
+  DataGridHandle,
+  DataGridOption,
+  DataGridProps,
+  DataGridRowChange,
+  DataGridRowId,
+  DataGridRowInsertion,
+  DataGridTextColumn,
+} from "./components/__experimental__/data-grid";
+
 export { default as DateRange } from "./components/date-range";
 export type {
   DateRangeContextProps,
@@ -129,10 +151,19 @@ export type {
 export { default as DismissibleBox } from "./components/dismissible-box";
 export type { DismissibleBoxProps } from "./components/dismissible-box";
 
-export { DraggableContainer, DraggableItem } from "./components/draggable";
+export {
+  DraggableContainer,
+  DraggableContainerGroup,
+  DraggableItem,
+  DragHandle,
+  useDraggableItemContext,
+} from "./components/draggable";
 export type {
   DraggableContainerProps,
+  DraggableContainerGroupProps,
   DraggableItemProps,
+  DragHandleProps,
+  DraggableItemContextValue,
 } from "./components/draggable";
 
 export { default as Drawer } from "./components/drawer";

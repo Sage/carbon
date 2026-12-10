@@ -13,9 +13,10 @@ import "jest-styled-components";
 
 // JSDOM has no layout: clipping calculations otherwise hide every popover.
 // Keep keyboard/focus tests visible; useFloating tests supply explicit hide data.
-jest.mock("@floating-ui/dom", () => {
-  const actual =
-    jest.requireActual<typeof import("@floating-ui/dom")>("@floating-ui/dom");
+jest.mock("@floating-ui/react-dom", () => {
+  const actual = jest.requireActual<typeof import("@floating-ui/react-dom")>(
+    "@floating-ui/react-dom",
+  );
 
   return {
     __esModule: true,

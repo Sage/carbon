@@ -266,7 +266,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
       if (onClick && !href) {
         return (
           <StyledResponsiveMenuActionButton
-            ref={ref as RefObject<HTMLButtonElement>}
+            ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
             {...sharedProps}
           >
             {menuItemContent}
@@ -276,7 +276,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
 
       return (
         <StyledResponsiveMenuActionLink
-          ref={ref as RefObject<HTMLAnchorElement>}
+          ref={ref as Readonly<RefObject<HTMLAnchorElement | null>>}
           {...sharedProps}
         >
           {menuItemContent}
@@ -307,10 +307,11 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
                   handleKeyDown(e);
                 }
               }}
-              ref={ref as RefObject<HTMLButtonElement>}
+              ref={ref as Readonly<RefObject<HTMLButtonElement | null>>}
               responsive={responsiveMode}
               tabIndex={responsiveDisplay ? -1 : 0}
               type="button"
+              hasChildren={!!children}
               {...rest}
             >
               <MenuItemContent
@@ -328,9 +329,7 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
                   depth={depth}
                   expanded={expanded || isActive}
                   reduceMotion={!!reducedMotion}
-                  type={
-                    depth >= 1 ? "chevron_down_thick" : "chevron_right_thick"
-                  }
+                  type={depth >= 1 ? "chevron_down_thick" : "caret_right"}
                 />
               )}
             </StyledResponsiveMenuItem>

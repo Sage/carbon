@@ -1,9 +1,65 @@
 import React, { useState } from "react";
 import Box from "../box";
+import Dialog from "../dialog";
 import { Select, Option } from "../select";
 import AdaptiveSidebar from "../adaptive-sidebar";
 import { GlobalHeaderProvider } from "../global-header/__internal__/global-header.context";
 import PopoverContainer from "./popover-container.component";
+import Button from "../button";
+import CarbonProvider from "../carbon-provider";
+import TokensWrapper from "../tokens-wrapper";
+
+export const PopoverContainerInDialogWithStrictMode = ({
+  controlled,
+  omitTriggerRef = false,
+  disableEscKey = false,
+}: {
+  controlled: boolean;
+  omitTriggerRef?: boolean;
+  disableEscKey?: boolean;
+}) => {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  return (
+    <React.StrictMode>
+      <TokensWrapper>
+        <CarbonProvider>
+          <Button onClick={() => setDialogOpen(true)}>
+            Open parent dialog
+          </Button>
+          <Dialog
+            open={dialogOpen}
+            title="Parent dialog"
+            disableEscKey={disableEscKey}
+            onCancel={() => setDialogOpen(false)}
+          >
+            <PopoverContainer
+              title="Inner popover"
+              {...(omitTriggerRef && {
+                renderOpenComponent: ({
+                  onClick,
+                  "aria-expanded": expanded,
+                }) => (
+                  <button onClick={onClick} aria-expanded={expanded}>
+                    Custom trigger
+                  </button>
+                ),
+              })}
+              {...(controlled && {
+                open: popoverOpen,
+                onOpen: () => setPopoverOpen(true),
+                onClose: () => setPopoverOpen(false),
+              })}
+            >
+              <input aria-label="Popover field" />
+            </PopoverContainer>
+          </Dialog>
+        </CarbonProvider>
+      </TokensWrapper>
+    </React.StrictMode>
+  );
+};
 
 export const Default = ({ title, open }: { title?: string; open: boolean }) => (
   <PopoverContainer title={title} open={open} />
@@ -78,3 +134,22 @@ export const DisableAnimation = () => (
     </PopoverContainer>
   </Box>
 );
+
+export const PopoverContainerOpenInDialog = () => {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <Dialog open title="Dialog" onCancel={() => undefined}>
+      <PopoverContainer
+        title="Popover title"
+        containerAriaLabel="popover-in-dialog"
+        open={open}
+        onOpen={() => setOpen(true)}
+        onClose={() => setOpen(false)}
+      >
+        Popover content
+      </PopoverContainer>
+      <Box height="1200px" />
+    </Dialog>
+  );
+};

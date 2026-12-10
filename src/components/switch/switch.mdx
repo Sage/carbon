@@ -24,6 +24,7 @@ A Switch lets a user toggle a single setting on or off. It gives an immediate re
 - [Examples](#examples)
 - [Accessibility](#accessibility)
 - [Props](#props)
+- [Deprecated props](#deprecated-props)
 
 ## Quick Start
 
@@ -107,6 +108,21 @@ The underlying input renders as `<input type="checkbox" role="switch" aria-check
 
 <ArgTypes of={SwitchStories} />
 
+## Deprecated props
+
+Use `inputHint` to display supporting text below the label. The following props are deprecated and retained for compatibility:
+
+- `labelHelp`: use `inputHint` instead. It supplies the hint text only when `inputHint` is `null` or `undefined`.
+- `fieldHelp`: use `inputHint` instead. It currently renders separately below the switch, including when `inputHint` is also provided. Migrating to `inputHint` moves this text below the label.
+
+The following deprecated props no longer have any effect:
+
+- `error`, `warning`, `info`, `validationOnLabel`, and `validationMessagePositionTop`: validation states and messages are no longer supported.
+- `tooltipPosition` and `helpAriaLabel`: help tooltips are no longer supported.
+- `fieldHelpInline`: inline field help is no longer supported.
+- `isDarkBackground`: dark-background styling is no longer supported through this prop.
+- `reverse`: reversed layouts are no longer supported.
+
 ## Translation keys
 
 The following keys are available to override the translations for this component by passing in a custom locale object to the
@@ -130,8 +146,7 @@ The following keys are available to override the translations for this component
     },
     {
       name: "switch.processingLabel",
-      description:
-        "The text to display to indicate action is processing",
+      description: "The text to display to indicate action is processing",
       type: "func",
       returnType: "string",
     },

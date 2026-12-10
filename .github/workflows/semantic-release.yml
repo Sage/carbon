@@ -19,16 +19,16 @@ jobs:
     outputs:
       version: ${{ steps.versionNumber.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: ">=24.11.0 24"
+          node-version-file: .nvmrc
           check-latest: true
-      - name: Update npm to 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: Update npm to 11.21.3
+        run: npm install -g npm@11.21.3
       - run: npm ci
       - name: Import GPG key
         uses: crazy-max/ghaction-import-gpg@v3.0.1
@@ -53,16 +53,16 @@ jobs:
     needs: release
     if: ${{ needs.release.outputs.version != null }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: ">=24.11.0 24"
+          node-version-file: .nvmrc
           check-latest: true
-      - name: Update npm to 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: Update npm to 11.21.3
+        run: npm install -g npm@11.21.3
       - run: npm ci
       - name: Generate metadata file
         run: npm run generate-metadata
