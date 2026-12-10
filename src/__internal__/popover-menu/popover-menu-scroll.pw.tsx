@@ -60,6 +60,9 @@ for (const strategy of ["absolute", "fixed"] as const) {
           "aria-activedescendant",
           "scroll-option-18",
         );
+        await expect(page.getByTestId("menu-wrapper")).toHaveAttribute(
+          "data-floating-placement",
+        );
         for (const [key, name] of [
           ["End", "Option 30"],
           ["Home", "Option 1"],
