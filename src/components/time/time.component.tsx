@@ -8,7 +8,6 @@ import React, {
 import { MarginProps } from "styled-system";
 import { ValidationProps } from "../../__internal__/validations";
 import { TagProps } from "../../__internal__/utils/helpers/tags";
-import { Sizes } from "../../__internal__/legacy-input/input-presentation.component";
 import guid from "../../__internal__/utils/helpers/guid";
 import useLocale from "../../hooks/__internal__/useLocale";
 import tagComponent from "../../__internal__/utils/helpers/tags/tags";
@@ -66,7 +65,7 @@ export interface TimeProps extends TagProps, MarginProps {
   /** @deprecated Alignment is no longer supported and this prop will be removed */
   fieldLabelsAlign?: "left" | "right";
   /** Sets the size of the inputs */
-  size?: Sizes;
+  size?: "small" | "medium" | "large";
   /** @deprecated Use `legendHint` instead. Additional hint text rendered below the legend */
   inputHint?: string;
   /**

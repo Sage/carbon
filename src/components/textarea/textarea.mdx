@@ -1,4 +1,4 @@
-import { Meta, ArgTypes, Canvas } from "@storybook/addon-docs/blocks";
+import { Meta, ArgTypes, Canvas, Controls } from "@storybook/addon-docs/blocks";
 import TranslationKeysTable from "../../../.storybook/utils/translation-keys-table";
 
 import * as TextareaStories from "./textarea.stories";
@@ -16,13 +16,10 @@ import * as TextareaStories from "./textarea.stories";
   Product Design System component
 </a>
 
-- Useful for collecting a significant amount of text (e.g. notes about clients, or a short email message).
-- If content in a textarea is read-only, remove the field border so it appears as static text.
-- Use placeholder text to give the user context or examples of what to write.
-
 ## Contents
 
 - [Quick Start](#quick-start)
+- [Playground](#playground)
 - [Examples](#examples)
 - [Validation states](#validation-states)
 - [Props](#props)
@@ -34,90 +31,61 @@ import * as TextareaStories from "./textarea.stories";
 import Textarea from "carbon-react/lib/components/textarea";
 ```
 
+## Playground
+
+Use this interactive example to explore Textarea props with Storybook controls.
+
+- Use the `inputHint` prop to describe the purpose or content of the input. Please end the hint with a full stop `.`,
+  as it forces a pause before any other announcements; this helps screen reader users understand the hint fully.
+- Use the `required` prop to indicate if the field is mandatory.
+- Use the `size` prop to specify the `Textarea` size. This influences the typography settings and the spacing of the component's internal elements.
+- Use the `labelInline` prop to display the label on the same horizontal row as the input.
+- Use the `expandable` prop to allow the height to grow with its content.
+- Use the `maxRows` prop to let the height grow with its content up to the given number of rows. The textarea is never smaller than 3 rows.
+- Use the `resize` prop to enable resizing of the `Textarea`.
+- Use the `characterLimit` prop to display a character counter below the input.
+- Use the `maxWidth` prop to constrain the width of the input. When not set, the width defaults to `100%`.
+
+<Canvas of={TextareaStories.Playground} />
+
+<Controls
+  of={TextareaStories.Playground}
+  include={[
+    "label",
+    "inputHint",
+    "placeholder",
+    "size",
+    "labelInline",
+    "required",
+    "disabled",
+    "readOnly",
+    "expandable",
+    "rows",
+    "maxRows",
+    "minHeight",
+    "resize",
+    "characterLimit",
+    "maxWidth",
+    "inputWidth",
+    "inputIcon",
+    "error",
+    "warning",
+    "validationMessagePositionTop",
+  ]}
+/>
+
 ## Examples
 
-### Default
-
-<Canvas of={TextareaStories.DefaultStory} />
-
-### Disabled
-
-<Canvas of={TextareaStories.DisabledStory} />
-
-### ReadOnly
-
-<Canvas of={TextareaStories.ReadOnlyStory} />
-
-### Expandable
-
-<Canvas of={TextareaStories.ExpandableStory} />
-
-### With characterLimit
-
-If you use the `inputHint` prop to provide the user with a hint before the input, please use a full stop `.` at the end,
-as it forces a pause before any other announcements, this well help screen reader users understand the hint fully.
-
-<Canvas of={TextareaStories.CharacterLimitStory} />
-
-### with characterLimit - with translations
+#### Character Limit Translations
 
 Various translations can be applied to both the visually hidden hint message, and the character
 counter below the input.
 
 These translations have been split up to include a number which represents the current character count which
 is over/under the set `characterLimit`. Please see below how this has been achieved with a French translation.
-Include the formatted number count wherever makes sense for the language you're translating too.
+Include the formatted number count wherever makes sense for the language you're translating to.
 
-<Canvas of={TextareaStories.TranslationsCharacterLimitStory} />
-
-### With custom maxWidth
-
-<Canvas of={TextareaStories.MaxWidthStory} />
-
-### With inputHint
-
-When the `inputHint` prop is passed, please use a full stop `.` at the end. This forces a pause
-before any other announcements, this well help screen reader users understand the hint fully.
-
-<Canvas of={TextareaStories.InputHintStory} />
-
-### Required
-
-You can use the `required` prop to indicate if the field is mandatory.
-
-<Canvas of={TextareaStories.RequiredStory} />
-
-### Size
-Use the `size` prop to specify the `Textarea` size. This influences the typography settings and the spacing of the component's internal elements.
-
-<Canvas of={TextareaStories.SizeStory} />
-
-### Resize
-Use the `resize` prop to enable resizing of the `Textarea`.
-
-<Canvas of={TextareaStories.ResizeStory} />
-
-#### Customer Border Radius
-
-The `borderRadius` prop accepts either a single design token, or an array of them, that will be applied as the CSS `border-radius` property.
-See [MDN docs](https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius) for examples of how this works with multiple values.
-
-<Canvas of={TextareaStories.BorderRadiusStory} />
-
-#### Borderless Textarea
-
-If you want to remove the borders from the component, you can use the `hideBorders` prop. This will still apply the border styling for validations and also the focus styling to the component.
-
-<Canvas of={TextareaStories.BorderlessExample} />
-
-### With labelInline
-
-Use the `labelInline` prop to display the label on the same horizontal row as the input. You can adjust its appearance using the `labelWidth` and
-`labelAlign` props to control the width and text alignment of the label and the `inputWidth` prop to control the width of the input.
-
-<Canvas of={TextareaStories.LabelInlineStory} />
-
-<Canvas of={TextareaStories.LabelAlignStory} />
+<Canvas of={TextareaStories.CharacterLimitWithTranslations} />
 
 ## Validation States
 
@@ -129,7 +97,7 @@ This component supports input validation, see our [Validations](../?path=/docs/d
 
 <ArgTypes of={TextareaStories} />
 
-**Any other supplied props will be provided to the underlying HTML input element**
+**Any other supplied props will be provided to the underlying HTML textarea element**
 
 ## Translation keys
 
