@@ -45,5 +45,11 @@ test("discovers documented public controls for curated and legacy skills", () =>
   assert.equal(controls("skeleton"), "`lines`, `disableAnimation`.");
   assert.match(controls("table"), /`stickyColumn`/);
   assert.doesNotMatch(controls("table"), /`feature`|`currentPage`/);
+  assert.match(controls("data-grid"), /`stickyHeader`/);
+  assert.doesNotMatch(controls("data-grid"), /playgroundPinnedColumns/);
+  assert.doesNotMatch(
+    skill("data-grid"),
+    /filterable|FilterableSelect|@skillHidden/,
+  );
   assert.doesNotMatch(skill("skeleton"), /^### Playground$/m);
 });

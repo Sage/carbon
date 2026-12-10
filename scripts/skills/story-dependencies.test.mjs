@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Project } from "ts-morph";
 import collectStoryDependencies from "./story-dependencies.mjs";
@@ -73,4 +74,21 @@ test("rejects examples exceeding the local declaration limit", () => {
     () => extract(`${declarations.join("\n")} const render = () => item80;`),
     /exceeds 80 local declarations/,
   );
+});
+
+test("the generated Data Grid recipe includes helpers and public action bindings", () => {
+  const markdown = readFileSync(
+    new URL(
+      "../../skills/carbon-react/examples/data-grid/validation-and-error-summary.md",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.match(markdown, /const useInvoiceColumns =/);
+  assert.match(markdown, /const getDescriptionErrors =/);
+  assert.match(
+    markdown,
+    /import \{[^\n]*ActionPopoverItem[^\n]*\} from "carbon-react\/lib\/components\/action-popover";/,
+  );
+  assert.doesNotMatch(markdown, /\.component["']|@storybook/);
 });
