@@ -5,6 +5,10 @@ description: Carbon Textarea component props and usage examples.
 
 # Textarea
 
+## Playground
+
+Documented component controls: `label`, `inputHint`, `placeholder`, `size`, `labelInline`, `required`, `disabled`, `readOnly`, `expandable`, `rows`, `maxRows`, `minHeight`, `resize`, `characterLimit`, `maxWidth`, `inputWidth`, `inputIcon`, `error`, `warning`, `validationMessagePositionTop`.
+
 ## Import
 `import Textarea from "carbon-react/lib/components/textarea";`
 
@@ -650,52 +654,6 @@ function WithExpandableAndRowsRender() {
 
 ```tsx
 () => <ControlledTextarea label="Textarea" autoFocus />
-```
-
-
-### Playground
-
-**Args**
-
-```tsx
-{
-    label: "Textarea",
-    inputHint: "Hint text (optional).",
-    placeholder: "",
-    size: "medium",
-    labelInline: false,
-    required: false,
-    disabled: false,
-    readOnly: false,
-    expandable: false,
-    resize: "none",
-    characterLimit: undefined,
-    rows: undefined,
-    maxRows: undefined,
-    minHeight: undefined,
-    maxWidth: undefined,
-    inputWidth: undefined,
-    error: undefined,
-    warning: undefined,
-    validationMessagePositionTop: true,
-    inputIcon: undefined,
-  }
-```
-
-**Render**
-
-```tsx
-({ ...args }) => {
-    const [value, setValue] = useState("");
-
-    return (
-      <Textarea
-        {...args}
-        value={value}
-        onChange={({ target }) => setValue(target.value)}
-      />
-    );
-  }
 ```
 
 

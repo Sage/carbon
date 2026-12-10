@@ -5,6 +5,10 @@ description: Carbon Tabs component props and usage examples.
 
 # Tabs
 
+## Playground
+
+Documented component controls: `size`, `selectedTabId`.
+
 ## Import
 `import { Tabs } from "carbon-react/lib/components/tabs";`
 
@@ -48,70 +52,6 @@ description: Carbon Tabs component props and usage examples.
 | variant | "default" \| "alternate" \| undefined | No | default \| alternate | Yes | Support for alternate styling variants on tab titles has been removed. | Adds an alternate styling variant to the tab titles. |  |
 
 ## Examples
-### Playground
-
-**Args**
-
-```tsx
-{
-    orientation: "horizontal",
-    size: "medium",
-    selectedTabId: playgroundTabIds[0],
-    tabLabel: "",
-    tabCount: 3,
-    tabSubtext: "",
-    tabLeftSlot: false,
-    tabRightSlot: false,
-    tabValidation: "none",
-  }
-```
-
-**Render**
-
-```tsx
-({
-    tabLabel,
-    tabCount,
-    tabSubtext,
-    tabLeftSlot,
-    tabRightSlot,
-    tabValidation,
-    ...tabsArgs
-  }) => {
-    const tabIds = playgroundTabIds.slice(0, tabCount);
-
-    return (
-      <Tabs key={tabsArgs.selectedTabId} {...tabsArgs}>
-        <TabList ariaLabel="Playground Tabs">
-          {tabIds.map((id, index) => (
-            <Tab
-              key={id}
-              id={id}
-              controls={`tab-panel-${index + 1}--playground`}
-              label={tabLabel || `Tab ${index + 1}`}
-              subtext={tabSubtext || undefined}
-              leftSlot={tabLeftSlot ? <Icon type="home" /> : undefined}
-              rightSlot={tabRightSlot ? <Pill>Label</Pill> : undefined}
-              error={index === 0 && tabValidation === "error"}
-              warning={index === 0 && tabValidation === "warning"}
-            />
-          ))}
-        </TabList>
-        {tabIds.map((id, index) => (
-          <TabPanel
-            key={id}
-            id={`tab-panel-${index + 1}--playground`}
-            tabId={id}
-          >
-            <Typography m={2}>{`Content ${index + 1}`}</Typography>
-          </TabPanel>
-        ))}
-      </Tabs>
-    );
-  }
-```
-
-
 ### WithErrorAndWarningInForm
 
 **Render**

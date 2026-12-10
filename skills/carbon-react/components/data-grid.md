@@ -31,6 +31,10 @@ An accessible, editable grid for navigating and updating structured tabular data
 - Give custom controls rendered in action cells accessible names and appropriate keyboard behaviour.
 - Keep application-level calculations, error-summary layout and row-operation business rules outside DataGrid.
 
+## Playground
+
+Documented component controls: `enableTabNavigation`, `stickyHeader`, `maxHeight`, `maxWidth`, `disableVirtualization`, `rowOverscan`.
+
 ## Import
 `import { DataGrid } from "carbon-react/lib/components/__experimental__/data-grid";`
 

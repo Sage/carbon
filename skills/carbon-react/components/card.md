@@ -5,6 +5,10 @@ description: Carbon Card component props and usage examples.
 
 # Card
 
+## Playground
+
+Documented component controls: `spacing`, `roundness`, `width`, `height`.
+
 ## Import
 `import Card from "carbon-react/lib/components/card";`
 
@@ -465,67 +469,6 @@ description: Carbon Card component props and usage examples.
       </CardRow>
     </Card>
   )
-```
-
-
-### Playground
-
-**Args**
-
-```tsx
-{
-    spacing: "medium",
-    roundness: "moderate",
-    width: undefined,
-    height: undefined,
-    draggable: false,
-  }
-```
-
-**Render**
-
-```tsx
-(args) => {
-    return (
-      <Card
-        {...args}
-        rightChildren={
-          args.draggable ? (
-            <ActionPopover m={0} rightAlignMenu>
-              <ActionPopoverItem onClick={() => {}}>Move up</ActionPopoverItem>
-              <ActionPopoverItem onClick={() => {}}>
-                Move down
-              </ActionPopoverItem>
-              <ActionPopoverDivider />
-              <ActionPopoverItem onClick={() => {}}>Delete</ActionPopoverItem>
-              <ActionPopoverItem onClick={() => {}}>Edit</ActionPopoverItem>
-            </ActionPopover>
-          ) : undefined
-        }
-      >
-        <Box display="flex">
-          <Box flexGrow={1}>
-            <Typography variant="h1">Heading</Typography>
-            <Typography m={0}>Additional text</Typography>
-          </Box>
-          <Box flexGrow={1} display="flex" justifyContent="flex-end">
-            <Icon type="image" />
-          </Box>
-        </Box>
-        <Box display="flex" pt="24px" pb="24px">
-          <Box flexGrow={1}>
-            <Typography m={0} weight="medium" textAlign="center">
-              Body text
-            </Typography>
-            <Typography variant="h2" textAlign="center">
-              More text
-            </Typography>
-            <Typography textAlign="center">Even more text</Typography>
-          </Box>
-        </Box>
-      </Card>
-    );
-  }
 ```
 
 

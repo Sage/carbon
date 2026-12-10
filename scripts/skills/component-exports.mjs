@@ -7,7 +7,7 @@
  * @param {string} exportName
  * @returns {boolean}
  */
-export function sourceFileHasRuntimeExport(sourceFile, exportName) {
+export default function sourceFileHasRuntimeExport(sourceFile, exportName) {
   const declarations =
     sourceFile.getExportedDeclarations().get(exportName) ?? [];
 

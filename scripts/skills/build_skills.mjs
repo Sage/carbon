@@ -4,8 +4,8 @@ import fs from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import fg from "fast-glob";
-import { JSDoc, Project, SyntaxKind } from "ts-morph";
-import { sourceFileHasRuntimeExport } from "./component-exports.mjs";
+import { JSDoc, Node, Project, SyntaxKind, ts } from "ts-morph";
+import sourceFileHasRuntimeExport from "./component-exports.mjs";
 import { loadComponentMetadata, toKebabCase } from "./component-metadata.mjs";
 import {
   findDeprecatedImport,
@@ -17,7 +17,14 @@ import {
   extractDefaultsFromExport,
   getLiteralUnionValues,
 } from "./prop-extraction.mjs";
-import { extractRelatedTypeDeclarations } from "./related-types.mjs";
+import extractRelatedTypeDeclarations from "./related-types.mjs";
+import extractDocumentedControls from "./playground-controls.mjs";
+import {
+  findDeprecatedSkillPropertyUses,
+  findHiddenSkillPropertyUses,
+  isHiddenFromSkills,
+} from "./skill-visibility.mjs";
+import collectStoryDependencies from "./story-dependencies.mjs";
 
 /**
  * @typedef {Object} ComponentCandidate
@@ -71,6 +78,10 @@ import { extractRelatedTypeDeclarations } from "./related-types.mjs";
  * @property {string | null} importsText
  * @property {"csf" | "mdx"} kind
  * @property {string} [source]
+ * @property {import("ts-morph").Node[]} [roots]
+ * @property {string[]} [dependencies]
+ * @property {boolean} [publicImportsResolved]
+ * @property {string[]} [documentedControls]
  */
 
 /**
@@ -93,6 +104,8 @@ const componentsOutDir = path.join(skillsRoot, "components");
 const examplesOutDir = path.join(skillsRoot, "examples");
 const referencesDir = path.join(skillsRoot, "references", "docs");
 const componentMetadataDir = path.join(repoRoot, "docs", "component-metadata");
+/** @type {Project | undefined} */
+let exampleProject;
 
 /** @type {string[]} */
 const docsReferenceFiles = [
@@ -366,15 +379,6 @@ const lineEndingPreferences = !checkMode
     ])
   : new Map();
 
-if (!checkMode) {
-  await fs.rm(componentsOutDir, { recursive: true, force: true });
-  await fs.rm(examplesOutDir, { recursive: true, force: true });
-  await fs.rm(referencesDir, { recursive: true, force: true });
-  await fs.mkdir(componentsOutDir, { recursive: true });
-  await fs.mkdir(skillsRoot, { recursive: true });
-  await fs.mkdir(referencesDir, { recursive: true });
-}
-
 const skillRootContent = renderSkillRootContent();
 wouldWrite.push({
   path: path.join(skillsRoot, "SKILL.md"),
@@ -474,6 +478,9 @@ if (checkMode) {
     `Check passed: ${componentData.length} component skill files are up to date.`,
   );
 } else {
+  await fs.rm(componentsOutDir, { recursive: true, force: true });
+  await fs.rm(examplesOutDir, { recursive: true, force: true });
+  await fs.rm(referencesDir, { recursive: true, force: true });
   for (const { path: filePath, content } of wouldWrite) {
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     const contentToWrite = await applyExistingLineEndingPreference(
@@ -927,7 +934,7 @@ function shouldExcludePropSymbol(symbol) {
   // This avoids removing public props that share a symbol across legacy and internal types.
   return declarations.every((declaration) => {
     const jsDocs = getJsDocsFromNode(declaration);
-    return hasExcludedVisibilityTag(jsDocs);
+    return isHiddenFromSkills(declaration) || hasExcludedVisibilityTag(jsDocs);
   });
 }
 
@@ -1093,6 +1100,13 @@ async function extractStoryData(projectInstance, rootDir) {
     storyMap.set(componentName, existing);
   }
 
+  const storiesBySource = new Map();
+  for (const stories of storyMap.values()) {
+    for (const story of stories) {
+      storiesBySource.set(`${story.source}:${story.exportName}`, story);
+    }
+  }
+
   for (const filePath of mdxFiles) {
     if (!filePath.replace(/\\/g, "/").includes("/src/components/")) {
       continue;
@@ -1102,6 +1116,17 @@ async function extractStoryData(projectInstance, rootDir) {
       continue;
     }
     const content = await fs.readFile(filePath, "utf8");
+    for (const { module, story, names } of extractDocumentedControls(content)) {
+      const storyPath = resolveModulePathFrom(filePath, module);
+      if (!storyPath) continue;
+      const entry = storiesBySource.get(
+        `${path.relative(rootDir, storyPath)}:${story}`,
+      );
+      if (entry)
+        entry.documentedControls = [
+          ...new Set([...(entry.documentedControls ?? []), ...names]),
+        ];
+    }
     const examples = extractMdxExamples(content.replace(/\r\n/g, "\n"));
     if (!examples.length) {
       continue;
@@ -1195,7 +1220,7 @@ function extractStoryExports(sourceFile) {
       propertyName === "args" &&
       right.isKind(SyntaxKind.ObjectLiteralExpression)
     ) {
-      storyArgsOverrides.set(targetName, right.getText());
+      storyArgsOverrides.set(targetName, right);
     }
   }
 
@@ -1210,9 +1235,13 @@ function extractStoryExports(sourceFile) {
         stories.push({
           exportName,
           name: storyNameOverrides.get(exportName) ?? exportName,
-          argsText: storyArgsOverrides.get(exportName) ?? null,
+          argsText: storyArgsOverrides.get(exportName)?.getText() ?? null,
           renderText,
           importsText: extractRelevantImports(sourceFile, [renderText]),
+          roots: [
+            declaration,
+            ...[storyArgsOverrides.get(exportName)].filter(Boolean),
+          ],
           kind: "csf",
         });
         continue;
@@ -1233,7 +1262,7 @@ function extractStoryExports(sourceFile) {
         const renderProperty = initializer.getProperty("render");
         const argsText = argsProperty?.isKind(SyntaxKind.PropertyAssignment)
           ? (argsProperty.getInitializer()?.getText() ?? null)
-          : (storyArgsOverrides.get(exportName) ?? null);
+          : (storyArgsOverrides.get(exportName)?.getText() ?? null);
         const renderText = renderProperty?.isKind(SyntaxKind.PropertyAssignment)
           ? (renderProperty.getInitializer()?.getText() ?? null)
           : null;
@@ -1247,6 +1276,14 @@ function extractStoryExports(sourceFile) {
             argsText,
             renderText,
           ]),
+          roots: [
+            renderProperty
+              ?.asKind(SyntaxKind.PropertyAssignment)
+              ?.getInitializer(),
+            argsProperty
+              ?.asKind(SyntaxKind.PropertyAssignment)
+              ?.getInitializer() ?? storyArgsOverrides.get(exportName),
+          ].filter((node) => node !== undefined),
           kind: "csf",
         });
         continue;
@@ -1261,9 +1298,13 @@ function extractStoryExports(sourceFile) {
         stories.push({
           exportName,
           name: storyNameOverrides.get(exportName) ?? exportName,
-          argsText: storyArgsOverrides.get(exportName) ?? null,
+          argsText: storyArgsOverrides.get(exportName)?.getText() ?? null,
           renderText,
           importsText: extractRelevantImports(sourceFile, [renderText]),
+          roots: [
+            initializer,
+            ...[storyArgsOverrides.get(exportName)].filter(Boolean),
+          ],
           kind: "csf",
         });
       }
@@ -1506,7 +1547,7 @@ function renderSkillRootContent() {
         `- \`${fileName}\`: ${docsByUse.get(path.basename(fileName)) ?? "related guidance"}.`,
     )
     .join("\n");
-  return `---\nname: carbon-react\ndescription: Use for Carbon React selection and implementation, including imports, props, defaults, deprecations, examples, and guidance.\n---\n\n# Carbon Component Catalog\n\nUse \`index.md\` to select a component, then open its file and only the relevant linked examples.\n\nComponent files combine authored selection guidance with source-derived API details. Curated components link to selected examples and omit playgrounds; others retain generated Storybook examples.\n\nLoad references only when needed:\n\n${docsList}\n\nBefore finishing, confirm that imports and props match the component file and that deprecated APIs are either avoided or handled using the migration guidance.\n`;
+  return `---\nname: carbon-react\ndescription: Use for Carbon React selection and implementation, including imports, props, defaults, deprecations, examples, and guidance.\n---\n\n# Carbon Component Catalog\n\n## Check the installed version\n\nBefore choosing imports, props or examples, check the installed version in the workspace that owns the change, for example with \`npm ls carbon-react --depth=0\`. If dependencies are unavailable, look for the resolved version in that workspace's lockfile. A version range in \`package.json\` is not evidence of an exact installed version.\n\nUse the skill from the matching Carbon release tag where available. If the skill came from an unpinned checkout or a different release, use the installed package's public exports and types, or documentation and skills from the matching release tag, to verify the API. If you cannot verify the version or an API, say so before relying on it.\n\nUse \`index.md\` to select a component, then open its file and only the relevant linked examples.\n\nComponent files combine authored selection guidance with source-derived API details. Curated components link to selected examples; others retain generated Storybook examples.\n\nLoad references only when needed:\n\n${docsList}\n\nBefore finishing, confirm that imports and props match the installed package and that deprecated APIs are either avoided or handled using the migration guidance.\n`;
 }
 
 /**
@@ -1766,6 +1807,30 @@ function renderComponentMarkdown(
     renderTextList(lines, "Pitfalls", metadata.pitfalls ?? []);
   }
 
+  const playgroundName = metadata?.playground?.story ?? "Playground";
+  const playground = stories.find(
+    (story) =>
+      story.exportName === playgroundName && story.documentedControls?.length,
+  );
+  const publicProps = new Set(
+    component.props.filter((prop) => !prop.deprecated).map((prop) => prop.name),
+  );
+  const controls =
+    playground?.documentedControls?.filter((name) => publicProps.has(name)) ??
+    [];
+  const highlights = metadata?.playground?.highlights ?? [];
+  if (controls.length || highlights.length) {
+    lines.push("## Playground", "");
+    if (controls.length) {
+      lines.push(
+        `Documented component controls: ${controls.map((name) => `\`${name}\``).join(", ")}.`,
+        "",
+      );
+    }
+    if (highlights.length)
+      lines.push(...highlights.map((item) => `- ${item}`), "");
+  }
+
   const importPath = `${packageName}/${buildOutputFolder}/${component.moduleSpecifier.replace("./", "")}`;
   const importStatement =
     component.importStyle === "default"
@@ -1877,10 +1942,12 @@ function renderComponentMarkdown(
         );
       }
     }
-  } else if (!stories.length) {
+  } else if (!stories.some((story) => !isDocumentedPlayground(story))) {
     lines.push("No Storybook examples found.");
   } else {
-    for (const story of stories) {
+    for (const story of stories.filter(
+      (entry) => !isDocumentedPlayground(entry),
+    )) {
       lines.push(`### ${story.name}`);
       lines.push("");
       if (story.argsText) {
@@ -1910,6 +1977,13 @@ function renderComponentMarkdown(
   return lines.join("\n");
 }
 
+/** @param {StoryEntry} story */
+function isDocumentedPlayground(story) {
+  return (
+    story.exportName === "Playground" && !!story.documentedControls?.length
+  );
+}
+
 /**
  * @param {string[]} lines
  * @param {string} heading
@@ -1937,7 +2011,7 @@ function renderExampleMarkdown(component, story) {
     );
   }
 
-  const imports = rewriteExampleImports(story.importsText, story.source);
+  const imports = getExampleImports(story);
   const exampleName = `${component.name}${story.exportName}Example`;
   let render = normalizeCodeIndentation(story.renderText.trim());
 
@@ -1949,19 +2023,182 @@ function renderExampleMarkdown(component, story) {
     render = render.replace(
       argsFunctionPattern,
       (_, asyncKeyword = "") =>
-        `${asyncKeyword}() => {\n  const args = ${argsText.replace(/\n/g, "\n  ")};`,
+        `${asyncKeyword}() => {\n  const args = ${argsText.replace(/\n/g, "\n  ")} as const;`,
     );
-  } else if (story.argsText && /\bargs\b/.test(render)) {
+  } else if (
+    story.roots?.[0] &&
+    Node.isFunctionLikeDeclaration(story.roots[0]) &&
+    story.roots[0].getParameters().length
+  ) {
     throw new Error(
-      `Curated story ${component.name}.${story.exportName} uses args in a form the skill generator cannot safely resolve`,
+      `Curated story ${component.name}.${story.exportName} has render parameters the skill generator cannot supply. Use a self-contained render or a block-bodied arrow function with an args parameter and a literal story args object.`,
     );
   }
 
-  const code = [imports, `export const ${exampleName} = ${render};`]
+  const definition = /^function\s/.test(render)
+    ? `export ${render}`
+    : `export const ${exampleName} = ${render};`;
+  const code = [imports, ...(story.dependencies ?? []), definition]
     .filter(Boolean)
     .join("\n\n");
 
+  validateExampleTypes(component, story, code);
   return `# ${component.name}: ${story.name}\n\n\`\`\`tsx\n${code}\n\`\`\`\n`;
+}
+
+/** @param {ComponentData} component @param {StoryEntry} story @param {string} code */
+function validateExampleTypes(component, story, code) {
+  exampleProject ??= new Project({
+    tsConfigFilePath: path.join(repoRoot, "tsconfig.json"),
+    skipAddingFilesFromTsConfig: true,
+    compilerOptions: {
+      baseUrl: undefined,
+      paths: {
+        "carbon-react": [path.join(repoRoot, "src/index.ts")],
+        "carbon-react/lib/*": [path.join(repoRoot, "src/*")],
+      },
+      noUnusedLocals: false,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  });
+  const file = exampleProject.createSourceFile(
+    path.join(repoRoot, "skills", `${component.name}-${story.exportName}.tsx`),
+    code,
+  );
+  const diagnostics = file.getPreEmitDiagnostics();
+  if (diagnostics.length) {
+    throw new Error(
+      `Curated story ${component.name}.${story.exportName} does not type-check:\n${exampleProject.formatDiagnosticsWithColorAndContext(diagnostics)}`,
+    );
+  }
+  const hiddenUses = findHiddenSkillPropertyUses(file);
+  if (hiddenUses.length) {
+    const details = hiddenUses
+      .map(({ name, line }) => `${name} (example line ${line})`)
+      .join(", ");
+    throw new Error(
+      `Curated story ${component.name}.${story.exportName} uses @skillHidden properties: ${details}. Remove these from the example or select a different story.`,
+    );
+  }
+  const deprecatedUses = findDeprecatedSkillPropertyUses(file, (reason, type) =>
+    extractDeprecatedLiteralValues(reason, null, type),
+  );
+  if (deprecatedUses.length) {
+    const details = deprecatedUses
+      .map(({ name, line }) => `${name} (example line ${line})`)
+      .join(", ");
+    throw new Error(
+      `Curated story ${component.name}.${story.exportName} uses deprecated props or values: ${details}. Use the documented replacement or select a different story.`,
+    );
+  }
+}
+
+/** @param {StoryEntry} story */
+function getExampleImports(story) {
+  return story.publicImportsResolved
+    ? (story.importsText ?? "")
+    : rewriteExampleImports(story.importsText, story.source);
+}
+
+/**
+ * Find the same declaration at a public component entry point, including
+ * implementation default exports exposed publicly under a named binding.
+ * @param {import("ts-morph").Node[]} bindings
+ */
+function resolveStoryImports(bindings) {
+  const groups = new Map();
+  const componentsRoot = path.join(repoRoot, "src", "components");
+  for (const binding of bindings) {
+    const declaration = binding.getFirstAncestorByKindOrThrow(
+      SyntaxKind.ImportDeclaration,
+    );
+    const specifier = declaration.getModuleSpecifierValue();
+    const isNamespace = Node.isNamespaceImport(binding);
+    const named = binding.asKind(SyntaxKind.ImportSpecifier);
+    const local = (
+      named?.getAliasNode() ??
+      named?.getNameNode() ??
+      (Node.isNamespaceImport(binding)
+        ? binding.getNameNode()
+        : declaration.getDefaultImport())
+    )?.getText();
+    let exported = named?.getName() ?? (isNamespace ? "*" : "default");
+    let publicPath = specifier;
+    if (specifier.startsWith(".")) {
+      const target = declaration.getModuleSpecifierSourceFile();
+      const relative =
+        target && path.relative(componentsRoot, target.getFilePath());
+      const sourceDeclarations = target
+        ?.getExportedDeclarations()
+        .get(exported);
+      if (
+        !relative ||
+        relative.startsWith("..") ||
+        !sourceDeclarations?.length
+      ) {
+        throw new Error(
+          `No public Carbon export for ${local} from ${specifier}`,
+        );
+      }
+      const parts = relative.split(path.sep);
+      const componentLength = parts[0] === "__experimental__" ? 2 : 1;
+      const entryLength =
+        parts[componentLength] === "__next__"
+          ? componentLength + 1
+          : componentLength;
+      const entry = parts.slice(0, entryLength).join("/");
+      const entryPath = resolveModulePathFrom(
+        indexFilePath,
+        `./components/${entry}`,
+      );
+      const exports =
+        entryPath &&
+        project.getSourceFile(entryPath)?.getExportedDeclarations();
+      const matches =
+        exports &&
+        [...exports].filter(([, declarations]) =>
+          declarations.some((node) => sourceDeclarations.includes(node)),
+        );
+      const match =
+        matches && (matches.find(([name]) => name === exported) ?? matches[0]);
+      if (!match)
+        throw new Error(
+          `No public Carbon export for ${local} from ${specifier}`,
+        );
+      [exported] = match;
+      publicPath = `${packageName}/${buildOutputFolder}/components/${entry}`;
+    } else if (specifier.startsWith(`${packageName}/lib/components/`)) {
+      const entry = specifier.slice(`${packageName}/lib/components/`.length);
+      if (!/^(?:__experimental__\/)?[a-z0-9-]+(?:\/__next__)?$/.test(entry)) {
+        throw new Error(
+          `Expected a public Carbon entry point for ${local} from ${specifier}`,
+        );
+      }
+    } else if (specifier !== "react" && specifier !== packageName) {
+      throw new Error(`Unsupported consumer import ${specifier} (${local})`);
+    }
+    const typeOnly = declaration.isTypeOnly();
+    const key = JSON.stringify([publicPath, typeOnly]);
+    const group = groups.get(key) ?? {
+      publicPath,
+      typeOnly,
+      direct: [],
+      named: [],
+    };
+    if (exported === "default" || isNamespace)
+      group.direct.push(isNamespace ? `* as ${local}` : local);
+    else
+      group.named.push(
+        `${named?.isTypeOnly() && !typeOnly ? "type " : ""}${exported}${exported === local ? "" : ` as ${local}`}`,
+      );
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .map(
+      ({ publicPath, typeOnly, direct, named }) =>
+        `import ${typeOnly ? "type " : ""}${[...direct, ...(named.length ? [`{ ${named.join(", ")} }`] : [])].join(", ")} from ${JSON.stringify(publicPath)};`,
+    )
+    .join("\n");
 }
 
 /**
@@ -2086,7 +2323,19 @@ function validateMetadataReferences(
     }
 
     const stories = storiesByComponent.get(metadata.component) ?? [];
-    const component = componentsByName.get(metadata.component);
+    if (
+      metadata.playground &&
+      !stories.some(
+        (story) =>
+          story.kind === "csf" &&
+          story.exportName === (metadata.playground?.story ?? "Playground") &&
+          story.renderText,
+      )
+    ) {
+      throw new Error(
+        `Component metadata for ${metadata.component} references missing Playground story ${metadata.playground.story ?? "Playground"}`,
+      );
+    }
     for (const example of metadata.examples ?? []) {
       if (/playground/i.test(example.story)) {
         throw new Error(
@@ -2106,7 +2355,19 @@ function validateMetadataReferences(
           `Curated story ${metadata.component}.${example.story} has no render function`,
         );
       }
-      const imports = rewriteExampleImports(story.importsText, story.source);
+      if (story.roots?.length) {
+        try {
+          const extracted = collectStoryDependencies(story.roots);
+          story.dependencies = extracted.declarations;
+          story.importsText = resolveStoryImports(extracted.imports);
+          story.publicImportsResolved = true;
+        } catch (error) {
+          throw new Error(
+            `Curated story ${metadata.component}.${example.story}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+      const imports = getExampleImports(story);
       if (hasStorybookImport(imports)) {
         throw new Error(
           `Curated story ${metadata.component}.${example.story} imports Storybook-only code that is unavailable to consumers`,
@@ -2136,40 +2397,8 @@ function validateMetadataReferences(
           `Curated story ${metadata.component}.${example.story} imports deprecated component ${deprecatedDependency.name}`,
         );
       }
-      const storyCode = [story.argsText, story.renderText]
-        .filter(Boolean)
-        .join("\n");
-      const deprecatedProp = component?.props.find((prop) =>
-        storyUsesDeprecatedProp(storyCode, prop),
-      );
-      if (deprecatedProp) {
-        throw new Error(
-          `Curated story ${metadata.component}.${example.story} uses deprecated prop ${deprecatedProp.name}`,
-        );
-      }
     }
   }
-}
-
-/**
- * @param {string} code
- * @param {PropInfo} prop
- */
-function storyUsesDeprecatedProp(code, prop) {
-  const propName = prop.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (prop.deprecated) {
-    return new RegExp(`\\b${propName}\\s*(?:=|:)`).test(code);
-  }
-  return prop.deprecatedValues.some((value) => {
-    const escapedValue = String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const literal =
-      typeof value === "string"
-        ? `["']${escapedValue}["']`
-        : `\\b${escapedValue}\\b`;
-    return new RegExp(
-      `\\b${propName}\\s*(?:=|:)\\s*(?:\\{\\s*)?${literal}(?:\\s*\\})?`,
-    ).test(code);
-  });
 }
 
 /**
