@@ -1,3 +1,68 @@
+## [164.7.0](https://github.com/Sage/carbon/compare/v164.6.0...v164.7.0) (2026-12-09)
+
+### Features
+
+* **textarea:** update styles and deprecate unsupported props ([c6e2278](https://github.com/Sage/carbon/commit/c6e2278c185c105170ca0a7e51e7c09e0295c36a))
+
+## [164.6.0](https://github.com/Sage/carbon/compare/v164.5.2...v164.6.0) (2026-12-09)
+
+### Features
+
+* **button-toggle:** add animations to component ([557d34a](https://github.com/Sage/carbon/commit/557d34a01ae2482a991db2ad62c5d6d7da27958f))
+
+## [164.5.2](https://github.com/Sage/carbon/compare/v164.5.1...v164.5.2) (2026-12-09)
+
+### Bug Fixes
+
+* **hint-text:** render hint as a div to allow block-level content ([c0ff527](https://github.com/Sage/carbon/commit/c0ff5278d44be0f8b56afdf5efee6c0012d2cc1b))
+
+## [164.5.1](https://github.com/Sage/carbon/compare/v164.5.0...v164.5.1) (2026-12-08)
+
+### Bug Fixes
+
+* preserve ref forwarding across React versions ([ca31e0b](https://github.com/Sage/carbon/commit/ca31e0bf5df7126245fbc9c5bd5a8453ac3c23bb))
+
+## [164.5.0](https://github.com/Sage/carbon/compare/v164.4.0...v164.5.0) (2026-12-04)
+
+### Features
+
+* **draggable:** align component with fusion designs ([94e19e2](https://github.com/Sage/carbon/commit/94e19e27aa389ea970d57edeeeccd877ebde5af7))
+
+## [164.4.0](https://github.com/Sage/carbon/compare/v164.3.1...v164.4.0) (2026-12-04)
+
+### Features
+
+* **data-grid:** create data-grid component ([5d56b2b](https://github.com/Sage/carbon/commit/5d56b2bfbcda0b0087c6a8119d2c4fb29d352f4d))
+
+## [164.3.1](https://github.com/Sage/carbon/compare/v164.3.0...v164.3.1) (2026-12-03)
+
+### Bug Fixes
+
+* **menu-fullscreen:** preserve child keys ([d6a83cb](https://github.com/Sage/carbon/commit/d6a83cbc7f9e926d5539738ffec12b1f7dc53308))
+* **modal:** preserve ref registration through styled wrappers ([777ffa7](https://github.com/Sage/carbon/commit/777ffa7cc20aee45ba724bdf695331033ac73079))
+* **popover-container:** preserve parent modal when Escape dismisses a popover ([8221086](https://github.com/Sage/carbon/commit/82210868d803de61affd6713f5cf8b55c118661b))
+* **popover-menu:** preserve submenu focus during deferred initialisation ([3660905](https://github.com/Sage/carbon/commit/36609051b9af67c13fd958d190ab7b728b6f621d))
+* publish transition-group types with Carbon declarations ([c0b7e82](https://github.com/Sage/carbon/commit/c0b7e823a0dbd352c06cce08eaffc20489a7dfb9))
+* **toast:** cancel pending dismissal on unmount ([aad2b23](https://github.com/Sage/carbon/commit/aad2b23636f9b14a039504e252c178f831799781))
+
+## [164.3.0](https://github.com/Sage/carbon/compare/v164.2.1...v164.3.0) (2026-12-03)
+
+### Features
+
+* **tabs:** add subtext prop and update styles ([456d9c5](https://github.com/Sage/carbon/commit/456d9c57c04a8f49cd81ec5703963c0e81eed246))
+
+## [164.2.1](https://github.com/Sage/carbon/compare/v164.2.0...v164.2.1) (2026-12-03)
+
+### Bug Fixes
+
+* update Day Picker declarations ([9d638cd](https://github.com/Sage/carbon/commit/9d638cd0de71e3ae5b19e82bd0f2fe3ffbe4b2c7))
+
+## [164.2.0](https://github.com/Sage/carbon/compare/v164.1.2...v164.2.0) (2026-12-03)
+
+### Features
+
+* **accordion:** support custom buttons in simple accordion ([50308f8](https://github.com/Sage/carbon/commit/50308f8956ae5cfb56049656efc095288347c1dc))
+
 ## [164.1.2](https://github.com/Sage/carbon/compare/v164.1.1...v164.1.2) (2026-12-02)
 
 ### Bug Fixes

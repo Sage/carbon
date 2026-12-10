@@ -5,8 +5,10 @@ import React, {
   useLayoutEffect,
   useRef,
   useMemo,
+  useContext,
 } from "react";
-import { flip, offset, size } from "@floating-ui/dom";
+import { flip, offset, size } from "@floating-ui/react-dom";
+import SelectPortalContext from "../select-portal.context";
 import {
   useVirtualizer,
   defaultRangeExtractor,
@@ -148,6 +150,7 @@ const SelectList = React.forwardRef(
     listContainerRef: React.ForwardedRef<HTMLDivElement>,
   ) => {
     const [currentOptionsListIndex, setCurrentOptionsListIndex] = useState(-1);
+    const { renderInPortal } = useContext(SelectPortalContext);
     const currentOptionsListIndexRef = useRef(-1);
     const [scrollbarWidth, setScrollbarWidth] = useState(0);
     const lastFilter = useRef("");
@@ -180,7 +183,11 @@ const SelectList = React.forwardRef(
         .length,
       getScrollElement: () =>
         isOpen
-          ? (listContainerRef as React.RefObject<HTMLDivElement>).current
+          ? (
+              listContainerRef as Readonly<
+                React.RefObject<HTMLDivElement | null>
+              >
+            ).current
           : null,
       estimateSize: () => 40, // value doesn't really seem to matter since we're dynamically measuring, but 40px is the height of a single-line option
       overscan,
@@ -566,8 +573,9 @@ const SelectList = React.forwardRef(
     });
 
     useEffect(() => {
-      const listElement = (listContainerRef as React.RefObject<HTMLDivElement>)
-        .current;
+      const listElement = (
+        listContainerRef as Readonly<React.RefObject<HTMLDivElement | null>>
+      ).current;
 
       const handleListScroll = debounce((event: Event) => {
         const element = event.target as HTMLElement;
@@ -734,7 +742,7 @@ const SelectList = React.forwardRef(
       >
         <Popover
           placement={listPlacement}
-          disablePortal
+          disablePortal={!renderInPortal}
           reference={anchorElement || null}
           middleware={popoverMiddleware}
           isOpen={isOpen}

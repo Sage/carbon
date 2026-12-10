@@ -9,6 +9,7 @@ import {
 import useResizeObserver from "../../hooks/__internal__/useResizeObserver";
 import { Accordion } from ".";
 import AccordionGroup from "./accordion-group/accordion-group.component";
+
 import Logger from "../../__internal__/utils/logger";
 import useMediaQuery from "../../hooks/useMediaQuery";
 
@@ -162,6 +163,54 @@ describe("Accordion", () => {
       expect.objectContaining({ target: header }),
       true,
     );
+  });
+
+  it("renders a custom button when `renderButton` is provided to the simple variant", async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <Accordion
+        title="Title"
+        variant="simple"
+        onChange={onChange}
+        renderButton={(buttonProps) => (
+          <button {...buttonProps} data-role="custom-button" />
+        )}
+      />,
+    );
+
+    const button = screen.getByTestId("custom-button");
+
+    expect(button).toBeVisible();
+    expect(button).toHaveTextContent("Title");
+
+    await user.click(button);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ target: button }),
+      true,
+    );
+  });
+
+  it("does not submit a form when a custom button is clicked", async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn();
+
+    render(
+      <form onSubmit={onSubmit}>
+        <Accordion
+          title="Title"
+          variant="simple"
+          renderButton={(buttonProps) => <button {...buttonProps} />}
+        />
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Title" }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -547,4 +596,150 @@ describe("AccordionGroup", () => {
     loggerSpy.mockRestore();
     loggerSpy.mockClear();
   });
+});
+
+test("AccordionGroup preserves callback cleanup refs and keyboard navigation", async () => {
+  const user = userEvent.setup();
+  const cleanupRef = jest.fn();
+  const firstRef = jest.fn<() => void, [HTMLDivElement | null]>(
+    () => cleanupRef,
+  );
+  const secondRef = React.createRef<HTMLDivElement>();
+  const { unmount } = render(
+    <AccordionGroup>
+      <Accordion title="First" ref={firstRef}>
+        First content
+      </Accordion>
+      <Accordion title="Second" ref={secondRef}>
+        Second content
+      </Accordion>
+    </AccordionGroup>,
+  );
+
+  const first = screen.getByRole("button", { name: "First" });
+  expect(firstRef).toHaveBeenCalledWith(first);
+  await user.click(first);
+  await user.keyboard("{ArrowDown}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+
+  unmount();
+  expect(cleanupRef).toHaveBeenCalledTimes(1);
+  expect(firstRef).not.toHaveBeenCalledWith(null);
+  expect(secondRef.current).toBeNull();
+});
+
+test.each([false, true])(
+  "AccordionGroup retains refs on a parent rerender (strict=%s)",
+  (strict) => {
+    const dispose = jest.fn();
+    const callback = jest.fn(() => dispose);
+    const legacyCallback = jest.fn<void, [HTMLDivElement | null]>();
+    const Example = ({ count = 0 }) => (
+      <>
+        <div data-role="parent-count">{count}</div>
+        <AccordionGroup>
+          <Accordion key="first" title="First" ref={callback}>
+            First content
+          </Accordion>
+          <Accordion key="second" title="Second" ref={legacyCallback}>
+            Second content
+          </Accordion>
+        </AccordionGroup>
+      </>
+    );
+    const renderExample = (count: number) =>
+      strict ? (
+        <React.StrictMode>
+          <Example count={count} />
+        </React.StrictMode>
+      ) : (
+        <Example count={count} />
+      );
+    const view = render(renderExample(0));
+    const first = screen.getByRole("button", { name: "First" });
+    act(() => first.focus());
+    const attachments = callback.mock.calls.length;
+    const disposals = dispose.mock.calls.length;
+    const legacyCalls = legacyCallback.mock.calls.length;
+
+    view.rerender(renderExample(1));
+
+    expect(screen.getByTestId("parent-count")).toHaveTextContent("1");
+    expect(screen.getByRole("button", { name: "First" })).toBe(first);
+    expect(first).toHaveFocus();
+    expect(callback).toHaveBeenCalledTimes(attachments);
+    expect(dispose).toHaveBeenCalledTimes(disposals);
+    expect(legacyCallback).toHaveBeenCalledTimes(legacyCalls);
+    view.unmount();
+    expect(dispose).toHaveBeenCalledTimes(disposals + 1);
+    expect(legacyCallback.mock.lastCall?.[0]).toBeNull();
+  },
+);
+
+test("AccordionGroup retains keyed refs through reordering and removal", async () => {
+  const dispose = jest.fn();
+  const callback = jest.fn(() => dispose);
+  const Example = ({ names }: { names: string[] }) => (
+    <AccordionGroup>
+      {names.map((name) => (
+        <Accordion
+          key={name}
+          title={name}
+          ref={name === "First" ? callback : undefined}
+        >
+          {name} content
+        </Accordion>
+      ))}
+    </AccordionGroup>
+  );
+  const user = userEvent.setup();
+  const view = render(<Example names={["First", "Second", "Third"]} />);
+  const first = screen.getByRole("button", { name: "First" });
+
+  view.rerender(<Example names={["Third", "First", "Second"]} />);
+
+  expect(callback).toHaveBeenCalledTimes(1);
+  expect(dispose).not.toHaveBeenCalled();
+  await user.click(first);
+  await user.keyboard("{ArrowUp}");
+  expect(screen.getByRole("button", { name: "Third" })).toHaveFocus();
+  await user.keyboard("{End}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+  await user.keyboard("{Home}");
+  expect(screen.getByRole("button", { name: "Third" })).toHaveFocus();
+
+  view.rerender(<Example names={["Third", "Second"]} />);
+
+  expect(dispose).toHaveBeenCalledTimes(1);
+  await user.keyboard("{ArrowDown}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+  view.unmount();
+  expect(dispose).toHaveBeenCalledTimes(1);
+});
+
+test("AccordionGroup detaches replaced consumer refs without replacing the header", () => {
+  const disposeFirst = jest.fn();
+  const disposeSecond = jest.fn();
+  const firstRef = jest.fn(() => disposeFirst);
+  const secondRef = jest.fn(() => disposeSecond);
+  const renderGroup = (ref: React.RefCallback<HTMLDivElement>) => (
+    <AccordionGroup>
+      <Accordion key="first" title="First" ref={ref}>
+        Content
+      </Accordion>
+    </AccordionGroup>
+  );
+  const view = render(renderGroup(firstRef));
+  const header = screen.getByRole("button", { name: "First" });
+
+  view.rerender(renderGroup(secondRef));
+
+  expect(screen.getByRole("button", { name: "First" })).toBe(header);
+  expect(firstRef).toHaveBeenCalledTimes(1);
+  expect(disposeFirst).toHaveBeenCalledTimes(1);
+  expect(secondRef).toHaveBeenCalledWith(header);
+  expect(disposeSecond).not.toHaveBeenCalled();
+  view.unmount();
+  expect(disposeFirst).toHaveBeenCalledTimes(1);
+  expect(disposeSecond).toHaveBeenCalledTimes(1);
 });

@@ -5,7 +5,7 @@ import { enGB as enGBDateLocale } from "date-fns/locale/en-GB";
 import { enUS as enUSDateLocale } from "date-fns/locale/en-US";
 import { de } from "date-fns/locale/de";
 
-import * as floatingUi from "@floating-ui/dom";
+import * as floatingUi from "@floating-ui/react-dom";
 import Logger from "../../../../__internal__/utils/logger";
 import deDE from "../../../../locales/de-de";
 import I18nProvider from "../../../i18n-provider";
@@ -95,7 +95,11 @@ test("uses a picker-provided locale for date labels and week start", () => {
   expect(
     screen.getByRole("button", { name: /Thursday, April 4th, 2019/ }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent("Sunday");
+  // Day Picker hides the weekday row from assistive technology. Check its
+  // localized content and ordering separately from the accessible date labels.
+  expect(
+    screen.getAllByRole("columnheader", { hidden: true })[0],
+  ).toHaveTextContent("Sunday");
   expect(screen.getByRole("option", { name: "January" })).toBeInTheDocument();
 });
 
@@ -111,7 +115,9 @@ test("uses a picker-provided locale for month options and weekday headers", () =
 
   expect(screen.getByRole("option", { name: "Januar" })).toBeInTheDocument();
   expect(screen.getByText("Mo", { selector: "span" })).toBeVisible();
-  expect(screen.getAllByRole("columnheader")[0]).toHaveTextContent("Montag");
+  expect(
+    screen.getAllByRole("columnheader", { hidden: true })[0],
+  ).toHaveTextContent("Montag");
   expect(
     screen.getByRole("button", { name: /Donnerstag, 4\. April 2019/ }),
   ).toBeInTheDocument();
@@ -298,7 +304,7 @@ test("supports a custom yearRangeOffset to narrow the year selector options", ()
 });
 
 test("positions against the input container when mounted already open", async () => {
-  const computePositionSpy = jest.spyOn(floatingUi, "computePosition");
+  const autoUpdateSpy = jest.spyOn(floatingUi, "autoUpdate");
 
   try {
     render(
@@ -309,11 +315,11 @@ test("positions against the input container when mounted already open", async ()
       />,
     );
 
-    await waitFor(() => expect(computePositionSpy).toHaveBeenCalled());
+    await waitFor(() => expect(autoUpdateSpy).toHaveBeenCalled());
 
-    const [reference] = computePositionSpy.mock.calls[0];
+    const [reference] = autoUpdateSpy.mock.calls[0];
     expect(reference).toContainElement(screen.getByLabelText("Date"));
   } finally {
-    computePositionSpy.mockRestore();
+    autoUpdateSpy.mockRestore();
   }
 });

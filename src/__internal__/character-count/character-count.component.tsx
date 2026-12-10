@@ -1,7 +1,6 @@
 import React from "react";
 
 import {
-  StyledCharacterCountWrapper,
   StyledCharacterCount,
   VisuallyHiddenCharacterCount,
   VisuallyHiddenHint,
@@ -16,8 +15,6 @@ interface CharacterCountProps {
   isDebouncedOverLimit?: boolean;
   isOverLimit: boolean;
   visuallyHiddenHintId?: string;
-  /** Set large font-size */
-  isLarge?: boolean;
   size?: "small" | "medium" | "large";
   disabled?: boolean;
 }
@@ -30,8 +27,7 @@ const CharacterCount = ({
   isDebouncedOverLimit,
   isOverLimit,
   visuallyHiddenHintId,
-  isLarge,
-  size,
+  size = "medium",
   disabled = false,
 }: CharacterCountProps) => {
   const limitMinusValue: number = +limit - +value;
@@ -44,7 +40,7 @@ const CharacterCount = ({
     new Intl.NumberFormat(locale).format(rawValue);
 
   return (
-    <StyledCharacterCountWrapper>
+    <div>
       <VisuallyHiddenHint
         data-element="visually-hidden-hint"
         data-role="visually-hidden-hint"
@@ -59,9 +55,9 @@ const CharacterCount = ({
         isOverLimit={isOverLimit}
         data-element="character-count"
         data-role="character-count"
-        isLarge={isLarge}
         $size={size}
         $disabled={disabled}
+        aria-disabled={disabled}
       >
         {!isOverLimit
           ? l.characterCount.charactersLeft(
@@ -88,7 +84,7 @@ const CharacterCount = ({
               getFormatNumber(debouncedValueMinusLimit, l.locale()),
             )}
       </VisuallyHiddenCharacterCount>
-    </StyledCharacterCountWrapper>
+    </div>
   );
 };
 
