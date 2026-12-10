@@ -52,3 +52,61 @@ const PopoverMenuFocusExample = ({
 };
 
 export default PopoverMenuFocusExample;
+
+export const PopoverMenuScrollExample = ({
+  strategy,
+  disablePortal,
+}: {
+  strategy: "absolute" | "fixed";
+  disablePortal: boolean;
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div style={{ height: 1600 }} />
+      <div
+        role="region"
+        aria-label="Scroll host"
+        style={{
+          height: 320,
+          overflow: "auto",
+          border: "4px solid transparent",
+        }}
+      >
+        <div style={{ height: 260 }} />
+        <PopoverMenu<HTMLInputElement>
+          open={open}
+          onOpen={() => setOpen(true)}
+          onClose={() => setOpen(false)}
+          popoverStrategy={strategy}
+          disablePortal={disablePortal}
+          maxHeight="144px"
+          focusSelectedOnOpen
+          highlightSelectedOption
+          enablePageNavigation
+          popoverControl={(ref, props) => (
+            <input
+              {...props}
+              ref={ref}
+              aria-label="Scroll dropdown"
+              onClick={() => setOpen(true)}
+            />
+          )}
+        >
+          {Array.from({ length: 30 }, (_, index) => (
+            <MenuItem
+              key={index}
+              id={`scroll-option-${index}`}
+              selected={index === 18}
+              style={{ minHeight: index % 3 === 0 ? 72 : 40, flexShrink: 0 }}
+            >
+              Option {index + 1}
+            </MenuItem>
+          ))}
+        </PopoverMenu>
+        <div style={{ height: 1000 }} />
+      </div>
+      <div style={{ height: 6000 }} />
+    </>
+  );
+};

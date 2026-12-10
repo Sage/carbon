@@ -13,6 +13,7 @@ import type { CSSObject } from "styled-components";
 import Popover, { PopoverProps } from "../popover";
 import { flip, offset, size, hide } from "@floating-ui/react-dom";
 import { wrapChildrenInItem, buttonMenuItemQuerySelector } from "./utils";
+import scrollOptionIntoView from "./utils/scroll-option-into-view";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
 import {
   useHandleDropdownMenuKeyDown,
@@ -660,9 +661,11 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
     if (!open) {
       setAriaActivedescendant("");
     } else if (focusSelectedOnOpen && !onListKeyDown) {
-      internalListRef.current
-        ?.querySelector('[aria-selected="true"]')
-        ?.scrollIntoView?.({ block: "nearest" });
+      scrollOptionIntoView(
+        internalListRef.current?.querySelector<HTMLElement>(
+          '[aria-selected="true"]',
+        ),
+      );
     }
   }, [open, focusSelectedOnOpen, onListKeyDown, popoverReference]);
 
