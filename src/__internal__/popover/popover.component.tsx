@@ -78,33 +78,16 @@ const PopoverRoot = ({
   useTopLayer = false,
 }: Omit<PopoverProps, "disablePortal">) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const [floatingElement, setFloatingElement] = useState<HTMLElement | null>(
-    null,
-  );
+  // Make the node available during commit, before ancestor layout effects can
+  // scroll its contents. useFloating tracks replacements through its callback.
+  const innerRef = useRef<HTMLElement | null>(null);
+  const floatingReference = childRefOverride ?? innerRef;
   const child = React.Children.only(children) as React.ReactElement<{
     ref?: React.Ref<HTMLElement>;
   }>;
   const childRef = getElementRef<HTMLElement>(child);
-  const combinedRef = useCombinedRefs<HTMLElement>(
-    setFloatingElement,
-    childRef,
-  );
-  const floatingReference = useMemo(
-    () => ({ current: floatingElement }),
-    [floatingElement],
-  );
-
-  useLayoutEffect(() => {
-    // Overrides may identify a nested node. Read them after child refs commit.
-    if (childRefOverride) setFloatingElement(childRefOverride.current);
-  }, [children, childRefOverride]);
-  // An override can identify a nested element rather than the direct child.
-  const content = childRefOverride
-    ? children
-    : React.cloneElement(child, { ref: combinedRef });
-
   const referenceRef = useMemo(() => ({ current: reference }), [reference]);
-  useFloating({
+  const setFloating = useFloating({
     animationFrame,
     floating: floatingReference,
     isOpen,
@@ -113,6 +96,15 @@ const PopoverRoot = ({
     reference: referenceRef,
     strategy: useTopLayer ? "fixed" : popoverStrategy,
   });
+  const combinedRef = useCombinedRefs<HTMLElement>(
+    innerRef,
+    childRef,
+    setFloating,
+  );
+  // An override can identify a nested element rather than the direct child.
+  const content = childRefOverride
+    ? children
+    : React.cloneElement(child, { ref: combinedRef });
 
   useLayoutEffect(() => {
     const element = contentRef.current;
