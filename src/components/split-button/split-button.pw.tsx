@@ -1,5 +1,6 @@
 import React from "react";
 import { test, expect } from "../../../playwright/helpers/base-test";
+import waitForModalOpen from "../../../playwright/helpers/wait-for-modal-open";
 import {
   SplitButtonList,
   SplitButtonNestedInDialog,
@@ -78,7 +79,7 @@ test.describe("when SplitButton is nested inside of a Dialog component", () => {
     await mount(<SplitButtonNestedInDialog />);
 
     const dialog = page.getByRole("dialog");
-    await dialog.waitFor();
+    await waitForModalOpen(page);
 
     const toggleButton = page.getByRole("button", { name: "Show more" });
     await toggleButton.click();

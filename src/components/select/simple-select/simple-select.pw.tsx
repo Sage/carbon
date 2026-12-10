@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import Option from "../option";
 import { Select } from "..";
 import { test, expect } from "../../../../playwright/helpers/base-test";
+import waitForModalOpen from "../../../../playwright/helpers/wait-for-modal-open";
 import {
   SimpleSelectComponent,
   WithVirtualScrolling,
@@ -605,6 +606,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<SimpleSelectNestedInDialogWithStickyFooter />);
 
+    await waitForModalOpen(page);
+
     await page.getByRole("combobox", { name: "Color" }).click();
 
     const menuWrapper = page.getByTestId("menu-wrapper");
@@ -652,6 +655,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<SimpleSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await page.getByRole("combobox").click();
     const inputElement = commonDataElementInputPreview(page);
     const dialogElement = dialogWithRole(page, "dialog");
@@ -669,6 +674,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<SimpleSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await page.getByRole("combobox").click();
     await dialogWithRole(page, "dialog").click();
     await expect(page.getByRole("listbox")).toBeHidden();
@@ -680,6 +687,8 @@ test.describe("When nested inside of a Dialog component", () => {
     page,
   }) => {
     await mount(<SimpleSelectNestedInDialog autofocus openOnFocus />);
+
+    await waitForModalOpen(page);
 
     await expect(page.getByRole("combobox")).toBeFocused();
     await expect(page.getByRole("listbox")).toBeVisible();
@@ -1165,6 +1174,8 @@ test.describe("Accessibility tests for SimpleSelect component", () => {
     page,
   }) => {
     await mount(<SimpleSelectNestedInDialog />);
+
+    await waitForModalOpen(page);
 
     await page.getByRole("combobox").click();
     await checkAccessibility(page, undefined, "scrollable-region-focusable");
