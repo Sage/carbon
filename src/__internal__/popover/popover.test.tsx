@@ -51,6 +51,34 @@ const PopoverWithButton = ({
   );
 };
 
+test.each([false, true])(
+  "takes the floating element out of document flow before parent layout effects (override=%s)",
+  (override) => {
+    const observePosition = jest.fn();
+    const Example = () => {
+      const childRef = React.useRef<HTMLDivElement>(null);
+      React.useLayoutEffect(() => {
+        observePosition(childRef.current?.style.position);
+      }, []);
+      const child = <div ref={childRef}>Floating content</div>;
+
+      return (
+        <Popover
+          reference={null}
+          childRefOverride={override ? childRef : undefined}
+        >
+          {override ? <article>{child}</article> : child}
+        </Popover>
+      );
+    };
+
+    render(<Example />);
+
+    expect(observePosition).toHaveBeenCalledTimes(1);
+    expect(observePosition).toHaveBeenCalledWith("absolute");
+  },
+);
+
 test("popup content is visible by default", () => {
   render(
     <Popover reference={null}>
