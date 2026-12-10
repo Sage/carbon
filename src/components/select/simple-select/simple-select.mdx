@@ -140,22 +140,23 @@ rectangle and set the viewport's `clientWidth` and `clientHeight`. Floating UI u
 the dropdown's anchor is clipped.
 `mockDOMRect` matches `data-component` by default. Pass `"data-role"` as the fourth argument to match the input
 container by its `data-role`. The mock returns a zero-sized rectangle for other elements.
+Call `cleanupDOMRectMock` if you need to restore the original `getBoundingClientRect` method after the test.
 
 ```jsx
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Select as SimpleSelect, Option } from "carbon-react/lib/components/select";
-import mockDOMRect from "carbon-react/lib/__spec_helper__/mock-dom-rect";
+import mockDOMRect, {
+  cleanupDOMRectMock,
+} from "carbon-react/lib/__spec_helper__/mock-dom-rect";
 
 describe("SimpleSelect positioning", () => {
-  const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
-
   beforeEach(() => {
     jest.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1024);
     jest.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(768);
   });
 
   afterEach(() => {
-    Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+    cleanupDOMRectMock();
     jest.restoreAllMocks();
   });
 

@@ -1,10 +1,6 @@
-import mockDOMRect from "./mock-dom-rect";
+import mockDOMRect, { cleanupDOMRectMock } from "./mock-dom-rect";
 
-const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
-
-afterEach(() => {
-  Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
-});
+afterEach(cleanupDOMRectMock);
 
 test("matches data-component by default", () => {
   const component = document.createElement("div");
@@ -37,4 +33,14 @@ test("matches data-role when requested", () => {
     width: 0,
     height: 0,
   });
+});
+
+test("restores the original method after repeated mock setup", () => {
+  const original = Element.prototype.getBoundingClientRect;
+  mockDOMRect(240, 40, "anchor");
+  mockDOMRect(320, 60, "anchor");
+
+  cleanupDOMRectMock();
+
+  expect(Element.prototype.getBoundingClientRect).toBe(original);
 });
