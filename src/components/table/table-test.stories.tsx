@@ -49,9 +49,11 @@ export default {
     "MediumVerticalBorders",
     "LargeVerticalBorders",
     "NoOuterBorders",
+    "NoOuterBordersSubtleGrey",
     "Expandable",
     "ZebraStriped",
     "SortableColumnHeaders",
+    "SubtleSortableColumnHeaders",
     "MultiRowColumnHeaders",
     "StickyColumnWithSplitButton",
     "StickyColumnWithMultiActionButton",
@@ -835,8 +837,12 @@ export const LargeVerticalBorders = () => (
   <VerticalBordersTable borderThickness="large" />
 );
 
-export const NoOuterBorders = () => (
-  <Table variant="subtle-white" outerBorders="none">
+const NoOuterBordersTable = ({
+  variant,
+}: {
+  variant: "subtle-white" | "subtle-grey";
+}) => (
+  <Table variant={variant} outerBorders="none">
     <TableHead>
       <TableRow id="no-outer-borders-row-head">
         <TableHeader id="no-outer-borders-table-header-1">Header 1</TableHeader>
@@ -862,6 +868,14 @@ export const NoOuterBorders = () => (
       </TableRow>
     </TableBody>
   </Table>
+);
+
+export const NoOuterBorders = () => (
+  <NoOuterBordersTable variant="subtle-white" />
+);
+
+export const NoOuterBordersSubtleGrey = () => (
+  <NoOuterBordersTable variant="subtle-grey" />
 );
 
 export const Expandable = () => {
@@ -993,7 +1007,11 @@ export const ZebraStriped = () => (
   </Table>
 );
 
-export const SortableColumnHeaders = () => {
+const SortableHeadersTable = ({
+  variant,
+}: {
+  variant: "prominent" | "subtle-white";
+}) => {
   const [sortColumn, setSortColumn] = useState<"product" | "price">("product");
   const [sortDirection, setSortDirection] = useState<
     "ascending" | "descending"
@@ -1028,7 +1046,7 @@ export const SortableColumnHeaders = () => {
   });
 
   return (
-    <Table variant="prominent">
+    <Table variant={variant}>
       <TableHead>
         <TableRow id="sortable-column-headers-row-head">
           <TableHeader
@@ -1068,6 +1086,18 @@ export const SortableColumnHeaders = () => {
       </TableBody>
     </Table>
   );
+};
+
+export const SortableColumnHeaders = () => (
+  <SortableHeadersTable variant="prominent" />
+);
+
+export const SubtleSortableColumnHeaders = () => (
+  <SortableHeadersTable variant="subtle-white" />
+);
+
+SubtleSortableColumnHeaders.parameters = {
+  pseudo: { hover: '[data-component="sort"]' },
 };
 
 export const MultiRowColumnHeaders = () => {

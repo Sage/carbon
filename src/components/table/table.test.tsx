@@ -1074,6 +1074,37 @@ describe("table props", () => {
     );
   });
 
+  it.each(["subtle-white", "subtle-grey"] as const)(
+    "only borders the %s header when outer borders are enabled",
+    (variant) => {
+      const { rerender } = render(
+        <Table variant={variant}>
+          <TableHead>{createHeaderRow("header", "Header row")}</TableHead>
+          <TableBody>{createRow("one", "Row one")}</TableBody>
+        </Table>,
+      );
+      const wrapper = screen.getByTestId("table-inner-wrapper");
+      const modifier =
+        ":has(> div > table > :is(thead,tfoot)) > div > table > thead::after";
+
+      expect(wrapper).toHaveStyleRule(
+        "border",
+        "var(--global-borderwidth-xs) solid var(--table-header-subtle-border-default)",
+        { modifier },
+      );
+
+      rerender(
+        <Table variant={variant} outerBorders="none">
+          <TableHead>{createHeaderRow("header", "Header row")}</TableHead>
+          <TableBody>{createRow("one", "Row one")}</TableBody>
+        </Table>,
+      );
+      expect(wrapper).not.toHaveStyleRule("border", expect.anything(), {
+        modifier,
+      });
+    },
+  );
+
   it("retains the outer border on a prominent table", () => {
     renderTable({
       rows: createRow("one", "Row one"),

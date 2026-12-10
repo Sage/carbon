@@ -102,6 +102,22 @@ const StyledInnerWrapper = styled.div<
       }
 
       &:has(> div > table > :is(thead, tfoot)) > div {
+        > table > thead {
+          position: relative;
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            border: var(--global-borderwidth-xs) solid
+              var(--table-header-subtle-border-default);
+            border-start-start-radius: var(--global-radius-container-m);
+            border-start-end-radius: var(--global-radius-container-m);
+          }
+        }
+
         > table > :is(tbody, tfoot) > tr > td:first-child,
         > table > :is(tbody, tfoot) > tr > th:first-child {
           border-inline-start: var(--global-borderwidth-xs) solid
@@ -112,11 +128,6 @@ const StyledInnerWrapper = styled.div<
         > table > :is(tbody, tfoot) > tr > th:last-child {
           border-inline-end: var(--global-borderwidth-xs) solid
             var(--table-row-border-default);
-        }
-
-        > table > :is(thead) > tr > td:last-child,
-        > table > :is(thead) > tr > th:last-child {
-          border-inline-end: var(--global-borderwidth-xs) solid transparent;
         }
 
         /*
