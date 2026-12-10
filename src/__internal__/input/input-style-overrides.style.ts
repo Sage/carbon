@@ -321,12 +321,9 @@ const simpleSelectStyles = ($size?: string, $isSimpleSelect?: boolean) =>
       display: flex;
       align-items: center;
       flex-shrink: 0;
-      ${$size !== "small" &&
-      css`
-        margin-right: calc(
-          var(--global-space-comp-s) - var(--global-space-comp-xs)
-        );
-      `}
+      margin-right: ${$size === "small"
+        ? "var(--global-space-comp-xs)"
+        : "var(--global-space-comp-s)"};
     }
 
     .input-text-container [data-role="select-text"] ~ input {

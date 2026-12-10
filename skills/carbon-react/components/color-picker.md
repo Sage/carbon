@@ -66,15 +66,33 @@ description: Carbon ColorPicker component props and usage examples.
 
 ```tsx
 {
-    label: "Select colour",
-    inputHint: "Hint text",
-  }
+  label: "Select colour",
+  inputHint: "Hint text",
+}
 ```
 
 **Render**
 
 ```tsx
-(args) => <ControlledColorPicker {...args} />
+({
+  value: initialValue = "",
+  ...args
+}: Partial<ColorPickerProps>) => {
+  const [value, setValue] = useState<ColorPickerColor | "">(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  return (
+    <ColorPicker
+      label="Select colour"
+      {...args}
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
 ```
 
 
@@ -83,9 +101,18 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
-    <ControlledColorPicker label="Rich colour" palette="rich" value="blue" />
-  )
+() => {
+  const [value, setValue] = useState<ColorPickerColor | "">("blue");
+
+  return (
+    <ColorPicker
+      label="Rich colour"
+      palette="rich"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
 ```
 
 
@@ -94,9 +121,18 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
-    <ControlledColorPicker label="Muted colour" palette="muted" value="pink" />
-  )
+() => {
+  const [value, setValue] = useState<ColorPickerColor | "">("pink");
+
+  return (
+    <ColorPicker
+      label="Muted colour"
+      palette="muted"
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
+    />
+  );
+}
 ```
 
 
@@ -105,12 +141,18 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
-    <ControlledColorPicker
+() => {
+  const [value, setValue] = useState<ColorPickerColor | "">("");
+
+  return (
+    <ColorPicker
       label="Tag colour"
       colors={["blue", "teal", "green", "orange", "red"]}
+      value={value}
+      onChange={(ev) => setValue(ev.target.value)}
     />
-  )
+  );
+}
 ```
 
 
@@ -119,20 +161,39 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
+() => {
+  const [smallValue, setSmallValue] = useState<ColorPickerColor | "">("pink");
+  const [mediumValue, setMediumValue] = useState<ColorPickerColor | "">("pink");
+  const [largeValue, setLargeValue] = useState<ColorPickerColor | "">("pink");
+
+  return (
     <>
-      {(["small", "medium", "large"] as const).map((size) => (
-        <ControlledColorPicker
-          key={size}
-          label={`Select colour (${size})`}
-          size={size}
-          value="pink"
-          palette="muted"
-          mb={2}
-        />
-      ))}
+      <ColorPicker
+        label="Select colour (small)"
+        size="small"
+        palette="muted"
+        value={smallValue}
+        onChange={(ev) => setSmallValue(ev.target.value)}
+        mb={2}
+      />
+      <ColorPicker
+        label="Select colour (medium)"
+        size="medium"
+        palette="muted"
+        value={mediumValue}
+        onChange={(ev) => setMediumValue(ev.target.value)}
+        mb={2}
+      />
+      <ColorPicker
+        label="Select colour (large)"
+        size="large"
+        palette="muted"
+        value={largeValue}
+        onChange={(ev) => setLargeValue(ev.target.value)}
+      />
     </>
-  )
+  );
+}
 ```
 
 
@@ -141,26 +202,35 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
+() => {
+  const [errorValue, setErrorValue] = useState<ColorPickerColor | "">("pink");
+  const [warningValue, setWarningValue] = useState<ColorPickerColor | "">(
+    "pink",
+  );
+
+  return (
     <>
-      <ControlledColorPicker
+      <ColorPicker
         label="Select colour"
         inputHint="Hint text"
         error="Error message (fix is required)"
-        value="pink"
         palette="muted"
         required
+        value={errorValue}
+        onChange={(ev) => setErrorValue(ev.target.value)}
         mb={2}
       />
-      <ControlledColorPicker
+      <ColorPicker
         label="Select colour"
         inputHint="Hint text"
         warning="Warning message (fix is optional)"
-        value="pink"
         palette="muted"
+        value={warningValue}
+        onChange={(ev) => setWarningValue(ev.target.value)}
       />
     </>
-  )
+  );
+}
 ```
 
 
@@ -169,22 +239,33 @@ description: Carbon ColorPicker component props and usage examples.
 **Render**
 
 ```tsx
-() => (
+() => {
+  const [disabledValue, setDisabledValue] = useState<ColorPickerColor | "">(
+    "pink",
+  );
+  const [readOnlyValue, setReadOnlyValue] = useState<ColorPickerColor | "">(
+    "pink",
+  );
+
+  return (
     <>
-      <ControlledColorPicker
+      <ColorPicker
         label="Disabled"
-        value="pink"
         palette="muted"
         disabled
+        value={disabledValue}
+        onChange={(ev) => setDisabledValue(ev.target.value)}
         mb={2}
       />
-      <ControlledColorPicker
+      <ColorPicker
         label="Read only"
-        value="pink"
         palette="muted"
         readOnly
+        value={readOnlyValue}
+        onChange={(ev) => setReadOnlyValue(ev.target.value)}
       />
     </>
-  )
+  );
+}
 ```
 

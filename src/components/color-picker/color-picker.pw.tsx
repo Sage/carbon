@@ -24,12 +24,10 @@ test("selects a colour with the mouse and shows its swatch in the input", async 
   await page.getByRole("combobox").click();
   await page.getByRole("option", { name: "Teal" }).click();
 
-  const selectText = page.getByTestId("select-text");
-  await expect(selectText).toHaveText("Teal");
-  await expect(selectText.getByTestId("color-picker-swatch")).toHaveAttribute(
-    "data-color",
-    "teal",
-  );
+  await expect(page.getByTestId("select-text")).toHaveText("Teal");
+  await expect(
+    page.getByTestId("select-text-leading").getByTestId("color-picker-swatch"),
+  ).toHaveAttribute("data-color", "teal");
 });
 
 test("selects a colour with the keyboard and typeahead", async ({

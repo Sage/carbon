@@ -36,18 +36,20 @@ interface Locale {
   breadcrumbs: {
     ariaLabel: () => string;
   };
-  colorPicker: {
-    colors: {
-      blue: () => string;
-      teal: () => string;
-      green: () => string;
-      lime: () => string;
-      orange: () => string;
-      red: () => string;
-      pink: () => string;
-      purple: () => string;
-      gray: () => string;
-      slate: () => string;
+  /** Optional in locale overrides; I18nProvider supplies the en-GB fallback. */
+  colorPicker?: {
+    /** Each colour is optional; I18nProvider supplies the en-GB fallback. */
+    colors?: {
+      blue?: () => string;
+      teal?: () => string;
+      green?: () => string;
+      lime?: () => string;
+      orange?: () => string;
+      red?: () => string;
+      pink?: () => string;
+      purple?: () => string;
+      gray?: () => string;
+      slate?: () => string;
     };
   };
   characterCount: {

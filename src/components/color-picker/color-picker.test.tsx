@@ -6,6 +6,8 @@ import { testStyledSystemMargin } from "../../__spec_helper__/__internal__/test-
 import setupSelectMocks from "../select/setup-select-mocks";
 import I18nProvider from "../i18n-provider";
 import { enUS } from "../../locales";
+import enGB from "../../locales/en-gb";
+import I18nContext from "../../__internal__/i18n-context";
 import ColorPicker, { ColorPickerColor, ColorPickerProps } from ".";
 
 jest.mock("../../hooks/useMediaQuery", () => ({
@@ -119,10 +121,11 @@ test("uses the muted colour tokens when `palette` is muted", async () => {
 test("shows the selected colour's name and swatch in the input", () => {
   render(<ControlledColorPicker value="green" palette="muted" />);
 
-  const selectText = screen.getByTestId("select-text");
-  const swatch = within(selectText).getByTestId("color-picker-swatch");
+  const swatch = within(screen.getByTestId("select-text-leading")).getByTestId(
+    "color-picker-swatch",
+  );
 
-  expect(selectText).toHaveTextContent("Green");
+  expect(screen.getByTestId("select-text")).toHaveTextContent("Green");
   expect(swatch).toHaveAttribute("data-color", "green");
   expect(swatch).toHaveAttribute("aria-hidden", "true");
 });
@@ -130,11 +133,52 @@ test("shows the selected colour's name and swatch in the input", () => {
 test("does not show a swatch in the input when no colour is selected", () => {
   render(<ControlledColorPicker />);
 
-  expect(
-    within(screen.getByTestId("select-text")).queryByTestId(
-      "color-picker-swatch",
-    ),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByTestId("select-text-leading")).not.toBeInTheDocument();
+});
+
+const renderInForm = (props: Partial<ColorPickerProps>) =>
+  render(
+    <form aria-label="Tag form">
+      <ControlledColorPicker {...props} />
+    </form>,
+  );
+
+const getFormData = () =>
+  new FormData(screen.getByRole("form") as HTMLFormElement);
+
+test("does not show a swatch in the input when the value is not one of the offered `colors`", () => {
+  renderInForm({
+    value: "red",
+    colors: ["blue"],
+    name: "tag",
+  });
+  const formData = getFormData();
+
+  expect(screen.queryByTestId("select-text-leading")).not.toBeInTheDocument();
+  expect(screen.getByTestId("select-text")).toHaveTextContent("");
+  expect(formData.getAll("tag")).toEqual([""]);
+});
+
+test("submits the colour value rather than its translated name when `name` is set", () => {
+  renderInForm({ value: "gray", name: "tag" });
+  const formData = getFormData();
+
+  expect(screen.getByTestId("select-text")).toHaveTextContent("Grey");
+  expect(formData.getAll("tag")).toEqual(["gray"]);
+});
+
+test("does not submit the colour value when disabled", () => {
+  renderInForm({ value: "gray", name: "tag", disabled: true });
+  const formData = getFormData();
+
+  expect(formData.getAll("tag")).toEqual([]);
+});
+
+test("does not submit the colour value when `name` is not set", () => {
+  renderInForm({ value: "gray" });
+  const formData = getFormData();
+
+  expect(Array.from(formData.values())).not.toContain("gray");
 });
 
 test("calls `onChange` with the selected colour name, `id` and `name`", async () => {
@@ -150,6 +194,11 @@ test("calls `onChange` with the selected colour name, `id` and `name`", async ()
     target: { id: "picker", name: "favourite", value: "purple" },
   });
   expect(screen.getByTestId("select-text")).toHaveTextContent("Purple");
+  expect(
+    within(screen.getByTestId("select-text-leading")).getByTestId(
+      "color-picker-swatch",
+    ),
+  ).toHaveAttribute("data-color", "purple");
 });
 
 test("calls `onChange` without `id` and `name` when they are not set", async () => {
@@ -173,6 +222,31 @@ test("translates colour names using the locale", async () => {
   await openList();
 
   expect(screen.getByRole("option")).toHaveTextContent("Gray");
+});
+
+test("allows overriding an individual colour name, falling back to en-GB for the rest", async () => {
+  render(
+    <I18nProvider locale={{ colorPicker: { colors: { gray: () => "Gris" } } }}>
+      <ControlledColorPicker colors={["blue", "gray"]} />
+    </I18nProvider>,
+  );
+  await openList();
+
+  expect(
+    screen.getAllByRole("option").map((option) => option.textContent),
+  ).toEqual(["Blue", "Gris"]);
+});
+
+test("falls back to en-GB colour names when the locale has no `colorPicker` translations", async () => {
+  const localeWithoutColorPicker = { ...enGB, colorPicker: undefined };
+  render(
+    <I18nContext.Provider value={localeWithoutColorPicker}>
+      <ControlledColorPicker colors={["gray"]} />
+    </I18nContext.Provider>,
+  );
+  await openList();
+
+  expect(screen.getByRole("option")).toHaveTextContent("Grey");
 });
 
 test.each([

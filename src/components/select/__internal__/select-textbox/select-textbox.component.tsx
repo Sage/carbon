@@ -117,7 +117,6 @@ interface SelectTextProps {
   variant: SelectTextboxProps["variant"];
   prefix: SelectTextboxProps["prefix"];
   prefixId: string;
-  leadingContent?: React.ReactNode;
   formattedValue: string;
   onClick: React.MouseEventHandler<HTMLSpanElement>;
 }
@@ -129,7 +128,6 @@ const SelectText = ({
   variant,
   prefix,
   prefixId,
-  leadingContent,
   formattedValue,
   onClick,
 }: SelectTextProps) => (
@@ -153,9 +151,6 @@ const SelectText = ({
       <span id={prefixId} data-element="textbox-prefix">
         {prefix}
       </span>
-    )}
-    {leadingContent && (
-      <span data-element="select-text-leading">{leadingContent}</span>
     )}
     <span
       className={[
@@ -342,17 +337,26 @@ const SelectTextbox = React.forwardRef(
         prefix,
       }),
       leftChildren: !shouldRenderInput ? (
-        <SelectText
-          disabled={disabled}
-          readOnly={readOnly}
-          size={size}
-          variant={variant}
-          prefix={prefix}
-          prefixId={internalPrefixId.current}
-          leadingContent={leadingContent}
-          formattedValue={formattedValue}
-          onClick={handleTextboxClick}
-        />
+        <>
+          {leadingContent && (
+            <span
+              data-element="select-text-leading"
+              data-role="select-text-leading"
+            >
+              {leadingContent}
+            </span>
+          )}
+          <SelectText
+            disabled={disabled}
+            readOnly={readOnly}
+            size={size}
+            variant={variant}
+            prefix={prefix}
+            prefixId={internalPrefixId.current}
+            formattedValue={formattedValue}
+            onClick={handleTextboxClick}
+          />
+        </>
       ) : (
         leftChildren
       ),

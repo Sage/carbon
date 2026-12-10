@@ -3,6 +3,7 @@ import { MarginProps } from "styled-system";
 
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import useLocale from "../../hooks/__internal__/useLocale";
+import enGB from "../../locales/en-gb";
 import SimpleSelect from "../select/simple-select";
 import type { SimpleSelectProps } from "../select/simple-select";
 import Option from "../select/option";
@@ -107,6 +108,13 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
       [colors],
     );
 
+    // A value outside the offered colours is treated as no selection, matching the empty input text
+    const selectedColor =
+      value && availableColors.includes(value) ? value : undefined;
+
+    const getColorName = (color: ColorPickerColor) =>
+      (l.colorPicker?.colors?.[color] ?? enGB.colorPicker.colors[color])();
+
     const renderSwatch = (color: ColorPickerColor) => (
       <StyledSwatch
         aria-hidden
@@ -120,55 +128,67 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
     );
 
     return (
-      <SimpleSelect
-        ref={ref}
-        aria-describedby={ariaDescribedBy}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        autoFocus={autoFocus}
-        data-element={dataElement}
-        data-role={dataRole}
-        disabled={disabled}
-        error={error}
-        flipEnabled={flipEnabled}
-        id={id}
-        inputHint={inputHint}
-        inputWidth={inputWidth}
-        label={label}
-        labelInline={labelInline}
-        maxWidth={maxWidth}
-        name={name}
-        onBlur={onBlur}
-        onFocus={onFocus}
-        onOpen={onOpen}
-        openOnFocus={openOnFocus}
-        readOnly={readOnly}
-        required={required}
-        size={size}
-        validationMessagePositionTop={validationMessagePositionTop}
-        warning={warning}
-        value={value}
-        selectedLeading={value ? renderSwatch(value) : undefined}
-        onChange={(ev) =>
-          onChange({
-            target: {
-              id: ev.target.id || undefined,
-              name: ev.target.name || undefined,
-              value: ev.target.value as ColorPickerColor | "",
-            },
-          })
-        }
-        {...filterStyledSystemMarginProps(rest)}
-      >
-        {availableColors.map((color) => (
-          <Option
-            key={color}
-            value={color}
-            text={l.colorPicker.colors[color]()}
-            leading={renderSwatch(color)}
+      <>
+        <SimpleSelect
+          ref={ref}
+          aria-describedby={ariaDescribedBy}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
+          autoFocus={autoFocus}
+          data-element={dataElement}
+          data-role={dataRole}
+          disabled={disabled}
+          error={error}
+          flipEnabled={flipEnabled}
+          id={id}
+          inputHint={inputHint}
+          inputWidth={inputWidth}
+          label={label}
+          labelInline={labelInline}
+          maxWidth={maxWidth}
+          onBlur={onBlur}
+          onFocus={onFocus}
+          onOpen={onOpen}
+          openOnFocus={openOnFocus}
+          readOnly={readOnly}
+          required={required}
+          size={size}
+          validationMessagePositionTop={validationMessagePositionTop}
+          warning={warning}
+          value={value}
+          selectedLeading={
+            selectedColor ? renderSwatch(selectedColor) : undefined
+          }
+          onChange={(ev) =>
+            onChange({
+              target: {
+                id: ev.target.id || undefined,
+                name,
+                value: ev.target.value as ColorPickerColor | "",
+              },
+            })
+          }
+          {...filterStyledSystemMarginProps(rest)}
+        >
+          {availableColors.map((color) => (
+            <Option
+              key={color}
+              value={color}
+              text={getColorName(color)}
+              leading={renderSwatch(color)}
+            />
+          ))}
+        </SimpleSelect>
+        {/* Submits the colour value rather than the translated display text of the select input */}
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            value={selectedColor ?? ""}
+            disabled={disabled}
           />
-        ))}
-      </SimpleSelect>
+        )}
+      </>
     );
   },
 );
