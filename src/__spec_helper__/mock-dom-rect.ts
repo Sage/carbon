@@ -14,11 +14,12 @@ const mockDOMRect = (
   width: number,
   height: number,
   elementIdentifier: string,
+  attribute: "data-component" | "data-role" = "data-component",
 ) => {
   Element.prototype.getBoundingClientRect = jest.fn(function (
     this: HTMLElement,
   ) {
-    if (this.getAttribute("data-component") === elementIdentifier) {
+    if (this.getAttribute(attribute) === elementIdentifier) {
       return getDOMRect(width, height);
     }
     return getDOMRect(0, 0);
