@@ -5,6 +5,7 @@ import styled from "styled-components";
 import CarbonProvider from "../src/components/carbon-provider";
 import { noTheme, sageTheme } from "../src/style/themes";
 import { config } from "react-transition-group";
+import { isColorModeEnabled } from "./color-mode";
 
 type Theme = typeof noTheme | typeof sageTheme;
 
@@ -66,11 +67,13 @@ export const globalThemeProvider = {
   theme: {
     name: "Theme",
     description: "Global theme for components",
-    toolbar: {
-      title: "Theme",
-      icon: "paintbrush",
-      items: Object.keys(themes),
-    },
+    ...(!isColorModeEnabled && {
+      toolbar: {
+        title: "Theme",
+        icon: "paintbrush",
+        items: Object.keys(themes),
+      },
+    }),
   },
 };
 

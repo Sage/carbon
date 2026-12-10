@@ -11,6 +11,7 @@ import withLocaleSelector from "./with-locale-selector";
 import { withThemeProvider, globalThemeProvider } from "./withThemeProvider";
 import withReducedMotion from "./with-reduced-motion";
 import withFusionTokens from "./with-fusion-tokens";
+import CarbonDocsContainer from "./docs-container";
 
 // Configure the testIdAttribute to look for data-role when querying elements using `getByTestId`.
 configure({ testIdAttribute: "data-role" });
@@ -25,6 +26,7 @@ const customViewports = {
 
 const parameters = {
   docs: {
+    container: CarbonDocsContainer,
     canvas: { layout: "padded" },
     theme: sageStorybookTheme,
   },

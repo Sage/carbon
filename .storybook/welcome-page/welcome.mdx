@@ -1,7 +1,6 @@
 import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 import CarbonProvider from "../../src/components/carbon-provider";
 import GlobalStyle from "../../src/style/global-style";
-import TokensWrapper from "../../src/components/tokens-wrapper";
 import Welcome from "./welcome.component";
 
 <Meta title="Welcome" />
@@ -17,9 +16,7 @@ import Welcome from "./welcome.component";
 
 <Unstyled>
   <CarbonProvider>
-    <TokensWrapper modeSupportOptIn modeOverride="dark">
-      <GlobalStyle />
-      <Welcome />
-    </TokensWrapper>
+    <GlobalStyle />
+    <Welcome />
   </CarbonProvider>
 </Unstyled>

@@ -32,6 +32,11 @@ const getStories = () =>
   });
 
 const config: StorybookConfig = {
+  env: (environment, { configType }) => ({
+    ...environment,
+    STORYBOOK_ENABLE_COLOR_MODE:
+      configType === "DEVELOPMENT" ? "true" : "false",
+  }),
   storySorts: [
     (first, second) => {
       const referenceSections = [
@@ -99,10 +104,15 @@ const config: StorybookConfig = {
 
   staticDirs: ["../.assets", "../logo"],
 
-  viteFinal: async (config: UserConfig) => {
+  viteFinal: async (config: UserConfig, { configType }) => {
     const { mergeConfig } = await import("vite");
 
     return mergeConfig(config, {
+      define: {
+        "process.env.STORYBOOK_ENABLE_COLOR_MODE": JSON.stringify(
+          configType === "DEVELOPMENT" ? "true" : "false",
+        ),
+      },
       plugins: [
         react({
           exclude: [/\.storybook\//],
