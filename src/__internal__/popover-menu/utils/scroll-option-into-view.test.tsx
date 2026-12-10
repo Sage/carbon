@@ -18,24 +18,34 @@ test.each<[string, number, number, number]>([
   (_, top, bottom, expected) => {
     render(
       <div role="region" aria-label="Scrollable ancestor">
-        <ul role="listbox" aria-label="Outer list">
-          <li role="presentation">
-            <ul role="listbox" aria-label="Inner list">
-              <li role="option" aria-selected="true">
-                Selected option
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <div data-component="scroll-wrapper">
+          <ul role="listbox" aria-label="Outer list">
+            <li role="presentation">
+              <div data-component="scroll-wrapper">
+                <ul role="listbox" aria-label="Inner list">
+                  <li role="presentation">
+                    <ul role="listbox" aria-label="Unbounded group">
+                      <li role="option" aria-selected="true">
+                        Selected option
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
       </div>,
     );
     const list = screen.getByRole("listbox", { name: "Inner list" });
     const outer = screen.getByRole("listbox", { name: "Outer list" });
     const ancestor = screen.getByRole("region");
     const option = screen.getByRole("option");
+    const group = screen.getByRole("listbox", { name: "Unbounded group" });
     list.scrollTop = 200;
     outer.scrollTop = 100;
     ancestor.scrollTop = 50;
+    group.scrollTop = 0;
     Object.defineProperties(list, {
       clientTop: { value: 2 },
       clientHeight: { value: 100 },
@@ -53,6 +63,7 @@ test.each<[string, number, number, number]>([
     expect(list.scrollTop).toBe(expected);
     expect(outer.scrollTop).toBe(100);
     expect(ancestor.scrollTop).toBe(50);
+    expect(group.scrollTop).toBe(0);
     expect(option.scrollIntoView).not.toHaveBeenCalled();
   },
 );

@@ -1,6 +1,10 @@
-/** Reveal an option without scrolling any ancestors of its listbox. */
+/** Reveal an option within its menu's scrolling list, including grouped options. */
 const scrollOptionIntoView = (option?: HTMLElement | null) => {
-  const list = option?.closest<HTMLElement>('[role="listbox"]');
+  // Headings contain unbounded listboxes; the enclosing menu owns scrolling.
+  // Starting at the nearest wrapper also keeps nested menus independent.
+  const list = option
+    ?.closest('[data-component="scroll-wrapper"]')
+    ?.querySelector<HTMLElement>(':scope > [role="listbox"]');
   if (!option || !list) return;
 
   const bounds = list.getBoundingClientRect();

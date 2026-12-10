@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PopoverMenu from "./popover-menu.component";
-import { MenuItem } from "./menu-item";
+import { MenuItem, MenuItemHeading } from "./menu-item";
 import Button from "../../components/button/__next__";
 
 const PopoverMenuFocusExample = ({
@@ -56,11 +56,23 @@ export default PopoverMenuFocusExample;
 export const PopoverMenuScrollExample = ({
   strategy,
   disablePortal,
+  grouped = false,
 }: {
   strategy: "absolute" | "fixed";
   disablePortal: boolean;
+  grouped?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
+  const options = Array.from({ length: 30 }, (_, index) => (
+    <MenuItem
+      key={index}
+      id={`scroll-option-${index}`}
+      selected={index === 18}
+      style={{ minHeight: index % 3 === 0 ? 72 : 40, flexShrink: 0 }}
+    >
+      Option {index + 1}
+    </MenuItem>
+  ));
   return (
     <>
       <div style={{ height: 1600 }} />
@@ -93,16 +105,18 @@ export const PopoverMenuScrollExample = ({
             />
           )}
         >
-          {Array.from({ length: 30 }, (_, index) => (
-            <MenuItem
-              key={index}
-              id={`scroll-option-${index}`}
-              selected={index === 18}
-              style={{ minHeight: index % 3 === 0 ? 72 : 40, flexShrink: 0 }}
-            >
-              Option {index + 1}
-            </MenuItem>
-          ))}
+          {grouped ? (
+            <>
+              <MenuItemHeading text="First search group">
+                {options.slice(0, 15)}
+              </MenuItemHeading>
+              <MenuItemHeading text="Second search group">
+                {options.slice(15)}
+              </MenuItemHeading>
+            </>
+          ) : (
+            options
+          )}
         </PopoverMenu>
         <div style={{ height: 1000 }} />
       </div>
