@@ -1,3 +1,9 @@
+## [164.7.3](https://github.com/Sage/carbon/compare/v164.7.2...v164.7.3) (2026-12-11)
+
+### Bug Fixes
+
+* **pill:** update S size Pill font token ([a003ebb](https://github.com/Sage/carbon/commit/a003ebb6593a463ec74a682c5925d8c6564df9be))
+
 ## [164.7.2](https://github.com/Sage/carbon/compare/v164.7.1...v164.7.2) (2026-12-11)
 
 ### Bug Fixes
