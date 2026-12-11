@@ -11,6 +11,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 - [Globals](#globals)
   - [Global styles](#global-styles)
   - [Theming](#theming)
+  - [Server-side rendering and multiple roots](#server-side-rendering-and-multiple-roots)
   - [Localisation](#localisation)
   - [Validation](#validation)
   - [PropTypes Support Removed](#proptypes-support-removed)
@@ -93,6 +94,20 @@ The themes available in Carbon include:
 - **none** - legacy themes that use old theme properties consumed by [ThemeProvider from the styled-components library](https://styled-components.com/docs/advanced#theming).
 
 To supply the theme styles to your components, you can pass them via the [Carbon Provider](../?path=/docs/carbon-provider--docs).
+
+### Server-side rendering and multiple roots
+
+Carbon generates element IDs with React's [`useId`](https://react.dev/reference/react/useId). If you server-render Carbon, or render more than one independent React root on a page, give each root a unique `identifierPrefix` and use the same prefix when rendering on the server and hydrating on the client:
+
+```jsx
+// client
+hydrateRoot(container, <App />, { identifierPrefix: "app-1-" });
+
+// server (React 18 streaming APIs)
+renderToPipeableStream(<App />, { identifierPrefix: "app-1-" });
+```
+
+Without a matching prefix, generated IDs (for example in `TokensWrapper` token overrides and portal containers) can collide between roots or differ between server and client, breaking styles or causing hydration warnings.
 
 ### Localisation
 
