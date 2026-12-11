@@ -15,7 +15,52 @@ import {
   TableComponent,
   ZebraStripedTableComponent,
   TableMenuFocusComponent,
+  SubtleStickyBorderTable,
 } from "./components.test-pw";
+
+for (const variant of ["subtle-white", "subtle-grey"] as const) {
+  test(`keeps ${variant} header borders aligned with sticky columns while scrolling`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SubtleStickyBorderTable variant={variant} />);
+    const scroller = page.locator('[data-element="table-scroll-container"]');
+    const first = page.locator("thead tr > :first-child");
+    const last = page.locator("thead tr > :last-child");
+    const firstBody = page.getByRole("cell", { name: "First cell" });
+    const lastBody = page.getByRole("cell", { name: "Last cell" });
+
+    await expect(first).toHaveCSS("border-left-width", "1px");
+    await expect(last).toHaveCSS("border-right-width", "1px");
+    await expect(first).toHaveCSS(
+      "border-left-color",
+      await first.evaluate((el) => getComputedStyle(el).borderBottomColor),
+    );
+    await expect(last).toHaveCSS(
+      "border-right-color",
+      await last.evaluate((el) => getComputedStyle(el).borderBottomColor),
+    );
+
+    for (const fraction of [0, 0.5, 1]) {
+      await scroller.evaluate((el, amount) => {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) * amount;
+      }, fraction);
+      const edges = await Promise.all(
+        [first, last, firstBody, lastBody].map((cell) => cell.boundingBox()),
+      );
+      const [firstHeaderBox, lastHeaderBox, firstBodyBox, lastBodyBox] = edges;
+      if (!firstHeaderBox || !lastHeaderBox || !firstBodyBox || !lastBodyBox) {
+        throw new Error("Expected all header and body cells to be visible");
+      }
+      expect(firstHeaderBox.x).toBeCloseTo(firstBodyBox.x, 0);
+      expect(lastHeaderBox.x + lastHeaderBox.width).toBeCloseTo(
+        lastBodyBox.x + lastBodyBox.width,
+        0,
+      );
+    }
+    expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+}
 
 for (const customTrigger of [false, true]) {
   test(`holding an open table ActionPopover trigger closes it once on release (custom trigger=${customTrigger})`, async ({

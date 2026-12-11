@@ -20,6 +20,29 @@ import {
 import MultiActionButton from "../multi-action-button";
 import Dialog from "../dialog";
 
+export const SubtleStickyBorderTable = ({
+  variant,
+}: {
+  variant: "subtle-white" | "subtle-grey";
+}) => (
+  <Table variant={variant} maxWidth="400px" stickyColumn="both">
+    <TableHead>
+      <TableRow id="border-header-row">
+        <TableHeader width="150px">First header</TableHeader>
+        <TableHeader width="400px">Middle header</TableHeader>
+        <TableHeader width="150px">Last header</TableHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow id="border-body-row">
+        <TableCell>First cell</TableCell>
+        <TableCell>Middle cell</TableCell>
+        <TableCell>Last cell</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+);
+
 export const TableMenuFocusComponent = ({
   menuType,
   withSubmenu = false,
