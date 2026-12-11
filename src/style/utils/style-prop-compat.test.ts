@@ -74,11 +74,11 @@ describe("style-prop compatibility utilities", () => {
     });
     expect(grid({ gridColumn: "1 / span 2", gridGap: 2 })).toEqual({
       "grid-column": "1 / span 2",
-      "grid-gap": "var(--spacing200)",
+      "grid-gap": "var(--global-space-layout-2-xs)",
     });
     expect(position({ position: "absolute", top: 2, zIndex: 3 })).toEqual({
       position: "absolute",
-      top: "var(--spacing200)",
+      top: "var(--global-space-layout-2-xs)",
       "z-index": 3,
     });
   });
@@ -133,7 +133,7 @@ describe("style-prop compatibility utilities", () => {
 
   it("uses legacy grid-gap scales and raw pixel fallbacks", () => {
     expect(grid({ gridGap: 3, gridRowGap: 12 })).toEqual({
-      "grid-gap": "var(--spacing300)",
+      "grid-gap": "var(--global-space-layout-xs)",
       "grid-row-gap": "12px",
     });
     expect(
@@ -239,7 +239,7 @@ describe("style-prop compatibility utilities", () => {
   it("covers grid gap and background compatibility branches", () => {
     expect(grid({ gridGap: 0, gridRowGap: "1rem", gridColumnGap: -2 })).toEqual(
       {
-        "grid-gap": "var(--spacing000)",
+        "grid-gap": "var(--global-space-none)",
         "grid-row-gap": "1rem",
         "grid-column-gap": "-2px",
       },

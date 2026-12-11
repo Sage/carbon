@@ -10,6 +10,22 @@ const greenBackground: React.CSSProperties = {
   width: "100px",
 };
 
+export const GapTokenResolution = () => (
+  <div style={{ "--spacing200": "99px" } as React.CSSProperties}>
+    <Box
+      data-role="gap-token-resolution"
+      display="grid"
+      p={2}
+      gap={2}
+      rowGap={2}
+      columnGap={2}
+    >
+      <div>First item</div>
+      <div>Second item</div>
+    </Box>
+  </div>
+);
+
 const darkTealBackground: React.CSSProperties = {
   backgroundColor: "rgb(0, 26, 37)",
   display: "inline-block",

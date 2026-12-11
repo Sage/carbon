@@ -10,7 +10,7 @@ import {
   color as legacyColor,
 } from "styled-system";
 import baseTheme from "../themes/base";
-import { defaultSpace } from "./style-prop-defaults";
+import { legacySpace as legacyTokenSpace } from "./style-prop-defaults";
 import { defaultColors, defaultPalette } from "./legacy-color-defaults";
 import { space, resolveSpacingValue } from "./spacing";
 import {
@@ -71,8 +71,8 @@ const rulesFor = (element: HTMLElement) => {
 };
 
 describe("style-prop migration compatibility", () => {
-  test("defaults reproduce the former base-theme spacing and color values", () => {
-    expect(defaultSpace).toEqual(baseTheme.space);
+  test("legacy defaults reproduce the former base-theme spacing and color values", () => {
+    expect(legacyTokenSpace).toEqual(baseTheme.space);
     expect(defaultColors).toEqual(baseTheme.colors);
     expect(Object.keys(defaultPalette)).toEqual(Object.keys(baseTheme.palette));
   });
@@ -135,8 +135,8 @@ describe("style-prop migration compatibility", () => {
   });
 
   test("uses Carbon's spacing defaults without constructing a theme", () => {
-    expect(resolveSpacingValue(0)).toBe("var(--spacing000)");
-    expect(resolveSpacingValue(3)).toBe("var(--spacing300)");
+    expect(resolveSpacingValue(0)).toBe("var(--global-space-none)");
+    expect(resolveSpacingValue(3)).toBe("var(--global-space-layout-xs)");
     expect(resolveSpacingValue(50)).toBe("50px");
     expect(resolveSpacingValue("compact", { space: {} })).toBe("compact");
     expect(resolveSpacingValue(2, { space: [] })).toBe("2px");
@@ -156,8 +156,8 @@ describe("style-prop migration compatibility", () => {
       />,
     );
     const box = screen.getByTestId("box");
-    expect(box).toHaveStyleRule("padding", "var(--spacing000)");
-    expect(box).toHaveStyleRule("padding", "var(--spacing200)", {
+    expect(box).toHaveStyleRule("padding", "var(--global-space-none)");
+    expect(box).toHaveStyleRule("padding", "var(--global-space-layout-2-xs)", {
       media: "screen and (min-width: 40em)",
     });
     expect(box).toHaveStyleRule("min-width", "200px", {
@@ -168,9 +168,11 @@ describe("style-prop migration compatibility", () => {
       "background-color",
       baseTheme.colors.destructive?.hover,
     );
-    expect(box).toHaveStyleRule("gap", "var(--spacing200)");
-    expect(box).toHaveStyleRule("top", "var(--spacing200)");
-    expect(grid({ gridGap: 2 })).toEqual({ "grid-gap": "var(--spacing200)" });
+    expect(box).toHaveStyleRule("gap", "var(--global-space-layout-2-xs)");
+    expect(box).toHaveStyleRule("top", "var(--global-space-layout-2-xs)");
+    expect(grid({ gridGap: 2 })).toEqual({
+      "grid-gap": "var(--global-space-layout-2-xs)",
+    });
   });
 
   test("Box uses styled-system's spacing fallback with a partial theme", () => {

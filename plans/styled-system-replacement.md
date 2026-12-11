@@ -23,9 +23,18 @@ Each phase is a separately reviewable and releasable pull request.
 
 ## Compatibility rules
 
-- Existing component APIs keep legacy numeric spacing semantics: numbers index
-  a supplied `theme.space`, or Carbon's explicit token-backed spacing mapping
-  when that scale is absent. Box no longer injects the legacy base theme.
+- Numeric spacing indexes a supplied `theme.space`. With no provider (or an
+  empty theme), it uses equivalent new global-space tokens. A non-empty theme
+  without `space` retains styled-system's numeric pixel fallback. Box does not
+  inject the legacy base theme.
+- Numeric `gap`, `rowGap` and `columnGap` always use the new global-space tokens,
+  independently of theme providers and consumer scales. CSS strings pass through
+  unchanged. These gap props remain distinct from the grid-gap compatibility
+  utilities, which honour the supplied scale.
+- New token references require their definitions, for example from TokensWrapper.
+  They do not fall back to legacy CSS variables. Consumers that only define or
+  override legacy variables must supply a spacing scale for ordinary spacing,
+  and use new token definitions or explicit CSS strings for gaps.
 - Consumer theme scales, palette overrides and breakpoint configuration remain
   supported. CarbonProvider is unchanged for components still using the theme.
 - Legacy color aliases retain their existing values through standalone defaults;

@@ -1,5 +1,7 @@
 import React from "react";
-import { getGapValue } from "../../style/utils/box-gap";
+import { ThemeProvider } from "styled-components";
+import CarbonProvider from "../carbon-provider";
+import baseTheme from "../../style/themes/base";
 import { render, screen } from "@testing-library/react";
 import {
   testStyledSystemSpacing,
@@ -44,7 +46,11 @@ test("logs a deprecation warning only once when two Boxes use an unsupported as 
 });
 
 testStyledSystemSpacing(
-  (props) => <Box data-role="box" {...props} />,
+  (props) => (
+    <ThemeProvider theme={baseTheme}>
+      <Box data-role="box" {...props} />
+    </ThemeProvider>
+  ),
   () => screen.getByTestId("box"),
 );
 testStyledSystemColor(
@@ -64,12 +70,20 @@ testStyledSystemGrid(
   () => screen.getByTestId("box"),
 );
 testStyledSystemPosition(
-  (props) => <Box data-role="box" {...props} />,
+  (props) => (
+    <ThemeProvider theme={baseTheme}>
+      <Box data-role="box" {...props} />
+    </ThemeProvider>
+  ),
   () => screen.getByTestId("box"),
 );
 
 test("renders global-space aliases while retaining legacy numeric spacing", () => {
-  render(<Box p="m" m={8} data-role="box" />);
+  render(
+    <ThemeProvider theme={baseTheme}>
+      <Box p="m" m={8} data-role="box" />
+    </ThemeProvider>,
+  );
 
   const box = screen.getByTestId("box");
   expect(box).toHaveStyleRule("padding", "var(--global-space-layout-m)");
@@ -105,24 +119,86 @@ test("sets the styling for 'gap' when it is passed in as a prop", () => {
   render(<Box display="flex" gap="20px" data-role="box" />);
 
   const box = screen.getByTestId("box");
-  const gap = getGapValue("20px");
-  expect(box).toHaveStyle(`gap: ${gap}`);
+  expect(box).toHaveStyleRule("gap", "20px");
 });
 
 test("sets the styling for 'row-gap' when it is passed in as a prop", () => {
   render(<Box display="flex" rowGap="20px" data-role="box" />);
 
   const box = screen.getByTestId("box");
-  const rowGap = getGapValue("20px");
-  expect(box).toHaveStyle(`row-gap: ${rowGap}`);
+  expect(box).toHaveStyleRule("row-gap", "20px");
 });
 
 test("sets the styling for 'column-gap' when it is passed in as a prop", () => {
   render(<Box display="flex" columnGap="20px" data-role="box" />);
 
   const box = screen.getByTestId("box");
-  const columnGap = getGapValue("20px");
-  expect(box).toHaveStyle(`column-gap: ${columnGap}`);
+  expect(box).toHaveStyleRule("column-gap", "20px");
+});
+
+const gapContexts = [
+  {
+    name: "without a provider",
+    wrap: (element: React.ReactElement) => element,
+  },
+  {
+    name: "with an empty theme",
+    wrap: (element: React.ReactElement) => (
+      <ThemeProvider theme={{}}>{element}</ThemeProvider>
+    ),
+  },
+  {
+    name: "with CarbonProvider",
+    wrap: (element: React.ReactElement) => (
+      <CarbonProvider>{element}</CarbonProvider>
+    ),
+  },
+  {
+    name: "with a consumer spacing scale",
+    wrap: (element: React.ReactElement) => (
+      <ThemeProvider theme={{ space: [0, "111px", "999px"] }}>
+        {element}
+      </ThemeProvider>
+    ),
+  },
+  {
+    name: "with a partial theme",
+    wrap: (element: React.ReactElement) => (
+      <ThemeProvider theme={{ colors: { brand: "red" } }}>
+        {element}
+      </ThemeProvider>
+    ),
+  },
+];
+
+describe.each(gapContexts)("gap tokens $name", ({ wrap }) => {
+  test.each([
+    ["gap", "gap"],
+    ["columnGap", "column-gap"],
+    ["rowGap", "row-gap"],
+  ] as const)(
+    "%s ignores the theme and uses new tokens",
+    (prop, cssProperty) => {
+      render(wrap(<Box display="flex" data-role="box" {...{ [prop]: 2 }} />));
+
+      expect(screen.getByTestId("box")).toHaveStyleRule(
+        cssProperty,
+        "var(--global-space-layout-2-xs)",
+      );
+    },
+  );
+});
+
+test("consumer spacing overrides padding while gaps stay on the new tokens", () => {
+  render(
+    <ThemeProvider theme={{ space: [0, "111px", "999px"] }}>
+      <Box display="flex" data-role="box" p={2} gap={2} />
+    </ThemeProvider>,
+  );
+
+  const box = screen.getByTestId("box");
+  expect(box).toHaveStyleRule("padding", "999px");
+  expect(box).toHaveStyleRule("gap", "var(--global-space-layout-2-xs)");
 });
 
 test("overrides the styling for 'display' when `hidden` is passed in as a prop", () => {

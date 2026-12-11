@@ -1,5 +1,7 @@
 import React from "react";
+import { ThemeProvider } from "styled-components";
 import { render, screen } from "@testing-library/react";
+import baseTheme from "../../../style/themes/base";
 import FlexTileCell from "./flex-tile-cell.component";
 import {
   testStyledSystemFlexBox,
@@ -10,17 +12,37 @@ import FlexTileDivider from "../flex-tile-divider";
 
 describe("FlexTileCell", () => {
   testStyledSystemMargin(
-    (props) => <FlexTileCell {...props}>Test</FlexTileCell>,
+    (props) => (
+      <ThemeProvider theme={baseTheme}>
+        <FlexTileCell {...props}>Test</FlexTileCell>
+      </ThemeProvider>
+    ),
     () => screen.getByText("Test"),
   );
   testStyledSystemPadding(
-    (props) => <FlexTileCell {...props}>Test</FlexTileCell>,
+    (props) => (
+      <ThemeProvider theme={baseTheme}>
+        <FlexTileCell {...props}>Test</FlexTileCell>
+      </ThemeProvider>
+    ),
     () => screen.getByText("Test"),
   );
   testStyledSystemFlexBox(
     (props) => <FlexTileCell {...props}>Test</FlexTileCell>,
     () => screen.getByText("Test"),
   );
+
+  it("uses new spacing tokens without a theme provider", () => {
+    render(
+      <FlexTileCell p={2} m={1}>
+        Test
+      </FlexTileCell>,
+    );
+
+    const cell = screen.getByText("Test");
+    expect(cell).toHaveStyleRule("padding", "var(--global-space-layout-2-xs)");
+    expect(cell).toHaveStyleRule("margin", "var(--global-space-layout-3-xs)");
+  });
 
   it("does not render when falsy children are passed", () => {
     render(<FlexTileCell data-role="flex-tile-cell">{null}</FlexTileCell>);

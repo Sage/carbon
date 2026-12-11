@@ -169,8 +169,8 @@ const scaledValue =
       property,
     );
 
-// An unthemed Box formerly received Carbon's base theme. A non-empty consumer
-// theme without space instead used styled-system's own default scale.
+// Unthemed Box spacing uses the new tokens. Supplied scales remain authoritative;
+// a non-empty consumer theme without space retains styled-system's fallback.
 const styledSystemSpace = [0, 4, 8, 16, 32, 64, 128, 256, 512];
 export const getSpaceScale = (theme?: Theme): Scale =>
   theme?.space ??

@@ -16,7 +16,7 @@ describe("local spacing compatibility", () => {
     expect(resolveSpacingValue(0, baseTheme)).toBe("var(--spacing000)");
     expect(resolveSpacingValue(8, baseTheme)).toBe("var(--spacing800)");
     expect(resolveSpacingValue(-2, baseTheme)).toBe("-var(--spacing200)");
-    expect(resolveSpacingValue(2)).toBe("var(--spacing200)");
+    expect(resolveSpacingValue(2)).toBe("var(--global-space-layout-2-xs)");
   });
 
   it("adds token aliases without changing CSS string values", () => {
@@ -48,12 +48,16 @@ describe("local spacing compatibility", () => {
 
   it("returns plain rules for shorthands and responsive values", () => {
     expect(space({ p: [1, null, 2], mx: "s" })).toEqual({
-      padding: "var(--spacing100)",
-      "@media screen and (min-width: 52em)": { padding: "var(--spacing200)" },
+      padding: "var(--global-space-layout-3-xs)",
+      "@media screen and (min-width: 52em)": {
+        padding: "var(--global-space-layout-2-xs)",
+      },
       "margin-left": spacingTokenValues.s,
       "margin-right": spacingTokenValues.s,
     });
-    expect(margin({ m: 1, p: 2 })).toEqual({ margin: "var(--spacing100)" });
+    expect(margin({ m: 1, p: 2 })).toEqual({
+      margin: "var(--global-space-layout-3-xs)",
+    });
   });
 
   it("uses named breakpoint and media-query responsive objects", () => {
@@ -104,12 +108,18 @@ describe("local spacing compatibility", () => {
       "unknown",
     );
     expect(space({ p: null, m: [null, 1, 2, 3, 4] })).toEqual({
-      "@media screen and (min-width: 40em)": { margin: "var(--spacing100)" },
-      "@media screen and (min-width: 52em)": { margin: "var(--spacing200)" },
-      "@media screen and (min-width: 64em)": { margin: "var(--spacing300)" },
+      "@media screen and (min-width: 40em)": {
+        margin: "var(--global-space-layout-3-xs)",
+      },
+      "@media screen and (min-width: 52em)": {
+        margin: "var(--global-space-layout-2-xs)",
+      },
+      "@media screen and (min-width: 64em)": {
+        margin: "var(--global-space-layout-xs)",
+      },
     });
     expect(space({ p: { unknown: 1, skipped: undefined } })).toEqual({
-      padding: "var(--spacing100)",
+      padding: "var(--global-space-layout-3-xs)",
     });
     expect(
       space({
@@ -136,8 +146,12 @@ describe("local spacing compatibility", () => {
         margin: "8px",
       },
     });
-    expect(padding({ p: 1, m: 2 })).toEqual({ padding: "var(--spacing100)" });
-    expect(margin({ m: 1, p: 2 })).toEqual({ margin: "var(--spacing100)" });
+    expect(padding({ p: 1, m: 2 })).toEqual({
+      padding: "var(--global-space-layout-3-xs)",
+    });
+    expect(margin({ m: 1, p: 2 })).toEqual({
+      margin: "var(--global-space-layout-3-xs)",
+    });
   });
 
   it("keeps negative padding values as explicit pixel declarations", () => {

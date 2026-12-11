@@ -17,6 +17,15 @@ test.each<Gap>([...GAP_VALUES, "20px", "20%"])(
   },
 );
 
+test("uses the new column-gap token for numeric gaps", () => {
+  render(<FlexTileContainer columnGap={2}>content</FlexTileContainer>);
+
+  expect(screen.getByText("content")).toHaveStyleRule(
+    "column-gap",
+    "var(--global-space-layout-2-xs)",
+  );
+});
+
 test("should not render when falsy children are passed", () => {
   render(
     <FlexTileContainer data-role="flex-tile-container">
