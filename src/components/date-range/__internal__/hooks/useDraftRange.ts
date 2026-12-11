@@ -3,9 +3,25 @@ import { differenceInCalendarDays, format as formatDate } from "date-fns";
 import type { DateRange as DayPickerRange } from "react-day-picker";
 
 import useLocale from "../../../../hooks/__internal__/useLocale";
-import { formattedValue } from "../../../date/__internal__/utils/utils";
+import {
+  formattedValue,
+  parseISODate,
+} from "../../../date/__internal__/utils/utils";
+import type { DateInputValue } from "../../date-range.component";
+import ISO_DATE_FORMAT from "../date-range.constants";
 
-type RangeText = [string, string];
+type RangeValue = [DateInputValue, DateInputValue];
+
+const emptyDateInputValue = (allowEmptyValue?: boolean): DateInputValue => ({
+  formattedValue: "",
+  rawValue: allowEmptyValue ? "" : null,
+});
+
+const areRangesEqual = (first: RangeValue, second: RangeValue) =>
+  first[0].formattedValue === second[0].formattedValue &&
+  first[0].rawValue === second[0].rawValue &&
+  first[1].formattedValue === second[1].formattedValue &&
+  first[1].rawValue === second[1].rawValue;
 
 const isSameDay = (first: Date, second: Date) =>
   differenceInCalendarDays(first, second) === 0;
@@ -19,32 +35,40 @@ const useDraftRange = ({
   committed,
   format,
   toDate,
+  allowEmptyValue,
 }: {
   isPickerOpen: boolean;
   /** The value the field currently holds. */
-  committed: RangeText;
+  committed: RangeValue;
   format: string;
   toDate: (text?: string) => Date | undefined;
+  allowEmptyValue?: boolean;
 }) => {
   const { ariaLabels, dateFnsLocale } = useLocale().date;
-  const [committedStart, committedEnd] = committed;
-
-  const [draft, setDraft] = useState<RangeText>(["", ""]);
-  const [draftSource, setDraftSource] = useState<RangeText>(["", ""]);
+  const [draft, setDraft] = useState<RangeValue>([
+    emptyDateInputValue(allowEmptyValue),
+    emptyDateInputValue(allowEmptyValue),
+  ]);
+  const [draftSource, setDraftSource] = useState<RangeValue>([
+    emptyDateInputValue(allowEmptyValue),
+    emptyDateInputValue(allowEmptyValue),
+  ]);
   const [statusMessage, setStatusMessage] = useState("");
 
-  if (
-    isPickerOpen &&
-    (draftSource[0] !== committedStart || draftSource[1] !== committedEnd)
-  ) {
+  if (isPickerOpen && !areRangesEqual(draftSource, committed)) {
     setDraftSource(committed);
     setDraft(committed);
   }
 
   // The selection in effect: the draft while the picker is open, otherwise the committed value.
-  const selectedRangeFormatted = isPickerOpen ? draft : committed;
-  const startDate = toDate(selectedRangeFormatted[0]);
-  const endDate = toDate(selectedRangeFormatted[1]);
+  const selectedRangeValues = isPickerOpen ? draft : committed;
+  const selectedRangeFormatted = selectedRangeValues.map(
+    (item) => item.formattedValue,
+  );
+  const toSelectedDate = (item: DateInputValue) =>
+    item.rawValue ? parseISODate(item.rawValue) : toDate(item.formattedValue);
+  const startDate = toSelectedDate(selectedRangeValues[0]);
+  const endDate = toSelectedDate(selectedRangeValues[1]);
 
   const selectedRange: DayPickerRange | undefined =
     startDate && endDate
@@ -78,9 +102,13 @@ const useDraftRange = ({
       }
     }
 
+    const dateToInputValue = (day: Date): DateInputValue => ({
+      formattedValue: formattedValue(format, day),
+      rawValue: formattedValue(ISO_DATE_FORMAT, day),
+    });
     setDraft([
-      formattedValue(format, newStart),
-      newEnd ? formattedValue(format, newEnd) : "",
+      dateToInputValue(newStart),
+      newEnd ? dateToInputValue(newEnd) : emptyDateInputValue(allowEmptyValue),
     ]);
     setStatusMessage(
       newEnd
@@ -95,14 +123,17 @@ const useDraftRange = ({
 
   const clear = () => {
     setStatusMessage("");
-    setDraft(["", ""]);
+    setDraft([
+      emptyDateInputValue(allowEmptyValue),
+      emptyDateInputValue(allowEmptyValue),
+    ]);
   };
 
   return {
     selectedRangeFormatted,
     selectedRange,
     statusMessage,
-    hasChanges: draft[0] !== committedStart || draft[1] !== committedEnd,
+    hasChanges: !areRangesEqual(draft, committed),
     draft,
     startDraft,
     selectDay,

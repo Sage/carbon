@@ -406,7 +406,7 @@ test.describe("Combined date range", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(trigger(page)).toHaveText("10/07/2025 to");
     await expect(trigger(page)).toBeFocused();
-    expect(applied).toEqual(["2025-07-10", ""]);
+    expect(applied).toEqual(["2025-07-10", null]);
   });
 
   test("moves focus to the first date after changing the month", async ({
