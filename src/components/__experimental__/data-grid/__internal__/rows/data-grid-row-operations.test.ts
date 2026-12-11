@@ -21,22 +21,23 @@ const rows: Row[] = [
 ];
 const getRowId = (row: Row) => row.id;
 
+const cellColumns = {
+  dropdown: {
+    field: "name",
+    headerName: "Name",
+    type: "dropdown",
+    options: [{ label: "Updated", value: "Updated" }],
+  },
+  checkbox: { field: "selected", headerName: "Selected", type: "checkbox" },
+  text: { field: "name", headerName: "Name", type: "text" },
+} as const;
+
 const cellChange = (
   value: unknown,
   type: "text" | "dropdown" | "checkbox" = "text",
 ): DataGridCellCommitParams<Row> => ({
   api: {} as DataGridApi<Row>,
-  column:
-    type === "dropdown"
-      ? {
-          field: "name",
-          headerName: "Name",
-          type,
-          options: [{ label: "Updated", value: "Updated" }],
-        }
-      : type === "checkbox"
-        ? { field: "selected", headerName: "Selected", type }
-        : { field: "name", headerName: "Name", type },
+  column: cellColumns[type] as DataGridCellCommitParams<Row>["column"],
   field: type === "checkbox" ? "selected" : "name",
   row: rows[0],
   rowId: "a",

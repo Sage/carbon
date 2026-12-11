@@ -114,25 +114,21 @@ export function getDropLocation(
     const sourceIndex = items.findIndex(({ id }) => id === sourceId);
     after = after || (sourceIndex >= 0 && items[sourceIndex + 1] === target);
     const trailing = after !== reversedAxis;
+    let position: DropIndicatorPosition;
+    if (useHorizontal) position = trailing ? "right" : "left";
+    else position = trailing ? "bottom" : "top";
     return {
       id: target.id,
       placement: after ? "after" : "before",
-      position: useHorizontal
-        ? trailing
-          ? "right"
-          : "left"
-        : trailing
-          ? "bottom"
-          : "top",
+      position,
     };
   }
-  const position: DropIndicatorPosition = useHorizontal
-    ? x < bounds.left + bounds.width / 2
-      ? "left"
-      : "right"
-    : y < bounds.top + bounds.height / 2
-      ? "top"
-      : "bottom";
+  let position: DropIndicatorPosition;
+  if (useHorizontal) {
+    position = x < bounds.left + bounds.width / 2 ? "left" : "right";
+  } else {
+    position = y < bounds.top + bounds.height / 2 ? "top" : "bottom";
+  }
   const leading = useHorizontal ? position === "left" : position === "top";
   // In a wrapped horizontal layout, top/bottom still follow row order.
   const before = (useHorizontal || !horizontal) && reverse ? !leading : leading;

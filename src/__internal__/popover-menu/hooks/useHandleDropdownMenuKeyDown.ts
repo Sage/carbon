@@ -160,13 +160,11 @@ export const useHandleDropdownMenuKeyDown = (
       ) {
         ev.preventDefault();
 
-        const baseIndex = highlightedItem
-          ? items.indexOf(highlightedItem)
-          : selectedItem
-            ? items.indexOf(selectedItem)
-            : ev.key === "PageDown"
-              ? 0
-              : items.length - 1;
+        const currentItem = highlightedItem || selectedItem;
+        const fallbackIndex = ev.key === "PageDown" ? 0 : items.length - 1;
+        const baseIndex = currentItem
+          ? items.indexOf(currentItem)
+          : fallbackIndex;
         const delta =
           ev.key === "PageDown" ? PAGE_NAVIGATION_SIZE : -PAGE_NAVIGATION_SIZE;
         const targetIndex = Math.min(

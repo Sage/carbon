@@ -18,6 +18,11 @@ interface StyledSwitchProps {
   $labelInline?: boolean;
 }
 
+const getThumbTransform = (checked?: boolean, size?: string) => {
+  if (!checked) return "translateX(0)";
+  return size === "large" ? "translateX(32px)" : "translateX(15px)";
+};
+
 const StyledSwitch = styled.div.attrs(applyBaseTheme)<StyledSwitchProps>`
   ${margin}
   display: ${({ $labelInline }) => ($labelInline ? "flex" : "inline-flex")};
@@ -196,11 +201,7 @@ const StyledSwitchThumb = styled.span<StyledSwitchThumbProps>`
     transition: ${$disableTransitions
       ? "none"
       : "transform 0.2s ease, background-color 0.2s ease"};
-    transform: ${$checked
-      ? $size === "large"
-        ? "translateX(32px)"
-        : "translateX(15px)"
-      : "translateX(0)"};
+    transform: ${getThumbTransform($checked, $size)};
 
     ${$checked &&
     !$disabled &&
@@ -274,11 +275,7 @@ const StyledSwitchLoaderWrapper = styled.span<StyledSwitchLoaderWrapperProps>`
     align-items: center;
     justify-content: center;
     transition: ${$disableTransitions ? "none" : "transform 0.2s ease"};
-    transform: ${$checked
-      ? $size === "large"
-        ? "translateX(32px)"
-        : "translateX(15px)"
-      : "translateX(0)"};
+    transform: ${getThumbTransform($checked, $size)};
   `}
 `;
 

@@ -207,11 +207,9 @@ test.each([
     act(() => result.current.registerCell(0, 1, cell));
     rerender({ indexes: [0, 1], exists: !removed });
 
-    const expectedFocus = externalFocus
-      ? outside
-      : removed
-        ? document.body
-        : cell;
+    let expectedFocus: HTMLElement = cell;
+    if (externalFocus) expectedFocus = outside;
+    else if (removed) expectedFocus = document.body;
     expect(expectedFocus).toHaveFocus();
     unmount();
     cell.remove();
@@ -322,11 +320,9 @@ test.each([
     first.remove();
     rerender({ indexes: [50, 51] });
     expect(result.current.active).toEqual({ row: targetRow, column: 0 });
-    const expectedFocus = externalFocus
-      ? outside
-      : focused && registered
-        ? next
-        : document.body;
+    let expectedFocus: HTMLElement = document.body;
+    if (externalFocus) expectedFocus = outside;
+    else if (focused && registered) expectedFocus = next;
     expect(expectedFocus).toHaveFocus();
     next.remove();
     outside.remove();

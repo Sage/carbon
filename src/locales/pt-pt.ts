@@ -23,12 +23,10 @@ const ptPT: Partial<Locale> = {
     ariaLabels: {
       close: () => "Fechar",
     },
-    selected: (count, total) =>
-      total
-        ? `${count} de ${total} registos selecionados`
-        : count === 1
-          ? `${count} selecionado`
-          : `${count} selecionados`,
+    selected: (count, total) => {
+      if (total) return `${count} de ${total} registos selecionados`;
+      return count === 1 ? `${count} selecionado` : `${count} selecionados`;
+    },
   },
   breadcrumbs: {
     ariaLabel: () => "caminho de navegação",

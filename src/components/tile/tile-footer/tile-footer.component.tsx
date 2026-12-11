@@ -15,15 +15,18 @@ export interface TileFooterProps extends PaddingProps, TagProps {
   variant?: DeprecatedFooterVariant | FooterVariant;
 }
 
+const getFooterVariant = (
+  variant?: DeprecatedFooterVariant | FooterVariant,
+): FooterVariant | undefined => {
+  if (variant === "black") return "selected";
+  if (variant === "selected" || variant === "active") return variant;
+  return undefined;
+};
+
 export const TileFooter = ({ variant, children, ...rest }: TileFooterProps) => {
   const { setHasFooter, setFooterVariant } = useTileContext();
 
-  const actualVariant: FooterVariant | undefined =
-    variant === "black"
-      ? "selected"
-      : variant === "selected" || variant === "active"
-        ? variant
-        : undefined;
+  const actualVariant = getFooterVariant(variant);
 
   useEffect(() => {
     setHasFooter(true);

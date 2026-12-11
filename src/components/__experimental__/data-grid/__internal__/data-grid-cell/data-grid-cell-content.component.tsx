@@ -33,6 +33,36 @@ const DataGridCellContent = <T extends object>({
     rowIndex,
   );
 
+  const renderDefaultContent = () => {
+    if (type === "checkbox") {
+      return (
+        <Checkbox
+          checked={Boolean(value)}
+          onChange={() => undefined}
+          aria-hidden="true"
+          {...{ inert: "" }}
+          tabIndex={-1}
+          size="medium"
+          disabled={readOnly}
+        />
+      );
+    }
+
+    if (column.type === "dropdown") {
+      return (
+        <>
+          <span>
+            {column.options.find((option) => option.value === value)?.label ??
+              String(value ?? "")}
+          </span>
+          {!readOnly && <Icon type="dropdown" aria-hidden />}
+        </>
+      );
+    }
+
+    return String(value ?? "");
+  };
+
   return (
     <StyledCellContent
       $cellType={type}
@@ -42,28 +72,7 @@ const DataGridCellContent = <T extends object>({
       aria-readonly={isCheckbox && readOnly ? true : undefined}
       aria-label={isCheckbox ? label : undefined}
     >
-      {content ??
-        (type === "checkbox" ? (
-          <Checkbox
-            checked={Boolean(value)}
-            onChange={() => undefined}
-            aria-hidden="true"
-            {...{ inert: "" }}
-            tabIndex={-1}
-            size="medium"
-            disabled={readOnly}
-          />
-        ) : column.type === "dropdown" ? (
-          <>
-            <span>
-              {column.options.find((option) => option.value === value)?.label ??
-                String(value ?? "")}
-            </span>
-            {!readOnly && <Icon type="dropdown" aria-hidden />}
-          </>
-        ) : (
-          String(value ?? "")
-        ))}
+      {content ?? renderDefaultContent()}
     </StyledCellContent>
   );
 };
