@@ -42,7 +42,7 @@ const CombinedWithState = ({
   );
 };
 
-const empty = { formattedValue: "", rawValue: "" };
+const empty = { formattedValue: "", rawValue: null };
 const july15 = { formattedValue: "15/07/2025", rawValue: "2025-07-15" };
 const july28 = { formattedValue: "28/07/2025", rawValue: "2025-07-28" };
 const rangeEvent = (
@@ -506,6 +506,42 @@ describe("selection", () => {
     ).toBeInTheDocument();
   });
 
+  it("preserves full dates when the display format omits the day", async () => {
+    const user = setup();
+    const onChange = jest.fn();
+    render(
+      <CombinedWithState
+        name="booking"
+        dateFormatOverride="MM/yyyy"
+        initialValue={["2025-07-15", "2025-07-28"]}
+        onChange={onChange}
+      />,
+    );
+
+    expect(getTrigger()).toHaveTextContent("07/2025 to 07/2025");
+    expect(screen.getAllByTestId("hidden-input")[0]).toHaveValue("2025-07-15");
+    expect(screen.getAllByTestId("hidden-input")[1]).toHaveValue("2025-07-28");
+    await user.click(getTrigger());
+    expect(
+      screen.getByRole("gridcell", { name: /15 July 2025/, selected: true }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("gridcell", { name: /28 July 2025/, selected: true }),
+    ).toBeInTheDocument();
+    await user.click(getDay(/16 July 2025/));
+    await user.click(getDay(/27 July 2025/));
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onChange).toHaveBeenCalledWith(
+      rangeEvent(
+        { formattedValue: "07/2025", rawValue: "2025-07-16" },
+        { formattedValue: "07/2025", rawValue: "2025-07-27" },
+        { name: "booking" },
+      ),
+    );
+    expect(screen.getAllByTestId("hidden-input")[0]).toHaveValue("2025-07-16");
+    expect(screen.getAllByTestId("hidden-input")[1]).toHaveValue("2025-07-27");
+  });
+
   it("makes the earlier date the start when the second click is before the start", async () => {
     const user = setup();
     const onChange = jest.fn();
@@ -638,6 +674,28 @@ describe("selection", () => {
 });
 
 describe("Clear and Apply", () => {
+  it("reports empty dates as empty strings when allowEmptyValue is set", async () => {
+    const user = setup();
+    const onChange = jest.fn();
+    const onBlur = jest.fn();
+    render(
+      <CombinedWithState
+        initialValue={["2025-07-15", "2025-07-28"]}
+        allowEmptyValue
+        onChange={onChange}
+        onBlur={onBlur}
+      />,
+    );
+
+    await user.click(getTrigger());
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    const emptyString = { formattedValue: "", rawValue: "" };
+    expect(onChange).toHaveBeenCalledWith(rangeEvent(emptyString, emptyString));
+    fireEvent.blur(getTrigger());
+    expect(onBlur).toHaveBeenCalledWith(rangeEvent(emptyString, emptyString));
+  });
+
   it("Clear empties the draft and keeps the calendar open without firing onChange", async () => {
     const user = setup();
     const onChange = jest.fn();
