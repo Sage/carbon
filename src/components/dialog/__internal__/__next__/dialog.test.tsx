@@ -846,7 +846,9 @@ describe("disableStickyOnSmallScreen", () => {
     expect(footer).toHaveStyleRule("border-radius", "0", { media });
     expect(footer).toHaveStyleRule("border-top", "none", { media });
     expect(footer).toHaveStyleRule("box-shadow", "none", { media });
-    expect(footer).toHaveStyleRule("padding-top", "0", { media });
+    expect(footer).toHaveStyleRule("padding-top", "var(--global-space-comp-l)");
+    expect(footer).toHaveStyleRule("min-height", "var(--global-size-3-xl)");
+    expect(footer).toHaveStyleRule("flex-shrink", "0");
   });
 
   test("preserves footer padding when it is not sticky", () => {
