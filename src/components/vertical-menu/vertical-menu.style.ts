@@ -177,7 +177,7 @@ export const StyledCollapsedCaret = styled.span`
   left: calc(50% + var(--global-space-comp-s));
   transform: translateY(-50%) scale(0.75);
   display: inline-flex;
-  opacity: 0.5;
+  opacity: 0.75;
   z-index: 1;
 
   ${StyledIcon} {
@@ -228,9 +228,10 @@ export const StyledFlyoutTitle = styled.span`
 export const StyledCollapsedLabel = styled.span`
   position: relative;
   display: block;
-  background-color: var(--nav-primary-bg-default);
+  background-color: var(--container-standard-bg-default);
   border-radius: var(--global-radius-container-s);
-  color: var(--nav-primary-label-default);
+  box-shadow: var(--global-depth-lvl1);
+  color: var(--container-standard-txt-default);
   font: var(--global-font-static-comp-medium-xs);
   padding: var(--global-space-comp-xs) var(--global-space-comp-s);
   white-space: nowrap;
@@ -242,7 +243,7 @@ export const StyledCollapsedLabel = styled.span`
     position: absolute;
     right: 100%;
     top: 0;
-    width: 12px;
+    width: 8px;
     height: 100%;
   }
 
@@ -254,7 +255,8 @@ export const StyledCollapsedLabel = styled.span`
     transform: translateY(-50%);
     border-top: var(--global-size-5-xs) solid transparent;
     border-bottom: var(--global-size-5-xs) solid transparent;
-    border-right: var(--global-size-5-xs) solid var(--nav-primary-bg-default);
+    border-right: var(--global-size-5-xs) solid
+      var(--container-standard-bg-default);
   }
 `;
 

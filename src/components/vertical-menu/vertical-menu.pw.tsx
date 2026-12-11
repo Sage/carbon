@@ -530,8 +530,9 @@ test.describe("when collapsed", () => {
     await expect(label).toHaveText("Custom link");
     const railBox = await page.getByRole("navigation").boundingBox();
     const labelBox = await label.boundingBox();
-    expect(labelBox?.x).toBeGreaterThan(
+    expect(labelBox?.x).toBeCloseTo(
       (railBox?.x ?? 0) + (railBox?.width ?? 0),
+      0,
     );
 
     await page.mouse.move(600, 600);
@@ -725,11 +726,12 @@ test.describe("when collapsed", () => {
 
     const navBox = await page.getByRole("navigation").boundingBox();
     const labelBox = await label.boundingBox();
-    // The label's 4px arrow spans the gap, so its tip touches the rail.
+    // The label sits on the rail's edge, with its arrow overlapping the rail.
     expect(
       (labelBox?.x ?? 0) - ((navBox?.x ?? 0) + (navBox?.width ?? 0)),
-    ).toBeCloseTo(4, 0);
+    ).toBeCloseTo(0, 0);
     await expect(label).toHaveCSS("border-radius", "6px");
+    await checkAccessibility(page);
   });
 
   test("should open the flyout beside the rail from the keyboard, keep Tab inside it, and return focus on Escape", async ({

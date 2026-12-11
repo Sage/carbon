@@ -42,8 +42,8 @@ import {
   VerticalMenuProvider,
 } from "../__internal__/vertical-menu.context";
 
-// The rail's 8px padding plus the label's 4px arrow, so the arrow touches the rail.
-const LABEL_MIDDLEWARE = [offset(12), shift()];
+// The rail's 8px padding, so the label sits on the rail's edge with its arrow overlapping the rail.
+const LABEL_MIDDLEWARE = [offset(8), shift()];
 const FLYOUT_EDGE_PADDING = 8;
 // The rail's 8px padding plus an 8px gap, measured from the item.
 const FLYOUT_RAIL_GAP = 16;
