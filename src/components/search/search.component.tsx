@@ -26,9 +26,9 @@ import {
   MenuItemSubtext,
   type PopoverControlProps,
 } from "../../__internal__/popover-menu";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+import RefComposer from "../../__internal__/ref-composer/ref-composer.component";
 import ResultsAnnouncement from "../../__internal__/results-announcement/results-announcement.component";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 
 const AssistiveHint = styled.span`
   display: none;
@@ -214,7 +214,7 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
     ref,
   ) => {
     const locale = useLocale();
-    const assistiveHintId = useRef(guid());
+    const assistiveHintId = useIdPolyfill();
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [containerElement, setContainerElement] =
       useState<HTMLDivElement | null>(null);
@@ -376,62 +376,67 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
       popoverControlProps?: PopoverControlProps;
       inputWidthOverride?: number;
     } = {}) => (
-      <TextInput
-        {...rest}
-        {...tagComponent("search", rest)}
-        validationMessagePositionTop={validationMessagePositionTop}
-        className={classNames}
-        id={id}
-        name={name}
-        type="search"
-        label={label || ""}
-        onChange={onChange}
-        onKeyDown={handleSearchInputKeyDown}
-        value={value}
-        size={size}
-        inputWidth={inputWidthOverride ?? mappedInputWidth}
-        maxWidth={maxWidth}
-        error={error}
-        aria-label={
-          ariaLabel || (label ? undefined : locale.search.searchButtonText())
-        }
-        ref={combineRefs(ref, inputRef)}
-        containerRef={containerRef}
-        {...popoverControlProps}
-        // only pass the aria-describedby prop to the input when the popoverControlProps are present, as this indicates that the input is being rendered within a popover menu
-        {...(popoverControlProps && {
-          "aria-describedby": assistiveHintId.current,
-        })}
-        inputIcon={
-          <>
-            <Divider
-              aria-hidden
-              data-role="search-divider"
-              height={`calc(100% - var(--global-space-comp-${size?.charAt(0) || "m"}))`}
-              p={0}
-              type="vertical"
-              as="div"
-            />
-            <Button
-              ref={buttonRef}
-              aria-label={searchButtonAriaLabel || searchButtonText}
-              className="search-button"
-              iconType="search"
-              inverse={inverse}
-              size={size}
-              variant="default"
-              variantType="subtle"
-              {...tagComponent(`${searchButtonText}-button`, {
-                "data-element": `${searchButtonText}-button`,
-                ...searchButtonDataProps,
-              })}
-              {...(onClick && {
-                onClick: () => onClick({ target: { name, id, value } }),
-              })}
-            />
-          </>
-        }
-      />
+      <RefComposer refs={[ref, inputRef]}>
+        {(combinedRef) => (
+          <TextInput
+            {...rest}
+            {...tagComponent("search", rest)}
+            validationMessagePositionTop={validationMessagePositionTop}
+            className={classNames}
+            id={id}
+            name={name}
+            type="search"
+            label={label || ""}
+            onChange={onChange}
+            onKeyDown={handleSearchInputKeyDown}
+            value={value}
+            size={size}
+            inputWidth={inputWidthOverride ?? mappedInputWidth}
+            maxWidth={maxWidth}
+            error={error}
+            aria-label={
+              ariaLabel ||
+              (label ? undefined : locale.search.searchButtonText())
+            }
+            ref={combinedRef}
+            containerRef={containerRef}
+            {...popoverControlProps}
+            // only pass the aria-describedby prop to the input when the popoverControlProps are present, as this indicates that the input is being rendered within a popover menu
+            {...(popoverControlProps && {
+              "aria-describedby": assistiveHintId,
+            })}
+            inputIcon={
+              <>
+                <Divider
+                  aria-hidden
+                  data-role="search-divider"
+                  height={`calc(100% - var(--global-space-comp-${size?.charAt(0) || "m"}))`}
+                  p={0}
+                  type="vertical"
+                  as="div"
+                />
+                <Button
+                  ref={buttonRef}
+                  aria-label={searchButtonAriaLabel || searchButtonText}
+                  className="search-button"
+                  iconType="search"
+                  inverse={inverse}
+                  size={size}
+                  variant="default"
+                  variantType="subtle"
+                  {...tagComponent(`${searchButtonText}-button`, {
+                    "data-element": `${searchButtonText}-button`,
+                    ...searchButtonDataProps,
+                  })}
+                  {...(onClick && {
+                    onClick: () => onClick({ target: { name, id, value } }),
+                  })}
+                />
+              </>
+            }
+          />
+        )}
+      </RefComposer>
     );
 
     const searchInput = renderSearchInput();
@@ -556,7 +561,7 @@ export const Search = React.forwardRef<SearchHandle, SearchProps>(
               popoverControlProps,
               inputWidthOverride: 100,
             })}
-            <AssistiveHint id={assistiveHintId.current}>
+            <AssistiveHint id={assistiveHintId}>
               {locale.search.assistiveHint?.()}
             </AssistiveHint>
             <ResultsAnnouncement

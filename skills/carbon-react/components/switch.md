@@ -34,7 +34,7 @@ A control that turns a single setting on or off, with the change taking effect a
 | autoFocus | boolean \| undefined | No |  |  |  | If true, the input will auto-focus on mount |  |
 | disabled | boolean \| undefined | No |  |  |  | Disables the switch |  |
 | id | string \| undefined | No |  |  |  | The id attribute of the hidden input |  |
-| inputHint | React.ReactNode | No |  |  |  | Hint text displayed below the switch |  |
+| inputHint | React.ReactNode | No |  |  |  | Hint text displayed below the label |  |
 | label | React.ReactNode | No |  |  |  | Accessible text label rendered above the switch |  |
 | labelInline | boolean \| undefined | No |  |  |  | When true, the label is displayed inline (beside the switch) rather than above it | false |
 | labelSpacing | 1 \| 2 \| undefined | No | 1 \| 2 |  |  | Spacing between the label and switch when labelInline is true (multiplier of base spacing unit) |  |

@@ -55,6 +55,7 @@ const useScrollBlock = (): {
   blockScroll: () => void;
   allowScroll: () => void;
 } => {
+  // This key is shared across roots, where hydrated useId values can collide.
   const { current: containerGuid } = useRef(guid());
   const originalValuesRef = useRef<string[]>([]);
 

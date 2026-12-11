@@ -1,3 +1,4 @@
+import RefComposer from "../../__internal__/ref-composer/ref-composer.component";
 import React, {
   useRef,
   forwardRef,
@@ -6,7 +7,6 @@ import React, {
   useEffect,
   useCallback,
   useState,
-  useMemo,
 } from "react";
 import { WidthProps } from "styled-system";
 
@@ -23,9 +23,9 @@ import {
 } from "../../style/utils";
 import useChildButtons from "../../hooks/__internal__/useChildButtons";
 import useAdaptiveSidebarModalFocus from "../../hooks/__internal__/useAdaptiveSidebarModalFocus";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import { PopoverMenu } from "../../__internal__/popover-menu";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import MultiActionButtonContext from "./__internal__/multi-action-button.context";
 import { TableBodyContext } from "../table/__internal__/contexts";
 
@@ -97,7 +97,7 @@ export const MultiActionButton = forwardRef<
   ) => {
     const buttonRef = useRef<HTMLButtonElement>(null);
     const { isInTable } = useContext(TableBodyContext);
-    const submenuId = useRef(guid());
+    const submenuId = useIdPolyfill();
 
     useImperativeHandle<MultiActionButtonHandle, MultiActionButtonHandle>(
       ref,
@@ -120,10 +120,7 @@ export const MultiActionButton = forwardRef<
     const [buttonElement, setButtonElement] = useState<HTMLDivElement | null>(
       null,
     );
-    const attachButton = useMemo(
-      () => combineRefs(buttonNode, setButtonElement),
-      [buttonNode],
-    );
+    const attachButton = useCombinedRefs(buttonNode, setButtonElement);
 
     const handleInsideClick = useClickAwayListener(hideButtons);
 
@@ -205,7 +202,7 @@ export const MultiActionButton = forwardRef<
               placement={position === "left" ? "bottom-start" : "bottom-end"}
               isButtonMenu
               disablePortal={!isInTable}
-              id={submenuId.current}
+              id={submenuId}
               controlElement={buttonElement}
               matchReferenceWidth={fullWidth}
               popoverStrategy="fixed"
@@ -213,30 +210,31 @@ export const MultiActionButton = forwardRef<
               controlWrapperStyle={{
                 width: fullWidth || width ? "100%" : undefined,
               }}
-              popoverControl={(ref, props) => {
-                const combinedRef = combineRefs(ref, buttonRef);
-                return (
-                  <Button
-                    {...props}
-                    className={showAdditionalButtons ? "active" : ""}
-                    data-element="toggle-button"
-                    ref={combinedRef}
-                    iconPosition="after"
-                    disabled={disabled}
-                    variantType={buttonType}
-                    size={size}
-                    subtext={subtext}
-                    onKeyDown={handleToggleButtonKeyDown}
-                    onClick={handleClick}
-                    isWhite={isWhite}
-                    fullWidth={fullWidth || !!width}
-                    {...filterOutStyledSystemSpacingProps(rest)}
-                  >
-                    {text}
-                    <Icon type="dropdown" color="inherit" bg="transparent" />
-                  </Button>
-                );
-              }}
+              popoverControl={(ref, props) => (
+                <RefComposer refs={[ref, buttonRef]}>
+                  {(combinedRef) => (
+                    <Button
+                      {...props}
+                      className={showAdditionalButtons ? "active" : ""}
+                      data-element="toggle-button"
+                      ref={combinedRef}
+                      iconPosition="after"
+                      disabled={disabled}
+                      variantType={buttonType}
+                      size={size}
+                      subtext={subtext}
+                      onKeyDown={handleToggleButtonKeyDown}
+                      onClick={handleClick}
+                      isWhite={isWhite}
+                      fullWidth={fullWidth || !!width}
+                      {...filterOutStyledSystemSpacingProps(rest)}
+                    >
+                      {text}
+                      <Icon type="dropdown" color="inherit" bg="transparent" />
+                    </Button>
+                  )}
+                </RefComposer>
+              )}
             >
               {children}
             </PopoverMenu>

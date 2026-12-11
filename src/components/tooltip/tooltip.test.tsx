@@ -14,11 +14,11 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 import Tooltip, { TooltipProps, InputSizes } from "./tooltip.component";
 import { TooltipPositions } from "./tooltip.config";
-import guid from "../../__internal__/utils/helpers/guid";
 
-const mockedGuid = "guid-12345";
-jest.mock("../../__internal__/utils/helpers/guid");
-(guid as jest.MockedFunction<typeof guid>).mockImplementation(() => mockedGuid);
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "guid-12345"),
+}));
 
 const originalUseFloating = jest.requireActual(
   "@floating-ui/react-dom",
@@ -40,14 +40,25 @@ describe("Tooltip", () => {
   describe("controlled", () => {
     it("matches snapshot when isVisible is true", () => {
       const { container } = renderTooltip({ isVisible: true });
-
       expect(container).toMatchSnapshot();
     });
 
     it("matches snapshot when isVisible is false", () => {
       const { container } = renderTooltip({ isVisible: false });
-
       expect(container).toMatchSnapshot();
+    });
+
+    it("renders with generated data-portal-entrance when isVisible is true", () => {
+      renderTooltip({ isVisible: true });
+      const portalEntrance = screen.getByTestId("data-portal-entrance");
+      expect(portalEntrance).toBeInTheDocument();
+      expect(portalEntrance.getAttribute("data-portal-entrance")).toBeTruthy();
+    });
+
+    it("does not render portal entrance when isVisible is false", () => {
+      renderTooltip({ isVisible: false });
+      const portalEntrance = screen.queryByTestId("data-portal-entrance");
+      expect(portalEntrance).not.toBeInTheDocument();
     });
   });
 
@@ -324,6 +335,33 @@ describe("Tooltip", () => {
   });
 
   describe("Ref forwarding", () => {
+    it("preserves cleanup callbacks for both the child and floating element", () => {
+      const targetCleanup = jest.fn();
+      const floatingCleanup = jest.fn();
+      const targetRef = jest.fn<() => void, [HTMLButtonElement | null]>(
+        () => targetCleanup,
+      );
+      const floatingRef = jest.fn<() => void, [HTMLDivElement | null]>(
+        () => floatingCleanup,
+      );
+      const { unmount } = render(
+        <Tooltip message="Details" isVisible ref={floatingRef}>
+          <button ref={targetRef}>Target</button>
+        </Tooltip>,
+      );
+
+      expect(targetRef).toHaveBeenCalledWith(screen.getByRole("button"));
+      expect(floatingRef).toHaveBeenCalledWith(screen.getByRole("tooltip"));
+      expect(targetCleanup).not.toHaveBeenCalled();
+      expect(floatingCleanup).not.toHaveBeenCalled();
+
+      unmount();
+      expect(targetCleanup).toHaveBeenCalledTimes(1);
+      expect(floatingCleanup).toHaveBeenCalledTimes(1);
+      expect(targetRef).not.toHaveBeenCalledWith(null);
+      expect(floatingRef).not.toHaveBeenCalledWith(null);
+    });
+
     it("should forward a ref object correctly", async () => {
       const testRef = { current: null };
       render(

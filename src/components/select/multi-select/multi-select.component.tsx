@@ -1,3 +1,8 @@
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
+import type {
+  SelectOptionElement,
+  SelectOptionProps,
+} from "../__internal__/utils/option-element.types";
 import React, {
   useState,
   useEffect,
@@ -12,7 +17,7 @@ import {
 import SelectTextbox, {
   FormInputPropTypes,
 } from "../__internal__/select-textbox";
-import guid from "../../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
 import withFilter from "../__internal__/utils/with-filter.hoc";
 import SelectList, {
   ListPlacement,
@@ -134,8 +139,8 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     ref,
   ) => {
     const [activeDescendantId, setActiveDescendantId] = useState<string>("");
-    const selectListId = useRef(guid());
-    const accessibilityLabelId = useRef(guid());
+    const selectListId = useIdPolyfill();
+    const accessibilityLabelId = useIdPolyfill();
     const containerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
     const isInputFocused = useRef(false);
@@ -147,13 +152,14 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const [isOpen, setOpenState] = useState(false);
     const [textValue, setTextValue] = useState("");
     const [highlightedValue, setHighlightedValue] = useState<
-      string | Record<string, unknown>
+      string | Record<string, unknown> | undefined
     >("");
     const [filterText, setFilterText] = useState("");
     const [placeholderOverride, setPlaceholderOverride] = useState<string>();
-    const inputId = useRef(id || guid());
+    const generatedInputId = useIdPolyfill();
+    const inputId = id || generatedInputId;
     const { labelId } = useInputAccessibility({
-      id: inputId.current,
+      id: inputId,
       label,
     });
     const focusTimer = useRef<null | ReturnType<typeof setTimeout>>(null);
@@ -214,7 +220,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       list: React.ReactNode,
     ) {
       return React.Children.toArray(list).find((child) => {
-        const { text } = (child as React.ReactElement).props;
+        const { text } = (child as SelectOptionElement).props;
 
         return text?.toLowerCase().indexOf(textToMatch?.toLowerCase()) !== -1;
       });
@@ -226,7 +232,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
         const match = findElementWithMatchingText(
           newValue,
           children,
-        ) as React.ReactElement;
+        ) as SelectOptionElement;
 
         if (match) {
           setHighlightedValue(match.props.value);
@@ -291,8 +297,8 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const accessibilityLabel = useMemo(() => {
       return value && value.length
         ? React.Children.map(children, (child) => {
-            return React.isValidElement(child) &&
-              value.includes(child.props.value)
+            return React.isValidElement<SelectOptionProps>(child) &&
+              value.some((selectedValue) => selectedValue === child.props.value)
               ? child.props.text
               : false;
           })
@@ -333,7 +339,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
 
     const mapValuesToPills = useMemo(() => {
       const canDelete = !disabled && !readOnly;
-      let matchingOptionValue: string;
+      let matchingOptionValue: unknown;
 
       if (!value?.length) {
         return "";
@@ -341,8 +347,9 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
 
       return value.map((singleValue, index) => {
         const matchingOption = React.Children.toArray(children).find(
-          (child) =>
-            React.isValidElement(child) && isExpectedOption(child, singleValue),
+          (child): child is SelectOptionElement =>
+            React.isValidElement<SelectOptionProps>(child) &&
+            isExpectedOption(child, singleValue),
         );
 
         let pillProps: Omit<PillProps, "children"> = {};
@@ -352,11 +359,12 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
         }
 
         /* istanbul ignore else */
-        if (React.isValidElement(matchingOption)) {
+        if (React.isValidElement<SelectOptionProps>(matchingOption)) {
+          const optionValue = matchingOption.props.value;
           matchingOptionValue =
-            matchingOption?.props.value?.value !== undefined
-              ? matchingOption?.props.value?.value
-              : matchingOption?.props.value;
+            typeof optionValue === "object" && optionValue.value !== undefined
+              ? optionValue.value
+              : optionValue;
 
           pillProps = {
             title: matchingOption.props.text,
@@ -368,7 +376,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
 
         const title = pillProps.title || /* istanbul ignore next */ "";
         const key =
-          title + matchingOptionValue || /* istanbul ignore next */ index;
+          `${title}${matchingOptionValue}` || /* istanbul ignore next */ index;
 
         return (
           <StyledSelectPillContainer key={key}>
@@ -586,25 +594,11 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       setFilterText("");
     }, []);
 
-    const assignInput = useCallback<React.RefCallback<HTMLInputElement>>(
-      (element) => {
-        if (!element) return;
-
-        setTextboxRef(element);
-
-        if (!ref) return;
-        if (typeof ref === "function") {
-          ref(element);
-        } else {
-          ref.current = element;
-        }
-      },
-      [ref],
-    );
+    const assignInput = useCombinedRefs(ref, setTextboxRef);
 
     function getTextboxProps() {
       return {
-        id: inputId.current,
+        id: inputId,
         name,
         disabled,
         label,
@@ -645,7 +639,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const selectList = (
       <FilterableSelectList
         ref={listboxRef}
-        id={selectListId.current}
+        id={selectListId}
         labelId={labelId}
         anchorElement={textboxRef?.parentElement || undefined}
         onSelect={onSelectOption}
@@ -690,16 +684,16 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
         <div ref={containerRef}>
           <StyledAccessibilityLabelContainer
             data-element="accessibility-label"
-            id={accessibilityLabelId.current}
+            id={accessibilityLabelId}
           >
             {accessibilityLabel}
           </StyledAccessibilityLabelContainer>
 
           <SelectTextbox
             ref={assignInput}
-            accessibilityLabelId={accessibilityLabelId.current}
+            accessibilityLabelId={accessibilityLabelId}
             activeDescendantId={activeDescendantId}
-            aria-controls={selectListId.current}
+            aria-controls={selectListId}
             ariaLabel={ariaLabel}
             ariaLabelledby={ariaLabelledby}
             isOpen={isOpen}

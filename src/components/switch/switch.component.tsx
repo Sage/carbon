@@ -1,8 +1,8 @@
-import React, { useRef } from "react";
+import React from "react";
 import { MarginProps } from "styled-system";
 
 import { TagProps } from "../../__internal__/utils/helpers/tags/tags";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import useLocale from "../../hooks/__internal__/useLocale";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -19,8 +19,9 @@ import {
   StyledSwitchInput,
   StyledSwitchLoaderWrapper,
   StyledSwitchLabelWrapper,
+  StyledSwitchHintText,
+  StyledSwitchFieldHelp,
 } from "./switch.style";
-import HintText from "../../__internal__/legacy-hint-text";
 
 export interface SwitchProps extends MarginProps, TagProps {
   /** Checked state of the switch */
@@ -57,7 +58,7 @@ export interface SwitchProps extends MarginProps, TagProps {
   labelSpacing?: 1 | 2;
   /** Label width as a percentage when labelInline is true */
   labelWidth?: number;
-  /** Hint text displayed below the switch */
+  /** Hint text displayed below the label */
   inputHint?: React.ReactNode;
   /** Whether the input is required */
   required?: boolean;
@@ -162,11 +163,13 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
     const effectiveProcessingLabel =
       processingLabel ?? locale.switch.processingLabel();
 
-    const internalId = useRef(guid());
-    const inputId = id || internalId.current;
+    const internalId = useIdPolyfill();
+    const inputId = id || internalId;
 
-    const labelId = useRef(`${guid()}-label`);
-    const inputHintId = useRef(`${guid()}-hint`);
+    const generatedLabelId = useIdPolyfill();
+    const labelId = `${generatedLabelId}-label`;
+    const generatedInputHintId = useIdPolyfill();
+    const inputHintId = `${generatedInputHintId}-hint`;
 
     const effectiveInputHint = inputHint ?? labelHelp;
 
@@ -204,21 +207,20 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
                 $labelSpacing={labelInline ? labelSpacing : undefined}
                 $required={required}
                 $size={size}
-                id={labelId.current}
+                id={labelId}
               >
                 {label}
               </StyledSwitchLabel>
             )}
 
             {effectiveInputHint && (
-              <HintText
-                data-element="input-hint"
-                id={inputHintId.current}
-                isLarge={size === "large"}
-                marginTop="2px"
+              <StyledSwitchHintText
+                id={inputHintId}
+                size={size}
+                disabled={disabled}
               >
                 {effectiveInputHint}
-              </HintText>
+              </StyledSwitchHintText>
             )}
           </StyledSwitchLabelWrapper>
         )}
@@ -250,9 +252,7 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
               onChange={onChange}
               onBlur={onBlur}
               onFocus={onFocus}
-              aria-describedby={
-                effectiveInputHint ? inputHintId.current : undefined
-              }
+              aria-describedby={effectiveInputHint ? inputHintId : undefined}
               required={required}
             />
             {loading ? (
@@ -301,13 +301,9 @@ export const SwitchComponent = React.forwardRef<HTMLInputElement, SwitchProps>(
           )}
         </StyledSwitchRow>
         {fieldHelp && (
-          <HintText
-            marginTop="8px"
-            data-element="field-help"
-            isLarge={size === "large"}
-          >
+          <StyledSwitchFieldHelp size={size} disabled={disabled}>
             {fieldHelp}
-          </HintText>
+          </StyledSwitchFieldHelp>
         )}
       </StyledSwitch>
     );

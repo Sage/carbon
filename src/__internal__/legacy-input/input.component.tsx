@@ -1,3 +1,4 @@
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, { useEffect, useContext, useRef, useCallback } from "react";
 import StyledInput from "./input.style";
 import { InputContext, InputGroupContext } from "../input-behaviour";
@@ -66,7 +67,9 @@ export interface InputProps extends CommonInputProps {
 }
 
 function selectTextOnFocus(
-  input: React.RefObject<HTMLInputElement | HTMLTextAreaElement>,
+  input: Readonly<
+    React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>
+  >,
 ) {
   // setTimeout is required so the dom has a chance to place the cursor in the input
   setTimeout(() => {
@@ -115,7 +118,7 @@ const Input = React.forwardRef<
       ...rest
     }: InputProps,
     ref,
-  ): JSX.Element => {
+  ): React.JSX.Element => {
     const context = useContext(InputContext);
     const groupContext = useContext(InputGroupContext);
     const deferredTimeout = useRef<null | ReturnType<typeof setTimeout>>(null);
@@ -125,14 +128,8 @@ const Input = React.forwardRef<
       input = ref;
     }
 
-    const callbackRef = useCallback(
-      (element: HTMLInputElement) => {
-        input.current = element;
-
-        if (typeof ref === "function") {
-          ref(element);
-        }
-
+    const configureInput = useCallback(
+      (element: HTMLInputElement | null) => {
         if (autoFocus && element) {
           element.focus();
         }
@@ -141,8 +138,10 @@ const Input = React.forwardRef<
           element.setAttribute("enterkeyhint", enterKeyHint);
         }
       },
-      [autoFocus, ref, enterKeyHint],
+      [autoFocus, enterKeyHint],
     );
+
+    const callbackRef = useCombinedRefs(input, ref, configureInput);
 
     useEffect(() => {
       if (context.inputRef) {
