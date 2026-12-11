@@ -114,6 +114,11 @@ export interface RenderCloseProps {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+const NO_ROOT_ELEMENTS: HTMLElement[] = [];
+
+const haveSameElements = (a: HTMLElement[], b: HTMLElement[]) =>
+  a.length === b.length && a.every((element, index) => element === b[index]);
+
 export const renderClose = ({
   "data-element": dataElement,
   onClick,
@@ -286,21 +291,35 @@ export const PopoverContainer = forwardRef<
     const openButtonRef = useRef<HTMLButtonElement>(null);
     const handledEscapeRef = useRef(false);
     const [popoverReference, setPopoverReference] =
-      useState<HTMLDivElement | null>(null);
+      useState<HTMLElement | null>(null);
+    const [markerElement, setMarkerElement] =
+      useState<HTMLTemplateElement | null>(null);
+    const [endMarkerElement, setEndMarkerElement] =
+      useState<HTMLTemplateElement | null>(null);
+    const [rootElements, setRootElements] =
+      useState<HTMLElement[]>(NO_ROOT_ELEMENTS);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
     const guid = useRef(createGuid());
     const popoverContentNodeRef = useRef<HTMLDivElement>(null);
     const popoverContainerId = title
       ? `PopoverContainer_${guid.current}`
       : undefined;
-    const { inMenu } = useContext(MenuContext);
+    const { inMenu, inMenuItem } = useContext(MenuContext);
+    const isMenuListItem = !!inMenu && !inMenuItem;
     const { topModal } = useContext(TopModalContext);
+    // as a menu list item there is no wrapper, so the start marker is used
+    const escapeAnchor = isMenuListItem ? markerElement : popoverReference;
     const ownsEscape = useCallback(
-      () => !topModal || topModal.contains(popoverReference),
-      [topModal, popoverReference],
+      () => !topModal || topModal.contains(escapeAnchor),
+      [topModal, escapeAnchor],
     );
     const locale = useLocale();
     const isOpen = isControlled ? open : isOpenInternal;
+    // as a menu list item, the open component's own root elements are the ones
+    // between the two markers. The first one is the positioning reference.
+    const reference = isMenuListItem
+      ? (rootElements[0] ?? null)
+      : popoverReference;
 
     const reduceMotion = !useMediaQuery(
       "screen and (prefers-reduced-motion: no-preference)",
@@ -362,18 +381,24 @@ export const PopoverContainer = forwardRef<
       [closePopover, isOpen, ownsEscape],
     );
 
-    const handleKeyDownCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
-      if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
-    };
+    const handleKeyDownCapture = useCallback(
+      (ev: KeyboardEvent | React.KeyboardEvent<HTMLElement>) => {
+        if (Events.isEscKey(ev) && !ev.repeat) handledEscapeRef.current = false;
+      },
+      [],
+    );
 
-    const handleKeyUpCapture = (ev: React.KeyboardEvent<HTMLDivElement>) => {
-      if (handledEscapeRef.current && Events.isEscKey(ev)) {
-        handledEscapeRef.current = false;
-        // Modal dismissal runs on keyup. The popover already handled this
-        // press on keydown and moved focus back to its trigger.
-        if (ownsEscape()) ev.stopPropagation();
-      }
-    };
+    const handleKeyUpCapture = useCallback(
+      (ev: KeyboardEvent | React.KeyboardEvent<HTMLElement>) => {
+        if (handledEscapeRef.current && Events.isEscKey(ev)) {
+          handledEscapeRef.current = false;
+          // Modal dismissal runs on keyup. The popover already handled this
+          // press on keydown and moved focus back to its trigger.
+          if (ownsEscape()) ev.stopPropagation();
+        }
+      },
+      [ownsEscape],
+    );
 
     useEffect(() => {
       document.addEventListener("keydown", handleEscKey);
@@ -382,6 +407,19 @@ export const PopoverContainer = forwardRef<
         document.removeEventListener("keydown", handleEscKey);
       };
     }, [handleEscKey]);
+
+    // as a menu list item there is no wrapper to capture the Escape key events
+    useEffect(() => {
+      if (!isMenuListItem) return undefined;
+
+      document.addEventListener("keydown", handleKeyDownCapture, true);
+      document.addEventListener("keyup", handleKeyUpCapture, true);
+
+      return () => {
+        document.removeEventListener("keydown", handleKeyDownCapture, true);
+        document.removeEventListener("keyup", handleKeyUpCapture, true);
+      };
+    }, [isMenuListItem, handleKeyDownCapture, handleKeyUpCapture]);
 
     useEffect(() => {
       if (!shouldCoverButton && isOpen) {
@@ -442,6 +480,19 @@ export const PopoverContainer = forwardRef<
     };
 
     const handleClickAway = (e: Event) => {
+      if (isMenuListItem) {
+        const target = e.target as Node;
+        const backdrop = popoverContentNodeRef.current?.closest(
+          '[data-role="popup-backdrop"]',
+        );
+        if (
+          rootElements.some((element) => element.contains(target)) ||
+          (backdrop && backdrop === target)
+        ) {
+          return;
+        }
+      }
+
       if (!isControlled) setIsOpenInternal(false);
       if (isOpen) onClose?.(e);
     };
@@ -477,6 +528,7 @@ export const PopoverContainer = forwardRef<
         disableAnimation={disableAnimation || reduceMotion}
         zIndex={isWithinGlobalHeader ? 10000 : 2000}
         $inMenu={inMenu}
+        onMouseDown={isMenuListItem ? handleClick : undefined}
         {...filterStyledSystemPaddingProps(rest)}
       >
         <MenuContext.Provider value={{ inMenu: false }}>
@@ -547,17 +599,48 @@ export const PopoverContainer = forwardRef<
         </>
       );
 
+    // as a menu list item there is no wrapper to attach a ref to, so the open
+    // component's roots are the elements between the two markers. They are
+    // tracked with an observer, as the open component can replace its own root
+    // without this component re-rendering.
     useIsomorphicLayoutEffect(() => {
+      const parent = markerElement?.parentElement;
+      if (!isMenuListItem || !markerElement || !endMarkerElement || !parent) {
+        return undefined;
+      }
+
+      const updateRootElements = () => {
+        const elements: HTMLElement[] = [];
+        let node = markerElement.nextElementSibling;
+        while (node && node !== endMarkerElement) {
+          elements.push(node as HTMLElement);
+          node = node.nextElementSibling;
+        }
+
+        const next = node ? elements : [];
+        setRootElements((current) =>
+          haveSameElements(current, next) ? current : next,
+        );
+      };
+
+      updateRootElements();
+      const observer = new MutationObserver(updateRootElements);
+      observer.observe(parent, { childList: true });
+      return () => observer.disconnect();
+    }, [isMenuListItem, markerElement, endMarkerElement]);
+
+    useIsomorphicLayoutEffect(() => {
+      const anchor = isMenuListItem ? markerElement : popoverReference;
       const closestHeader = inMenu
-        ? (popoverReference?.closest(
+        ? (anchor?.closest(
             "[data-component='global-header']",
           ) as HTMLElement | null)
         : null;
       const closestMenu = inMenu
-        ? (popoverReference?.closest("[data-component='menu']")
+        ? (anchor?.closest("[data-component='menu']")
             ?.parentElement as HTMLElement | null)
         : null;
-      const tokensWrapper = popoverReference?.closest(
+      const tokensWrapper = anchor?.closest(
         "[data-component='tokens-wrapper']",
       ) as HTMLElement | null;
 
@@ -567,11 +650,66 @@ export const PopoverContainer = forwardRef<
           tokensWrapper ??
           /* istanbul ignore next */ null,
       );
-    }, [inMenu, popoverReference]);
+    }, [inMenu, isMenuListItem, markerElement, popoverReference]);
 
     // Prefer the closest global header or menu, then a tokens wrapper, before
-    // falling back to the popover reference itself.
-    const popoverTarget = altTarget ?? popoverReference;
+    // falling back to the popover reference itself. As a menu list item, the
+    // fallback is the list, so the popup is not placed inside the open component.
+    const popoverTarget =
+      altTarget ??
+      (isMenuListItem
+        ? (markerElement?.parentElement ?? null)
+        : popoverReference);
+
+    const popoverElement = (
+      <CSSTransition
+        nodeRef={popoverContentNodeRef}
+        timeout={{ exit: disableAnimation ? 0 : 300 }}
+        in={isOpen}
+        unmountOnExit
+        onEntered={
+          shouldCoverButton
+            ? /* istanbul ignore next */ () => setIsAnimationComplete(true)
+            : undefined
+        }
+        onExiting={
+          shouldCoverButton
+            ? /* istanbul ignore next */ () => setIsAnimationComplete(false)
+            : undefined
+        }
+      >
+        <Popover
+          reference={reference}
+          placement={getPlacement()}
+          popoverStrategy={
+            disableAnimation || reduceMotion ? "fixed" : "absolute"
+          }
+          middleware={popoverMiddleware}
+          childRefOverride={popoverContentNodeRef}
+          disableBackgroundUI={isInTable}
+          portalTarget={popoverTarget}
+        >
+          {childrenToRender()}
+        </Popover>
+      </CSSTransition>
+    );
+
+    if (isMenuListItem) {
+      // no wrapper elements, so the open component's list item stays a direct
+      // child of the menu list. A template element is permitted inside a list.
+      // The two markers delimit the open component's root elements.
+      return (
+        <>
+          <template
+            ref={setMarkerElement}
+            {...tagComponent("popover-container", rest)}
+          />
+          {renderOpenComponent(renderOpenComponentProps)}
+          <template ref={setEndMarkerElement} />
+          {popoverElement}
+        </>
+      );
+    }
 
     return (
       <PopoverContainerWrapperStyle
@@ -584,36 +722,7 @@ export const PopoverContainer = forwardRef<
         <div className="popover-open-component" ref={setPopoverReference}>
           {renderOpenComponent(renderOpenComponentProps)}
         </div>
-        <CSSTransition
-          nodeRef={popoverContentNodeRef}
-          timeout={{ exit: disableAnimation ? 0 : 300 }}
-          in={isOpen}
-          unmountOnExit
-          onEntered={
-            shouldCoverButton
-              ? /* istanbul ignore next */ () => setIsAnimationComplete(true)
-              : undefined
-          }
-          onExiting={
-            shouldCoverButton
-              ? /* istanbul ignore next */ () => setIsAnimationComplete(false)
-              : undefined
-          }
-        >
-          <Popover
-            reference={popoverReference}
-            placement={getPlacement()}
-            popoverStrategy={
-              disableAnimation || reduceMotion ? "fixed" : "absolute"
-            }
-            middleware={popoverMiddleware}
-            childRefOverride={popoverContentNodeRef}
-            disableBackgroundUI={isInTable}
-            portalTarget={popoverTarget}
-          >
-            {childrenToRender()}
-          </Popover>
-        </CSSTransition>
+        {popoverElement}
       </PopoverContainerWrapperStyle>
     );
   },

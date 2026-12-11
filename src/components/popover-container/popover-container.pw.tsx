@@ -7,6 +7,10 @@ import {
   Default,
   CoverButton,
   PopoverContainerOverlappingAdaptiveSidebar,
+  MenuItemAsOpenComponent,
+  MenuItemAsOpenComponentInSubmenu,
+  MenuItemReplacingItsRoot,
+  MenuItemAsOpenComponentInDialog,
   PopoverContainerOpenInDialog,
   PopoverContainerInDialogWithStrictMode,
 } from "./components.test-pw";
@@ -48,6 +52,33 @@ for (const controlled of [false, true]) {
     await expect(dialogOpener).toBeFocused();
   });
 }
+
+test("Escape dismisses only a menu item popover before its parent dialog", async ({
+  mount,
+  page,
+}) => {
+  await mount(<MenuItemAsOpenComponentInDialog />);
+  const dialog = page.getByRole("dialog", {
+    name: "Parent dialog",
+    exact: true,
+  });
+  await expect(dialog).toBeFocused();
+  await page.getByRole("button", { name: "Notifications" }).click();
+  const popover = page.getByRole("dialog", {
+    name: "Inner popover",
+    exact: true,
+  });
+  await expect(popover).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
+  await expect(popover).toBeHidden();
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+
+  await expect(dialog).toBeHidden();
+});
 
 for (const controlled of [false, true]) {
   for (const disableEscKey of [false, true]) {
@@ -164,6 +195,126 @@ test.describe("Check props of Popover Container component", () => {
     expect(sidebarZIndex).toBeGreaterThan(popoverZIndex);
   });
 
+  test("should close when a MenuItem open component is clicked twice", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<MenuItemAsOpenComponent />);
+
+    const openButton = page.getByRole("button", { name: "Notifications" });
+    const popoverContainer = page.getByRole("dialog", {
+      name: "notifications",
+    });
+    await openButton.click();
+    await expect(popoverContainer).toBeVisible();
+    await openButton.click();
+
+    await expect(popoverContainer).toBeHidden();
+  });
+
+  test("should handle clicks and the Escape key for a MenuItem open component", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<MenuItemAsOpenComponent />);
+
+    const openButton = page.getByRole("button", { name: "Notifications" });
+    const popoverContainer = page.getByRole("dialog", {
+      name: "notifications",
+    });
+
+    await openButton.click();
+    await popoverContainer.getByText("You are all caught up!").click();
+    await expect(popoverContainer).toBeVisible();
+
+    await page.mouse.click(1000, 600);
+    await expect(popoverContainer).toBeHidden();
+
+    await openButton.click();
+    await expect(popoverContainer).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popoverContainer).toBeHidden();
+  });
+
+  test("should follow and close from a replaced trigger root while the popup is open", async ({
+    mount,
+    page,
+  }) => {
+    const onOpen = [] as number[];
+    const onClose = [] as number[];
+    await mount(
+      <MenuItemReplacingItsRoot
+        onOpen={() => onOpen.push(1)}
+        onClose={() => onClose.push(1)}
+      />,
+    );
+
+    const popoverContainer = page.getByRole("dialog", {
+      name: "notifications",
+    });
+    await page.getByRole("button", { name: "Old trigger" }).click();
+    await expect(popoverContainer).toBeVisible();
+    const oldPopup = await popoverContainer.boundingBox();
+
+    // click inside the popup, which is not an outside click
+    await popoverContainer
+      .getByRole("button", { name: "Replace trigger" })
+      .click();
+    const newTrigger = page.getByRole("button", { name: "New trigger" });
+    await expect(newTrigger).toBeVisible();
+    await expect(popoverContainer).toBeVisible();
+
+    // polled because the popup is repositioned by the observer
+    await expect(async () => {
+      const trigger = await newTrigger.boundingBox();
+      const popup = await popoverContainer.boundingBox();
+
+      expect(Math.abs((popup?.x ?? 0) - (trigger?.x ?? 0))).toBeLessThan(2);
+      expect(popup?.y ?? 0).toBeGreaterThanOrEqual(
+        (trigger?.y ?? 0) + (trigger?.height ?? 0) - 2,
+      );
+      expect(Math.abs((popup?.x ?? 0) - (oldPopup?.x ?? 0))).toBeGreaterThan(
+        100,
+      );
+    }).toPass();
+
+    await newTrigger.click();
+    await expect(popoverContainer).toBeHidden();
+    await page.evaluate(
+      () => new Promise((resolve) => setTimeout(resolve, 500)),
+    );
+    await expect(popoverContainer).toBeHidden();
+    expect(onClose).toHaveLength(1);
+    expect(onOpen).toHaveLength(1);
+  });
+
+  test("should position the popup below a MenuItem open component", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<MenuItemAsOpenComponent />);
+
+    const openButton = page.getByRole("button", { name: "Notifications" });
+    const popoverContainer = page.getByRole("dialog", {
+      name: "notifications",
+    });
+    await openButton.click();
+
+    // polled because the popup is positioned and animated after it mounts
+    await expect(async () => {
+      const listItem = await page
+        .getByRole("listitem")
+        .filter({ has: openButton })
+        .boundingBox();
+      const popup = await popoverContainer.boundingBox();
+
+      expect(Math.abs((popup?.x ?? 0) - (listItem?.x ?? 0))).toBeLessThan(2);
+      expect(popup?.y ?? 0).toBeGreaterThanOrEqual(
+        (listItem?.y ?? 0) + (listItem?.height ?? 0),
+      );
+    }).toPass();
+  });
+
   test("should be visible and aligned with its trigger when initially open in a Dialog, on mount and after scrolling", async ({
     mount,
     page,
@@ -224,6 +375,35 @@ test.describe("Check props of Popover Container component", () => {
   });
 
   test.describe("Accessibility tests", () => {
+    test("should check accessibility for MenuItem as open component inside a Menu", async ({
+      mount,
+      page,
+    }) => {
+      await mount(<MenuItemAsOpenComponent />);
+
+      await checkAccessibility(page);
+
+      await page.getByRole("button", { name: "Notifications" }).click();
+      await page.getByRole("dialog", { name: "notifications" }).waitFor();
+
+      await checkAccessibility(page);
+    });
+
+    // only checks the DOM structure and accessibility of the open submenu. Opening
+    // the popover from a submenu item is a pre-existing limitation and is not
+    // covered here.
+    test("should have no accessibility violations for MenuItem as open component inside an open submenu (popover closed)", async ({
+      mount,
+      page,
+    }) => {
+      await mount(<MenuItemAsOpenComponentInSubmenu />);
+
+      await page.getByRole("button", { name: "More" }).click();
+      await page.getByRole("button", { name: "Notifications" }).waitFor();
+
+      await checkAccessibility(page);
+    });
+
     test("should check accessibility for Default example", async ({
       mount,
       page,
