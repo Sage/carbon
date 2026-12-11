@@ -129,23 +129,72 @@ an Option has custom children: it supplies both the selected display text and ty
 
 ## Testing
 
-For testing interactions with `SimpleSelect` as part of a broader user journey, we recommend testing within a browser environment using tools like Playwright or Cypress, rather than Node-based environments like JSDOM. Since JSDOM does not render visual content, mocking will be required to ensure the component's internal layout calculations function correctly, making your tests less effective.
+Use a browser runner such as Playwright or Cypress to test `SimpleSelect` interactions with real layout and positioning.
 
 ### JSDOM tests (if required)
 
-If you need to test within JSDOM, we provide a utility function for setting up any required global mocks:
+#### Testing with mocked layout
+
+If your JSDOM test runs Floating UI's clipping checks, give the input container (`data-role="input-container"`) a
+rectangle and set the viewport's `clientWidth` and `clientHeight`. Floating UI uses both measurements to decide whether
+the dropdown's anchor is clipped.
+`mockDOMRect` matches `data-component` by default. Pass `"data-role"` as the fourth argument to match the input
+container by its `data-role`. The mock returns a zero-sized rectangle for other elements.
+Call `cleanupDOMRectMock` if you need to restore the original `getBoundingClientRect` method after the test.
+
+```jsx
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Select as SimpleSelect, Option } from "carbon-react/lib/components/select";
+import mockDOMRect, {
+  cleanupDOMRectMock,
+} from "carbon-react/lib/__spec_helper__/mock-dom-rect";
+
+describe("SimpleSelect positioning", () => {
+  beforeEach(() => {
+    jest.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1024);
+    jest.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(768);
+  });
+
+  afterEach(() => {
+    cleanupDOMRectMock();
+    jest.restoreAllMocks();
+  });
+
+  test("shows the dropdown at the width of the input container", async () => {
+    render(
+      <SimpleSelect label="Colour" onChange={() => {}} value="">
+        <Option text="amber" value="amber" />
+      </SimpleSelect>,
+    );
+
+    mockDOMRect(240, 40, "input-container", "data-role");
+
+    fireEvent.click(screen.getByRole("combobox"));
+
+    const menu = document.querySelector('[data-role="menu-wrapper"]');
+    await waitFor(() => expect(menu).toHaveStyle({ width: "240px" }));
+    expect(menu).toBeVisible();
+  });
+});
+```
+
+#### Mocking Floating UI
+
+For JSDOM tests that open the dropdown, navigate options, or select a value, you can mock Floating UI's `hide`
+middleware to keep the dropdown visible without setting up the anchor and viewport measurements. Place this mock at
+the top level of your Jest test file.
 
 ```javascript
-import { setupSelectMocks } from "carbon-react/lib/components/select";
+jest.mock("@floating-ui/react-dom", () => {
+  const actual = jest.requireActual("@floating-ui/react-dom");
 
-describe("Select tests", () => {
-  beforeAll(() => {
-    setupSelectMocks();
-  });
-
-  test("should render", () => {
-    // your test code here
-  });
+  return {
+    ...actual,
+    hide: (options) => ({
+      ...actual.hide(options),
+      fn: () => ({ data: { referenceHidden: false } }),
+    }),
+  };
 });
 ```
 
