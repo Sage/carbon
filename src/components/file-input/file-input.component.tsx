@@ -18,6 +18,8 @@ import useIsFileDraggedOverDocument from "../../hooks/__internal__/useIsFileDrag
 import useFileDropZone from "./__internal__/hooks/useFileDropZone";
 import {
   StyledFileStatusLists,
+  StyledFileUploadStatusListContainer,
+  StyledFileUploadStatusListLabel,
   StyledFileInputContainer,
   StyledFileInputLabelSet,
   StyledFileInputDropZone,
@@ -437,7 +439,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
               )}
               {!validationMessagePositionTop && validation}
             </Box>
-            {hasFiles && (
+            {(hasFiles || multiple) && (
               <StyledFileStatusLists
                 ref={statusListRef}
                 data-role="file-status-lists"
@@ -445,6 +447,13 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
                 $maxWidth={maxWidth}
                 $multiple={multiple}
               >
+                {multiple && currentStatuses.length === 0 && (
+                  <StyledFileUploadStatusListContainer $multiple={multiple}>
+                    <StyledFileUploadStatusListLabel variant="p">
+                      {currentFiles(0)}
+                    </StyledFileUploadStatusListLabel>
+                  </StyledFileUploadStatusListContainer>
+                )}
                 {currentStatuses.length > 0 && (
                   <FileUploadStatusList
                     {...sharedStatusListProps}
