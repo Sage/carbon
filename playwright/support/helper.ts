@@ -22,10 +22,85 @@ export const getStyle = async (
   );
 };
 
+/**
+ * Waits for the animations on this one element to finish.
+ * Ignores its parents, children and the rest of the page, so use
+ * `waitForPageAnimationEnd` for overlays like Modals.
+ * Never finishes if the element has an infinite animation.
+ */
 export const waitForAnimationEnd = (locator: Locator) =>
   locator.evaluate((element) =>
     Promise.all(element.getAnimations().map((animation) => animation.finished)),
   );
+
+// Same as Playwright's default expect timeout (5s), and well below the 30s test timeout.
+const ANIMATION_SETTLE_TIMEOUT_MS = 5000;
+
+const ANIMATION_POLL_INTERVAL_MS = 50;
+
+/**
+ * Lists the finite animations and transitions running on the page,
+ * e.g. "div in dialog opacity" or
+ * "div[data-element=modal-background] in modal opacity".
+ * Infinite animations (e.g. loaders) and paused ones are ignored.
+ */
+const getRunningAnimations = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.effect !== null &&
+          (animation.playState === "running" || animation.pending) &&
+          animation.effect.getComputedTiming().iterations !== Infinity,
+      )
+      .map((animation) => {
+        const { target, pseudoElement } = animation.effect as KeyframeEffect;
+        const component = target?.getAttribute("data-component");
+        const element = target?.getAttribute("data-element");
+        const attribute =
+          (component && `[data-component=${component}]`) ||
+          (element && `[data-element=${element}]`) ||
+          (target?.id && `#${target.id}`) ||
+          "";
+        // Skips the tokens-wrapper that every mounted test is wrapped in (playwright/index.tsx)
+        const parentComponent = component
+          ? undefined
+          : target
+              ?.closest("[data-component]:not([data-component=tokens-wrapper])")
+              ?.getAttribute("data-component");
+        const animatedProperty =
+          (animation as CSSTransition).transitionProperty ??
+          (animation as CSSAnimation).animationName ??
+          (animation.id || "unnamed");
+        const elementLabel = `${target?.tagName.toLowerCase() ?? "unknown"}${attribute}${pseudoElement ?? ""}`;
+        return [
+          elementLabel,
+          parentComponent && `in ${parentComponent}`,
+          animatedProperty,
+        ]
+          .filter(Boolean)
+          .join(" ");
+      }),
+  );
+
+/**
+ * Waits until nothing on the page is animating or transitioning.
+ * Call it before an accessibility scan: axe reads the colours on screen,
+ * so scanning mid-fade can report false contrast errors.
+ * Fails after `timeout` ms, listing the animations still running.
+ */
+export const waitForPageAnimationEnd = (
+  page: Page,
+  timeout = ANIMATION_SETTLE_TIMEOUT_MS,
+) =>
+  expect
+    .poll(() => getRunningAnimations(page), {
+      timeout,
+      intervals: [ANIMATION_POLL_INTERVAL_MS],
+      message: "Animations still running before the accessibility scan",
+    })
+    .toEqual([]);
 
 /**
  * Check the accessibility rules for an element.
@@ -47,8 +122,9 @@ export const checkAccessibility = async (
 
   if (locator) {
     await locator.waitFor();
-    await waitForAnimationEnd(locator);
   }
+
+  await waitForPageAnimationEnd(page);
 
   const accessibilityScanResults = await new AxeBuilder({ page })
     .withTags([

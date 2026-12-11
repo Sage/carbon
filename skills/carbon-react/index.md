@@ -36,6 +36,7 @@
 - [Confirm](components/confirm.md) (deprecated)
 - [Content](components/content.md) (deprecated)
 - [Crumb](components/crumb.md)
+- [DataGrid](components/data-grid.md) — An accessible, editable grid for navigating and updating structured tabular data.
 - [DateInput](components/date-input.md)
 - [DateRange](components/date-range.md)
 - [Dd](components/dd.md)
@@ -46,7 +47,9 @@
 - [Divider](components/divider.md) — A vertical or horizontal line that visually separates adjacent content.
 - [Dl](components/dl.md)
 - [DraggableContainer](components/draggable-container.md)
+- [DraggableContainerGroup](components/draggable-container-group.md)
 - [DraggableItem](components/draggable-item.md)
+- [DragHandle](components/drag-handle.md)
 - [Drawer](components/drawer.md) — Displays sidebar content alongside a main content area.
 - [Dropdown](components/dropdown.md)
 - [Dt](components/dt.md)

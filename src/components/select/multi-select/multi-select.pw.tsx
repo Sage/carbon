@@ -2,6 +2,7 @@ import React from "react";
 import MultiSelect from ".";
 import Option from "../option";
 import { test, expect } from "../../../../playwright/helpers/base-test";
+import waitForModalOpen from "../../../../playwright/helpers/wait-for-modal-open";
 import {
   MultiSelectComponent,
   WithVirtualScrolling,
@@ -198,6 +199,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<MultiSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await dropdownButton(page).click();
     const inputElement = commonDataElementInputPreview(page);
     const dialogElement = dialogWithRole(page, "dialog");
@@ -214,6 +217,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<MultiSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await dropdownButton(page).click();
     await dialogWithRole(page, "dialog").click();
     await expect(selectList(page)).toBeHidden();
@@ -225,6 +230,8 @@ test.describe("When nested inside of a Dialog component", () => {
     page,
   }) => {
     await mount(<MultiSelectNestedInDialog autofocus openOnFocus />);
+
+    await waitForModalOpen(page);
 
     await expect(commonDataElementInputPreview(page)).toBeFocused();
     await expect(selectList(page)).toBeVisible();
@@ -381,6 +388,8 @@ test.describe("Accessibility tests for MultiSelect component", () => {
     page,
   }) => {
     await mount(<MultiSelectNestedInDialog />);
+
+    await waitForModalOpen(page);
 
     await dropdownButton(page).click();
     await checkAccessibility(page, undefined, "scrollable-region-focusable");

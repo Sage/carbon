@@ -1,3 +1,8 @@
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
+import type {
+  SelectOptionElement,
+  SelectOptionProps,
+} from "../__internal__/utils/option-element.types";
 import React, {
   useState,
   useEffect,
@@ -23,7 +28,7 @@ import { ListPlacement } from "../__internal__/select-list/select-list.component
 import NextSelectList, {
   SelectListOnSelectData,
 } from "../__internal__/select-list/__next__";
-import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
+import RefComposer from "../../../__internal__/ref-composer/ref-composer.component";
 import guid from "../../../__internal__/utils/helpers/guid";
 import getNextChildByText from "../__internal__/utils/get-next-child-by-text";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
@@ -220,9 +225,9 @@ export const SimpleSelect = React.forwardRef<
     const [containerElement, setContainerElement] =
       useState<HTMLDivElement | null>(null);
     const filterTimer = useRef<number | undefined>(undefined);
-    const isMouseDownReported = useRef<boolean>();
-    const isTimerCounting = useRef<boolean>();
-    const filterText = useRef<string>();
+    const isMouseDownReported = useRef<boolean | undefined>(undefined);
+    const isTimerCounting = useRef<boolean | undefined>(undefined);
+    const filterText = useRef<string | undefined>(undefined);
     const suppressRefocusOnSelect = useRef<boolean>(false);
     const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
     const [isOpen, setOpenState] = useState(false);
@@ -241,7 +246,7 @@ export const SimpleSelect = React.forwardRef<
     const childOptions = useMemo(
       () => React.Children.toArray(children),
       [children],
-    ) as React.ReactElement[];
+    ) as SelectOptionElement[];
 
     const typeaheadOptions = useMemo(
       () =>
@@ -275,7 +280,7 @@ export const SimpleSelect = React.forwardRef<
       (newFilterText: string) => {
         const previousIndex = typeaheadOptions.findIndex(
           (child) =>
-            React.isValidElement(child) &&
+            React.isValidElement<SelectOptionProps>(child) &&
             isExpectedOption(child, selectedValue),
         );
         const match = getNextChildByText(
@@ -370,7 +375,7 @@ export const SimpleSelect = React.forwardRef<
       const matchingOption = childOptions.find((child) =>
         isExpectedOption(child, selectedValue),
       );
-      let newText = "";
+      let newText: string | undefined = "";
 
       if (matchingOption) {
         newText = matchingOption.props.text;
@@ -478,21 +483,7 @@ export const SimpleSelect = React.forwardRef<
       setOpenState(false);
     }, []);
 
-    const assignInput = useCallback<React.RefCallback<HTMLInputElement>>(
-      (element) => {
-        if (!element) return;
-
-        setTextboxRef(element);
-
-        if (!ref) return;
-        if (typeof ref === "function") {
-          ref(element);
-        } else {
-          ref.current = element;
-        }
-      },
-      [ref],
-    );
+    const assignInput = useCombinedRefs(ref, setTextboxRef);
 
     function getTextboxProps() {
       return {
@@ -557,22 +548,26 @@ export const SimpleSelect = React.forwardRef<
           onSelect={onSelectOption}
           onClose={onSelectListClose}
           popoverControl={(controlRef, controlProps) => (
-            <SelectTextbox
-              ref={combineRefs(assignInput, controlRef)}
-              containerRef={setContainerElement}
-              ariaLabel={ariaLabel}
-              ariaLabelledby={ariaLabelledby}
-              aria-describedby={ariaDescribedBy}
-              isOpen={isOpen}
-              value={textValue}
-              size={size}
-              selectType="simple"
-              {...getTextboxProps()}
-              {...controlProps}
-              inputWidth={mappedInputWidth}
-              validationMessagePositionTop={validationMessagePositionTop}
-              onChange={() => {}}
-            />
+            <RefComposer refs={[assignInput, controlRef]}>
+              {(combinedRef) => (
+                <SelectTextbox
+                  ref={combinedRef}
+                  containerRef={setContainerElement}
+                  ariaLabel={ariaLabel}
+                  ariaLabelledby={ariaLabelledby}
+                  aria-describedby={ariaDescribedBy}
+                  isOpen={isOpen}
+                  value={textValue}
+                  size={size}
+                  selectType="simple"
+                  {...getTextboxProps()}
+                  {...controlProps}
+                  inputWidth={mappedInputWidth}
+                  validationMessagePositionTop={validationMessagePositionTop}
+                  onChange={() => {}}
+                />
+              )}
+            </RefComposer>
           )}
         >
           {children}

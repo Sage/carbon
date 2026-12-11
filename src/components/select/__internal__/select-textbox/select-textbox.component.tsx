@@ -5,7 +5,7 @@ import TextInput from "../../../textbox/__internal__/__next__/text-input.compone
 import InputIconToggle from "../../../../__internal__/input-icon-toggle";
 import useLocale from "../../../../hooks/__internal__/useLocale";
 import { ValidationProps } from "../../../../__internal__/validations";
-import combineRefs from "../../../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../../../hooks/__internal__/useCombinedRefs";
 import SelectTextboxContext from "./__internal__/select-textbox.context";
 import guid from "../../../../__internal__/utils/helpers/guid";
 import type { SimpleSelectProps } from "../../simple-select";
@@ -197,7 +197,7 @@ const SelectTextbox = React.forwardRef(
     // placeholders have been marked as deprecated in Simple Select
     const shouldRenderInput =
       selectType === "filterable" || selectType === "multi";
-    const combinedRefs = combineRefs(ref, localRef);
+    const combinedRefs = useCombinedRefs(ref, localRef);
 
     function focusTextboxInput() {
       /* istanbul ignore else */
