@@ -112,7 +112,15 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         allowForLoopAfterthoughts: true,
       },
     ],
-    "no-restricted-syntax": "off",
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector:
+          "JSXOpeningElement > JSXSpreadAttribute ~ JSXAttribute[name.name='key']",
+        message:
+          "Place `key` before any props spread to avoid the createElement fallback.",
+      },
+    ],
     "no-underscore-dangle": "off",
     "no-use-before-define": [
       "error",
@@ -305,6 +313,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
       },
     ],
     "react/prop-types": "off",
+    "react/jsx-key": ["error", { checkKeyMustBeforeSpread: true }],
   },
 }, {
   files: ["**/*.stories.tsx"],
@@ -316,7 +325,6 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         unnamedComponents: "arrow-function",
       },
     ],
-    "react/jsx-key": "off",
   },
 }, {
   files: ["**/*.test.*"],

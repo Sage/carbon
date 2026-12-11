@@ -123,6 +123,7 @@ export const LabelAlign: Story = () => {
     <Box>
       {(["right", "left"] as const).map((alignment) => (
         <InlineInputs
+          key={alignment}
           label="My Inline Inputs"
           labelAlign={alignment}
           labelId="inline-inputs-align"
