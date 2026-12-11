@@ -9,6 +9,7 @@ import {
   Flex,
   Gap,
   GapTokenResolution,
+  NegativeMarginTokenResolution,
   Layout,
   OverflowWrap,
   Position,
@@ -18,6 +19,9 @@ import {
 
 test.describe("Box spacing token resolution", () => {
   for (const withoutCarbonProvider of [true, false]) {
+    const negativeMargin = withoutCarbonProvider ? "-16px" : "-99px";
+    const smallNegativeMargin = withoutCarbonProvider ? "-8px" : "-13px";
+
     test(`uses new gap tokens ${withoutCarbonProvider ? "without" : "with"} CarbonProvider`, async ({
       mount,
       page,
@@ -40,6 +44,30 @@ test.describe("Box spacing token resolution", () => {
         "padding",
         withoutCarbonProvider ? "16px" : "99px",
       );
+    });
+
+    test(`resolves negative margin tokens ${withoutCarbonProvider ? "without" : "with"} CarbonProvider`, async ({
+      mount,
+      page,
+    }) => {
+      await mount<HooksConfig>(<NegativeMarginTokenResolution />, {
+        hooksConfig: { withoutCarbonProvider },
+      });
+
+      const box = page.getByTestId("negative-margin");
+      for (const property of [
+        "margin-top",
+        "margin-right",
+        "margin-bottom",
+        "margin-left",
+      ]) {
+        await expect(box).toHaveCSS(property, negativeMargin);
+      }
+
+      const responsive = page.getByTestId("responsive-negative-margin");
+      await expect(responsive).toHaveCSS("margin-top", negativeMargin);
+      await page.setViewportSize({ width: 500, height: 768 });
+      await expect(responsive).toHaveCSS("margin-top", smallNegativeMargin);
     });
   }
 });

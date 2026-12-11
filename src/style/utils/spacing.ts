@@ -108,7 +108,9 @@ export const resolveSpacingValue = (
   if (resolved !== undefined) {
     if (!negative)
       return typeof resolved === "number" ? `${resolved}px` : resolved;
-    return typeof resolved === "number" ? `${-resolved}px` : `-${resolved}`;
+    return typeof resolved === "number"
+      ? `${-resolved}px`
+      : `calc(-1 * ${resolved})`;
   }
   if (typeof value === "string")
     return Object.prototype.hasOwnProperty.call(spacingTokenValues, value)

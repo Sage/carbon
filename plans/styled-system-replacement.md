@@ -44,6 +44,10 @@ Each phase is a separately reviewable and releasable pull request.
   corresponding global-space CSS variables.
 - Responsive arrays, responsive objects, custom scales, zero and negative
   spacing remain supported where `styled-system` supported them.
+- Negative margins negate resolved CSS lengths and tokens with `calc(-1 * ...)`.
+  This intentionally fixes styled-system's invalid `-var(...)` output rather
+  than preserving it in the compatibility comparisons. Numeric scales and raw
+  pixel fallbacks retain their existing negative-value semantics.
 - Responsive arrays use the existing default breakpoints when none are supplied,
   preserve null slots, and ignore entries beyond the configured breakpoints.
   Responsive-object rules retain styled-system's ordering after props are merged.

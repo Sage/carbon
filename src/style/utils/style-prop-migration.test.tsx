@@ -78,7 +78,7 @@ describe("style-prop migration compatibility", () => {
   });
 
   test.each([
-    { p: 0, mx: -2, flex: 1, flexGrow: 1, gridColumn: 2, top: 2 },
+    { p: 0, mx: 2, flex: 1, flexGrow: 1, gridColumn: 2, top: 2 },
     {
       p: [1, null, 2],
       minWidth: [100, null, 300],

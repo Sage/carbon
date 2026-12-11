@@ -15,7 +15,9 @@ describe("local spacing compatibility", () => {
   it("retains legacy theme-space, zero, negative and fallback numeric behaviour", () => {
     expect(resolveSpacingValue(0, baseTheme)).toBe("var(--spacing000)");
     expect(resolveSpacingValue(8, baseTheme)).toBe("var(--spacing800)");
-    expect(resolveSpacingValue(-2, baseTheme)).toBe("-var(--spacing200)");
+    expect(resolveSpacingValue(-2, baseTheme)).toBe(
+      "calc(-1 * var(--spacing200))",
+    );
     expect(resolveSpacingValue(2)).toBe("var(--global-space-layout-2-xs)");
   });
 
@@ -34,8 +36,8 @@ describe("local spacing compatibility", () => {
     expect(resolveSpacingValue(50, theme)).toBe("50px");
   });
 
-  it("matches styled-system for legacy scalar spacing values", () => {
-    const props = { p: 2, mx: -1, theme: baseTheme };
+  it("matches styled-system for non-negative legacy scalar spacing values", () => {
+    const props = { p: 2, mx: 1, theme: baseTheme };
     expect(space(props)).toEqual(
       Object.fromEntries(
         Object.entries(styledSystemSpace(props)).map(([property, value]) => [
@@ -44,6 +46,62 @@ describe("local spacing compatibility", () => {
         ]),
       ),
     );
+  });
+
+  describe.each([
+    {
+      name: "new tokens without a theme",
+      theme: undefined,
+      first: "var(--global-space-layout-3-xs)",
+      second: "var(--global-space-layout-2-xs)",
+    },
+    {
+      name: "legacy theme tokens",
+      theme: baseTheme,
+      first: "var(--spacing100)",
+      second: "var(--spacing200)",
+    },
+  ])("negative margins using $name", ({ theme, first, second }) => {
+    it("negates token values with calc", () => {
+      expect(space({ m: -2, theme })).toEqual({
+        margin: `calc(-1 * ${second})`,
+      });
+    });
+
+    it("applies valid negative values to both axes", () => {
+      expect(margin({ mx: -2, my: -1, theme })).toEqual({
+        "margin-left": `calc(-1 * ${second})`,
+        "margin-right": `calc(-1 * ${second})`,
+        "margin-top": `calc(-1 * ${first})`,
+        "margin-bottom": `calc(-1 * ${first})`,
+      });
+    });
+
+    it("preserves skipped slots in responsive negative margins", () => {
+      expect(space({ m: [-1, null, -2], theme })).toEqual({
+        margin: `calc(-1 * ${first})`,
+        "@media screen and (min-width: 52em)": {
+          margin: `calc(-1 * ${second})`,
+        },
+      });
+    });
+  });
+
+  it.each(["1rem", "25%", "-4px", "calc(1rem + 2px)"])(
+    "negates consumer CSS lengths without prefixing the string: %s",
+    (value) => {
+      expect(resolveSpacingValue(-2, { space: { 2: value } })).toBe(
+        `calc(-1 * ${value})`,
+      );
+    },
+  );
+
+  it("retains numeric scales, partial-theme fallbacks and literal CSS", () => {
+    expect(resolveSpacingValue(-2, { space: [0, 8, 16] })).toBe("-16px");
+    expect(resolveSpacingValue(-2, { space: { 2: -16 } })).toBe("16px");
+    expect(resolveSpacingValue(-2, { colors: { brand: "red" } })).toBe("-8px");
+    expect(resolveSpacingValue(-50)).toBe("-50px");
+    expect(resolveSpacingValue("-12px")).toBe("-12px");
   });
 
   it("returns plain rules for shorthands and responsive values", () => {

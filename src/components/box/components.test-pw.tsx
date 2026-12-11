@@ -26,6 +26,21 @@ export const GapTokenResolution = () => (
   </div>
 );
 
+export const NegativeMarginTokenResolution = () => (
+  <div
+    style={
+      { "--spacing100": "13px", "--spacing200": "99px" } as React.CSSProperties
+    }
+  >
+    <Box data-role="negative-margin" m={-2}>
+      Negative margin
+    </Box>
+    <Box data-role="responsive-negative-margin" m={[-1, -2]}>
+      Responsive negative margin
+    </Box>
+  </div>
+);
+
 const darkTealBackground: React.CSSProperties = {
   backgroundColor: "rgb(0, 26, 37)",
   display: "inline-block",
