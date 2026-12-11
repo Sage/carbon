@@ -6,7 +6,8 @@ import LinkPreview from ".";
 import Box from "../box";
 
 const meta: Meta<typeof LinkPreview> = {
-  title: "Link Preview/Test",
+  id: "link-preview-test",
+  title: "Components/Link Preview/Test",
   component: LinkPreview,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

@@ -21,7 +21,8 @@ import DefaultDecorator from "../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof Menu>;
 
 export default {
-  title: "Menu/Interactions",
+  id: "menu-interactions",
+  title: "Components/Menu/Interactions",
   component: Menu,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

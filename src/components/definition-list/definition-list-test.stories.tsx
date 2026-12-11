@@ -11,7 +11,8 @@ import Button from "../button/__next__";
 import { Tile } from "../tile";
 
 export default {
-  title: "Definition-list/Test",
+  id: "definition-list-test",
+  title: "Components/Definition-list/Test",
   parameters: {
     info: { disable: true },
     chromatic: {
@@ -35,13 +36,11 @@ export const DefaultStory = (props: DlProps) => {
   );
 };
 
-DefaultStory.story = {
-  name: "default",
-  args: {
-    children: "This is an example of a Definition-list",
-    w: 50,
-    asSingleColumn: false,
-  },
+DefaultStory.storyName = "default";
+DefaultStory.args = {
+  children: "This is an example of a Definition-list",
+  w: 50,
+  asSingleColumn: false,
 };
 
 DefaultStory.parameters = {

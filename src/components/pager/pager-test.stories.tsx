@@ -5,7 +5,8 @@ import Pager, { PagerProps } from ".";
 import Box from "../box";
 
 const meta: Meta<typeof Pager> = {
-  title: "Pager/Test",
+  id: "pager-test",
+  title: "Components/Pager/Test",
   component: Pager,
   argTypes: {
     totalRecords: { control: "text" },

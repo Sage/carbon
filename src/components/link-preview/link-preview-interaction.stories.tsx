@@ -9,7 +9,8 @@ import { allowInteractions } from "../../../.storybook/interaction-toggle/reduce
 import DefaultDecorator from "../../../.storybook/utils/default-decorator";
 
 const meta: Meta<typeof LinkPreview> = {
-  title: "Link Preview/Interactions",
+  id: "link-preview-interactions",
+  title: "Components/Link Preview/Interactions",
   component: LinkPreview,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

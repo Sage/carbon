@@ -28,7 +28,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof MenuItem> = {
-  title: "Menu Item",
+  id: "menu-item",
+  title: "Components/Menu Item",
   component: MenuItem,
   tags: ["!dev"],
   argTypes: {

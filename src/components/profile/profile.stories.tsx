@@ -44,7 +44,8 @@ const PROFILE_VARIANTS: ProfileVariant[] = [
 ];
 
 const meta: Meta<typeof Profile> = {
-  title: "Profile",
+  id: "profile",
+  title: "Components/Profile",
   component: Profile,
   parameters: {
     chromatic: { disableSnapshot: true },

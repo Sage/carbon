@@ -6,7 +6,8 @@ import Button from "../button";
 import { sageTheme, baseTheme, noTheme } from "../../style/themes";
 
 const meta: Meta<typeof CarbonProvider> = {
-  title: "Carbon Provider/Test",
+  id: "carbon-provider-test",
+  title: "Components/Carbon Provider/Test",
   component: CarbonProvider,
   argTypes: {
     theme: {

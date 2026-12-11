@@ -24,7 +24,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof SimpleSelect> = {
-  title: "Select",
+  id: "select",
+  title: "Components/Select",
   component: SimpleSelect,
   argTypes: {
     ...styledSystemProps,

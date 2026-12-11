@@ -100,18 +100,16 @@ export const DefaultStory = ({
   );
 };
 
-DefaultStory.story = {
-  name: "default",
-  args: {
-    position: "top",
-    isVisible: true,
-    message:
-      "I'm a helpful tooltip that can display additional information to a user.",
-    type: "default",
-    size: "medium",
-    bgColor: undefined,
-    fontColor: undefined,
-  },
+DefaultStory.storyName = "default";
+DefaultStory.args = {
+  position: "top",
+  isVisible: true,
+  message:
+    "I'm a helpful tooltip that can display additional information to a user.",
+  type: "default",
+  size: "medium",
+  bgColor: undefined,
+  fontColor: undefined,
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(

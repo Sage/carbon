@@ -7,7 +7,8 @@ import { Tile } from "../tile";
 import Skeleton from ".";
 
 const meta: Meta<typeof Skeleton> = {
-  title: "Skeleton",
+  id: "skeleton",
+  title: "Components/Skeleton",
   component: Skeleton,
   parameters: {
     chromatic: { disableSnapshot: true },

@@ -21,7 +21,8 @@ const greyScrollBackground: React.CSSProperties = {
 };
 
 export default {
-  title: "Popover Container/Test",
+  id: "popover-container-test",
+  title: "Components/Popover Container/Test",
   component: PopoverContainer,
   parameters: {
     info: { disable: true },
@@ -37,13 +38,11 @@ export const Default = ({ ...args }: PopoverContainerProps) => (
   <PopoverContainer {...args} />
 );
 
-Default.story = {
-  name: "default",
-  args: {
-    title: "Title",
-    open: true,
-    closeButtonDataProps: {},
-  },
+Default.storyName = "default";
+Default.args = {
+  title: "Title",
+  open: true,
+  closeButtonDataProps: {},
 };
 
 export const WithSelect = () => {
@@ -337,11 +336,9 @@ export const WithinGlobalHeader = ({
   );
 };
 WithinGlobalHeader.storyName = "Within Global Header";
-WithinGlobalHeader.story = {
-  name: "within-global-header",
-  args: {
-    shouldCoverButton: true,
-  },
+WithinGlobalHeader.storyName = "within-global-header";
+WithinGlobalHeader.args = {
+  shouldCoverButton: true,
 };
 
 export const OnCloseTest = () => {

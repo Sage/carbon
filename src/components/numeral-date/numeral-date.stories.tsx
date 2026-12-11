@@ -11,7 +11,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof NumeralDate> = {
-  title: "Numeral Date",
+  id: "numeral-date",
+  title: "Components/Numeral Date",
   component: NumeralDate,
   parameters: {
     chromatic: { disableSnapshot: true },

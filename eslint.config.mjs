@@ -70,7 +70,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     },
     "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
     "import/parsers": {
-      "@typescript-eslint/parser": [".ts", ".tsx"],
+      "@typescript-eslint/parser": [".js", ".jsx", ".ts", ".tsx"],
     },
   },
   rules: {

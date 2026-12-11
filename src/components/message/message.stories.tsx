@@ -25,7 +25,8 @@ const ErrorSummaryList = styled.ul<{ $size: "medium" | "large" }>`
 `;
 
 const meta: Meta<typeof Message> = {
-  title: "Message",
+  id: "message",
+  title: "Components/Message",
   component: Message,
   parameters: {
     chromatic: { disableSnapshot: true },

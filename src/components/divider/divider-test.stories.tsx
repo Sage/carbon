@@ -11,7 +11,8 @@ const blackBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Divider> = {
-  title: "Divider/Test",
+  id: "divider-test",
+  title: "Components/Divider/Test",
   component: Divider,
 };
 

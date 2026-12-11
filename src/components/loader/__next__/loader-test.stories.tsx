@@ -18,7 +18,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Loader> = {
-  title: "Loader/Test",
+  id: "loader-test",
+  title: "Components/Loader/Test",
   component: Loader,
   argTypes: {
     ...styledSystemProps,
@@ -55,7 +56,6 @@ const meta: Meta<typeof Loader> = {
     loaderType: {
       control: { type: "select" },
       options: ["standalone", "star", "ring"],
-      defaultValue: "dots",
     },
   },
   args: {

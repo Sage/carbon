@@ -7,7 +7,8 @@ import TabPanel from "./tab-panel.component";
  */
 
 const meta: Meta<typeof TabPanel> = {
-  title: "TabPanel",
+  id: "tabpanel",
+  title: "Components/TabPanel",
   component: TabPanel,
   tags: ["!dev"],
   parameters: {

@@ -13,7 +13,8 @@ import { Checkbox } from "../checkbox";
 import { Tabs, Tab, TabList, TabPanel } from "../tabs/__next__";
 
 const meta: Meta<typeof Fieldset> = {
-  title: "Fieldset/Test",
+  id: "fieldset-test",
+  title: "Components/Fieldset/Test",
   component: Fieldset,
   argTypes: {
     legendHint: { control: "text" },

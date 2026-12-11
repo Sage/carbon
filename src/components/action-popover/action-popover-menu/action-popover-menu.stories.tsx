@@ -7,7 +7,8 @@ import ActionPopoverMenu from "./action-popover-menu.component";
  */
 
 const meta: Meta<typeof ActionPopoverMenu> = {
-  title: "ActionPopoverMenu",
+  id: "actionpopovermenu",
+  title: "Components/ActionPopoverMenu",
   component: ActionPopoverMenu,
   tags: ["!dev"],
   parameters: {

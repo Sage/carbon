@@ -6,7 +6,8 @@ import { PORTRAIT_SHAPES, PORTRAIT_SIZES } from "./portrait.config";
 import Portrait, { PortraitProps } from "./portrait.component";
 
 export default {
-  title: "Portrait/Test",
+  id: "portrait-test",
+  title: "Components/Portrait/Test",
   includeStories: [
     "Default",
     "CustomColors",

@@ -3,7 +3,8 @@ import { action } from "storybook/actions";
 import AdvancedColorPicker, { AdvancedColorPickerProps } from ".";
 
 export default {
-  title: "Advanced Color Picker/Test",
+  id: "advanced-color-picker-test",
+  title: "Components/Advanced Color Picker/Test",
   component: AdvancedColorPicker,
   parameters: {
     info: { disable: true },

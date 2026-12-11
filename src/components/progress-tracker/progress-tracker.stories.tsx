@@ -11,7 +11,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof ProgressTracker> = {
-  title: "Progress Tracker",
+  id: "progress-tracker",
+  title: "Components/Progress Tracker",
   component: ProgressTracker,
   argTypes: {
     ...styledSystemProps,

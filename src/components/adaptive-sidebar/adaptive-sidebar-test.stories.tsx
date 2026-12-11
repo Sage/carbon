@@ -19,7 +19,8 @@ const lightGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof AdaptiveSidebar> = {
-  title: "Adaptive Sidebar/Test",
+  id: "adaptive-sidebar-test",
+  title: "Components/Adaptive Sidebar/Test",
   component: AdaptiveSidebar,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

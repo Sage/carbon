@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Textbox> = {
-  title: "Textbox",
+  id: "textbox",
+  title: "Components/Textbox",
   component: Textbox,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

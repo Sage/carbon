@@ -7,7 +7,8 @@ import { renderOpen } from "../popover-container.component";
  */
 
 const meta: Meta<typeof renderOpen> = {
-  title: "Render Open",
+  id: "render-open",
+  title: "Components/Render Open",
   component: renderOpen,
   tags: ["!dev"],
   parameters: {

@@ -20,7 +20,8 @@ import Button from "../button/__next__";
 import { Typography } from "../..";
 
 export default {
-  title: "Tile/Test",
+  id: "tile-test",
+  title: "Components/Tile/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

@@ -29,7 +29,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof Divider> = {
-  title: "Divider",
+  id: "divider",
+  title: "Components/Divider",
   component: Divider,
   argTypes: {
     ...styledSystemProps,

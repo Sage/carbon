@@ -18,7 +18,8 @@ const styledSystemProps = generateStyledSystemProps({
 }) as Partial<ArgTypes<TimeProps>>;
 
 const meta: Meta<typeof Time> = {
-  title: "Time",
+  id: "time",
+  title: "Components/Time",
   component: Time,
   parameters: {
     chromatic: { disableSnapshot: true },

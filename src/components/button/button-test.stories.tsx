@@ -84,14 +84,12 @@ export const ButtonStory = ({
   </Button>
 );
 
-ButtonStory.story = {
-  name: "default",
-  args: {
-    ...commonArgs,
-  },
-  argTypes: {
-    ...commonArgTypes,
-  },
+ButtonStory.storyName = "default";
+ButtonStory.args = {
+  ...commonArgs,
+};
+ButtonStory.argTypes = {
+  ...commonArgTypes,
 };
 
 export const ButtonAsASiblingStory = ({
@@ -111,14 +109,12 @@ export const ButtonAsASiblingStory = ({
   );
 };
 
-ButtonAsASiblingStory.story = {
-  name: "default as siblings",
-  args: {
-    ...commonArgs,
-  },
-  argTypes: {
-    ...commonArgTypes,
-  },
+ButtonAsASiblingStory.storyName = "default as siblings";
+ButtonAsASiblingStory.args = {
+  ...commonArgs,
+};
+ButtonAsASiblingStory.argTypes = {
+  ...commonArgTypes,
 };
 
 export const generateButtons = (

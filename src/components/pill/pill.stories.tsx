@@ -21,7 +21,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Pill> = {
-  title: "Pill",
+  id: "pill",
+  title: "Components/Pill",
   component: Pill,
   parameters: {
     info: { disable: true },

@@ -19,7 +19,8 @@ import useDraggableItemContext from "./use-draggable-item-context";
 import DragHandle from "./drag-handle";
 
 export default {
-  title: "Draggable/Test",
+  id: "draggable-test",
+  title: "Components/Draggable/Test",
   excludeStories: ["AnnouncedTestDraggableContainer"],
   parameters: {
     controls: { disable: true },

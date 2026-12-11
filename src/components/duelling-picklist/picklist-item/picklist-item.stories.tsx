@@ -8,7 +8,8 @@ import PicklistItem from "./picklist-item.component";
  */
 
 const meta: Meta<typeof PicklistItem> = {
-  title: "Picklist Item",
+  id: "picklist-item",
+  title: "Components/Picklist Item",
   component: PicklistItem,
   tags: ["!dev"],
   parameters: {

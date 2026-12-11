@@ -18,7 +18,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Note> = {
-  title: "Note",
+  id: "note",
+  title: "Components/Note",
   component: Note,
   argTypes: {
     ...styledSystemProps,

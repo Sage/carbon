@@ -11,8 +11,9 @@ import Portrait from "../../portrait";
 import Typography from "../../typography";
 
 export default {
+  id: "select-test",
   component: Select,
-  title: "Select/Test",
+  title: "Components/Select/Test",
   parameters: {
     info: { disable: true },
     themeProvider: {

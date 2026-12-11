@@ -8,7 +8,8 @@ import FlatTableHead from "./flat-table-head.component";
  */
 
 const meta: Meta<typeof FlatTableHead> = {
-  title: "Flat Table Head",
+  id: "flat-table-head",
+  title: "Components/Flat Table Head",
   component: FlatTableHead,
   tags: ["!dev"],
   parameters: {

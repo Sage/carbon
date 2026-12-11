@@ -6,7 +6,8 @@ import DateRange, {
 } from "./date-range.component";
 
 export default {
-  title: "Date Range/Test",
+  id: "date-range-test",
+  title: "Components/Date Range/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

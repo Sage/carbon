@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof CardFooter> = {
-  title: "CardFooter",
+  id: "cardfooter",
+  title: "Components/CardFooter",
   component: CardFooter,
   tags: ["!dev"],
   argTypes: {
