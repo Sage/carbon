@@ -69,8 +69,8 @@ Both variants are controlled: pass `value` and `onChange`. Pass the start and en
 2025 regardless of the locale or display format.
 
 For each date, `onChange` provides `rawValue` in ISO format for a valid date and `null` for invalid input.
-The combined variant reports `""` for an empty date. The standard variant reports `null` for an empty date by default;
-set `startDateProps.allowEmptyValue` or `endDateProps.allowEmptyValue` to `true` to report `""` for that input instead.
+Both variants report `null` for an empty date by default. To report `""` instead, set `allowEmptyValue` on the combined
+variant, or set `startDateProps.allowEmptyValue` or `endDateProps.allowEmptyValue` on the standard variant.
 
 Pass the `rawValue` values back in `value`, using `""` when a `rawValue` is `null`. Use `formattedValue` for display;
 do not pass it back as `value`. A formatted value can look
@@ -134,7 +134,8 @@ Picking a date does not close the calendar. Clear empties the selection and keep
 
 The dates picked in the calendar are a draft until Apply. Apply closes the calendar and calls `onChange` with the
 range, but only if it differs from `value`. With only a start date picked, Apply still closes the calendar and calls
-`onChange` with a partial range, where the end date's `rawValue` is `""`. Pressing Esc, clicking outside the calendar
+`onChange` with a partial range, where the end date's `rawValue` is `null` by default or `""` when `allowEmptyValue` is set.
+Pressing Esc, clicking outside the calendar
 or clicking the button again closes the calendar and discards the draft, without calling `onChange`.
 
 This differs from the standard variant, where `onChange` is called whenever a date changes.
@@ -147,7 +148,7 @@ date before the start completes the range, with the first date as the end.
 ### Combined validation
 
 The combined variant has one `error` and one `warning` for the whole field. An empty date is valid and is reported as
-`{ formattedValue: "", rawValue: "" }`, so a required field must check for empty dates when `onChange` is called or
+`{ formattedValue: "", rawValue: null }` by default, or with `rawValue: ""` when `allowEmptyValue` is set. A required field must check for empty dates when `onChange` is called or
 before the form is submitted. The component shows no error for a partial range; the example below sets `error` when
 Apply is pressed with only a start date. A value that is not a valid date, or an end date before the start date, is shown and reported as given,
 with `rawValue: null` for an invalid date; show the problem with `error`.

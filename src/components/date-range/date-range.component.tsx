@@ -146,6 +146,8 @@ export interface DateRangeProps
 export interface CombinedDateRangeProps extends DateRangeBaseProps {
   /** Combined only. Renders one button that opens a single calendar for the whole range. */
   variant: "combined";
+  /** Combined only. Report empty dates as empty strings instead of null. */
+  allowEmptyValue?: boolean;
   /** Combined only. Label for the field. */
   label: string;
   /**

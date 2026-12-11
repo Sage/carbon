@@ -11,6 +11,7 @@ import {
 } from "../../../date/__internal__/utils/utils";
 import { getSelectedDate } from "../../../date/__internal__/utils/date-input-value.utils";
 import type { DateInputValue } from "../../date-range.component";
+import ISO_DATE_FORMAT from "../date-range.constants";
 
 const useDateParsing = ({
   dateFormatOverride,
@@ -63,7 +64,7 @@ const useDateParsing = ({
   ): DateInputValue => {
     const canBeEmpty = allowEmptyValue && formattedValue === "";
     const date = toDate(formattedValue);
-    const isoValue = date ? formatDisplayDate("yyyy-MM-dd", date) : null;
+    const isoValue = date ? formatDisplayDate(ISO_DATE_FORMAT, date) : null;
 
     return {
       formattedValue,

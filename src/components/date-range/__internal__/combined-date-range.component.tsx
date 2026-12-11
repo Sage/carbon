@@ -2,6 +2,10 @@ import React, { useContext, useRef, useState } from "react";
 
 import DatePicker from "../../date/__internal__/date-picker";
 import useDatePickerState from "../../date/__internal__/hooks/useDatePickerState";
+import {
+  checkISOFormatAndLength,
+  parseISODate,
+} from "../../date/__internal__/utils/utils";
 import Icon from "../../icon";
 import Label from "../../../__internal__/label";
 import HintText from "../../../__internal__/hint-text";
@@ -34,11 +38,13 @@ import useDraftRange from "./hooks/useDraftRange";
 import toRangeChangeEvent from "./to-range-change-event";
 import type {
   CombinedDateRangeProps,
+  DateInputValue,
   DateRangeChangeEvent,
 } from "../date-range.component";
 
 export const CombinedDateRange = ({
   variant: _variant,
+  allowEmptyValue,
   value,
   onChange,
   onBlur,
@@ -99,14 +105,24 @@ export const CombinedDateRange = ({
 
   if (disabled && open) setOpen(false);
 
-  const committedStartFormatted = toDisplayValue(value[0] ?? "");
-  const committedEndFormatted = toDisplayValue(value[1] ?? "");
+  const committedValue = (input: string): DateInputValue => {
+    const formatted = toDisplayValue(input);
+    const parsed = toDateInputValue(formatted, { allowEmptyValue });
+    return checkISOFormatAndLength(input)
+      ? { ...parsed, rawValue: input }
+      : parsed;
+  };
+  const committed: [DateInputValue, DateInputValue] = [
+    committedValue(value[0] ?? ""),
+    committedValue(value[1] ?? ""),
+  ];
 
   const draftRange = useDraftRange({
     isPickerOpen: open,
-    committed: [committedStartFormatted, committedEndFormatted],
+    committed,
     format,
     toDate,
+    allowEmptyValue,
   });
   const [selectedStartFormatted, selectedEndFormatted] =
     draftRange.selectedRangeFormatted;
@@ -122,17 +138,13 @@ export const CombinedDateRange = ({
           .trim()
       : "";
 
-  const toChangeEvent = (start: string, end: string) =>
-    toRangeChangeEvent(
-      toDateInputValue(start, { allowEmptyValue: true }),
-      toDateInputValue(end, { allowEmptyValue: true }),
-      { id, name },
-    );
+  const toChangeEvent = (start: DateInputValue, end: DateInputValue) =>
+    toRangeChangeEvent(start, end, { id, name });
 
   // Closes without Apply. The event holds the committed value, for reporting onBlur.
   const cancelAndClose = () => {
     closePicker();
-    return toChangeEvent(committedStartFormatted, committedEndFormatted);
+    return toChangeEvent(committed[0], committed[1]);
   };
 
   // Leaving the field: an outside click or a focus change cancels the draft, closes the calendar
@@ -285,7 +297,11 @@ export const CombinedDateRange = ({
           dayPickerProps={pickerProps}
           selectedRange={draftRange.selectedRange}
           monthSyncDate={
-            toDate(committedStartFormatted) || toDate(committedEndFormatted)
+            committed[0].rawValue
+              ? parseISODate(committed[0].rawValue)
+              : committed[1].rawValue
+                ? parseISODate(committed[1].rawValue)
+                : undefined
           }
           minDate={minDate}
           maxDate={maxDate}
@@ -306,22 +322,14 @@ export const CombinedDateRange = ({
           <input
             type="hidden"
             name={`${name}-start`}
-            value={
-              toDateInputValue(committedStartFormatted, {
-                allowEmptyValue: true,
-              }).rawValue || ""
-            }
+            value={committed[0].rawValue || ""}
             disabled={disabled}
             data-role="hidden-input"
           />
           <input
             type="hidden"
             name={`${name}-end`}
-            value={
-              toDateInputValue(committedEndFormatted, {
-                allowEmptyValue: true,
-              }).rawValue || ""
-            }
+            value={committed[1].rawValue || ""}
             disabled={disabled}
             data-role="hidden-input"
           />
