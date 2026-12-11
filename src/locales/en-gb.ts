@@ -61,7 +61,17 @@ const enGB: Locale & { dataGrid: NonNullable<Locale["dataGrid"]> } = {
       openCalendarDescription: () =>
         "Use the arrow keys to move between dates and press Enter or Space to select a date.",
       chooseDate: () => "Choose a date",
+      clearButton: () => "Clear",
+      applyButton: () => "Apply",
+      rangeCalendarDescription: () =>
+        "Use the arrow keys to move between dates and press Enter or Space to select a start date and an end date.",
+      startDateSelected: (date) => `Start date ${date}. Choose an end date.`,
+      rangeSelected: (start, end, count) =>
+        count === 1
+          ? `Selected ${start} to ${end}, ${count} day`
+          : `Selected ${start} to ${end}, ${count} days`,
     },
+    rangeText: (start, end) => `${start} to ${end}`,
     dateFormatOverride: undefined,
   },
   decimal: {
