@@ -1805,3 +1805,32 @@ test("keeps first-subrow styling in sync when individual expanded subrows are re
     cellSelector,
   );
 });
+
+test("preserves generated id when row rendered without id then re-rendered with id", () => {
+  // First render without an id - this generates a stable internal id
+  const { rerender } = render(
+    <FlatTable>
+      <tbody>
+        <FlatTableRow>
+          <FlatTableCell>Row one</FlatTableCell>
+        </FlatTableRow>
+      </tbody>
+    </FlatTable>,
+  );
+  const firstRow = screen.getByRole("row", { name: "Row one" });
+  const firstRowId = firstRow.getAttribute("id");
+
+  // Re-render the same component with an explicit id - the internal id should stay stable
+  rerender(
+    <FlatTable>
+      <tbody>
+        <FlatTableRow id="custom-id">
+          <FlatTableCell>Row one</FlatTableCell>
+        </FlatTableRow>
+      </tbody>
+    </FlatTable>,
+  );
+  const secondRow = screen.getByRole("row", { name: "Row one" });
+  // The internal id from the first render is preserved despite the rerender receiving an id
+  expect(secondRow).toHaveAttribute("id", firstRowId);
+});

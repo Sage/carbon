@@ -1,12 +1,13 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-
 import SimpleColor from "./simple-color.component";
-import guid from "../../../__internal__/utils/helpers/guid";
 
-const mockedGuid = "guid-12345";
-jest.mock("../../../__internal__/utils/helpers/guid");
-(guid as jest.MockedFunction<typeof guid>).mockImplementation(() => mockedGuid);
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "mocked-use-id-123"),
+}));
+
+const mockedGuid = "mocked-use-id-123";
 
 test("has the correct data-component tag", () => {
   render(<SimpleColor value="#0073C2" data-role="test-example" />);

@@ -7,8 +7,9 @@ import {
   StyledStarLoaderWrapper,
 } from "../loader.style";
 import useLocale from "../../../../hooks/__internal__/useLocale";
+import useIdPolyfill from "../../../../hooks/__internal__/useIdPolyfill";
 import { LoaderProps } from "../loader.component";
-import { getAnimationTime, useGeneratedId } from "./loader.utils";
+import getAnimationTime from "./get-animation-time";
 
 const StarsLoader = ({
   animationTime,
@@ -17,7 +18,7 @@ const StarsLoader = ({
   showLabel,
 }: LoaderProps) => {
   const locale = useLocale();
-  const generatedId = useGeneratedId();
+  const generatedId = useIdPolyfill();
   const resolvedAnimationTime = getAnimationTime(animationTime, 3.159);
 
   return (

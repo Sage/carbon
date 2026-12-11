@@ -4,15 +4,14 @@ import userEvent from "@testing-library/user-event";
 
 import { testStyledSystemMargin } from "../../__spec_helper__/__internal__/test-utils";
 import Textarea, { TextareaProps } from ".";
-import guid from "../../__internal__/utils/helpers/guid";
 import Logger from "../../__internal__/utils/logger";
 import { parseValueUnit } from "./textarea.component";
 
 jest.mock("../../__internal__/utils/logger");
-
-jest.mock("../../__internal__/utils/helpers/guid");
-const mockedGuid = "guid-12345";
-(guid as jest.MockedFunction<typeof guid>).mockImplementation(() => mockedGuid);
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "mocked-use-id-123"),
+}));
 
 type CustomType = Omit<TextareaProps, "onChange" | "value"> & {
   value?: string;

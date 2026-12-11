@@ -1,3 +1,15 @@
+## [164.7.2](https://github.com/Sage/carbon/compare/v164.7.1...v164.7.2) (2026-12-11)
+
+### Bug Fixes
+
+* **hooks:** generate SSR-safe ids with useId ([947f873](https://github.com/Sage/carbon/commit/947f873f01ac8237bc8a3384639477792ea30e4f))
+
+## [164.7.1](https://github.com/Sage/carbon/compare/v164.7.0...v164.7.1) (2026-12-10)
+
+### Bug Fixes
+
+* **modal:** sync data-state and focus with the real opacity transition ([9235ca9](https://github.com/Sage/carbon/commit/9235ca98aa7ac6b51b1f00a36251cfe11c969c04))
+
 ## [164.7.0](https://github.com/Sage/carbon/compare/v164.6.0...v164.7.0) (2026-12-09)
 
 ### Features

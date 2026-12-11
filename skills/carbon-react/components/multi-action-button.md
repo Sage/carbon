@@ -613,7 +613,7 @@ description: Carbon MultiActionButton component props and usage examples.
 () => {
   return (
     <>
-      <MultiActionButton text="Multi Action Button" menuWidth="150px">
+      <MultiActionButton text="Multi Action Button" menuWidth="200px">
         <Button iconPosition="before" iconType="add">
           Child Button 1
         </Button>
