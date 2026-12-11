@@ -17,6 +17,7 @@ import StyledMultiActionButton from "./multi-action-button.style";
 import { StyledBackdrop } from "../split-button/split-button.style";
 import Button from "../button/__next__";
 import Icon from "../icon";
+import { getControlIconSize } from "../icon/icon.utils";
 import {
   filterStyledSystemMarginProps,
   filterOutStyledSystemSpacingProps,
@@ -230,7 +231,11 @@ export const MultiActionButton = forwardRef<
                       {...filterOutStyledSystemSpacingProps(rest)}
                     >
                       {text}
-                      <Icon type="dropdown" color="inherit" bg="transparent" />
+                      <Icon
+                        type="dropdown"
+                        color="inherit"
+                        size={getControlIconSize(size)}
+                      />
                     </Button>
                   )}
                 </RefComposer>

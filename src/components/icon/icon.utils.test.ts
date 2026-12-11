@@ -1,5 +1,18 @@
 import { ICON_COLOR_TYPES } from "./icon.style";
-import { isLegacyWhiteColor, resolveSemanticColor } from "./icon.utils";
+import {
+  getControlIconSize,
+  isLegacyWhiteColor,
+  resolveSemanticColor,
+} from "./icon.utils";
+
+test.each([
+  ["small", "extra-small"],
+  ["medium", "small"],
+  ["large", "small"],
+  [undefined, "small"],
+])("maps a %s control to a %s icon", (controlSize, iconSize) => {
+  expect(getControlIconSize(controlSize)).toBe(iconSize);
+});
 
 test.each([
   "white",

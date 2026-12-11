@@ -116,7 +116,6 @@ export const StyledVerticalMenuItem = styled.div.attrs(
     `}
 
   ${StyledIcon} {
-    width: var(--global-size-2-xs);
     color: var(--nav-secondary-label-default);
   }
 `;
@@ -136,7 +135,6 @@ export const StyledAdornment = styled.div`
 
 export const StyledTitleIcon = styled(Icon)`
   margin-right: var(--global-space-comp-m);
-  width: var(--global-size-2-xs);
   color: inherit;
 `;
 
@@ -148,7 +146,6 @@ export const StyledCustomIconWrapper = styled.div`
 export const StyledChevronIcon = styled(Icon)`
   margin-left: auto;
   padding-left: var(--global-space-comp-m);
-  width: var(--global-size-2-xs);
   color: var(--nav-secondary-label-default);
 `;
 

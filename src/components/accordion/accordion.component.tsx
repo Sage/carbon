@@ -19,6 +19,8 @@ import {
 
 import Button from "../button/__next__";
 import useMediaQuery from "../../hooks/useMediaQuery";
+import { getControlIconSize } from "../icon/icon.utils";
+
 export interface RenderButtonProps {
   id: string;
   "aria-expanded": boolean;
@@ -279,6 +281,7 @@ export const Accordion = React.forwardRef<
         data-element="accordion-icon"
         data-role="accordion-icon"
         type={iconType || getIconType()}
+        size={getControlIconSize(size)}
         $isExpanded={isExpanded}
         $allowMotion={allowMotion}
       />

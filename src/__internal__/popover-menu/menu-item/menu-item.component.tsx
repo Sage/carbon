@@ -15,6 +15,7 @@ import {
 } from "../contexts";
 import guid from "../../utils/helpers/guid";
 import Icon from "../../../components/icon";
+import { getControlIconSize } from "../../../components/icon/icon.utils";
 import { buttonMenuItemQuerySelector } from "../utils";
 import MenuOptionItem, {
   type MenuOptionItemProps,
@@ -95,6 +96,7 @@ const SubmenuParentWrapper = styled.div`
 const cloneSubmenuParent = (
   children: React.ReactNode,
   submenuControlProps: SubmenuControlProps,
+  size: PopoverMenuContextProps["size"],
 ) => {
   /* istanbul ignore if */
   if (
@@ -109,7 +111,12 @@ const cloneSubmenuParent = (
     children: (
       <SubmenuParentWrapper data-element="submenu-parent-wrapper">
         {children.props.children}
-        <Icon type="caret_right" data-element="submenu-icon" ml="auto" />
+        <Icon
+          type="caret_right"
+          data-element="submenu-icon"
+          ml="auto"
+          size={getControlIconSize(size)}
+        />
       </SubmenuParentWrapper>
     ),
     ...submenuControlProps,
@@ -184,8 +191,8 @@ const ButtonMenuItem = ({
   const isDisabled = disabled || hasDisabledChild;
   const clonedSubmenuParentItem = useCallback(
     (submenuControlProps: SubmenuControlProps) =>
-      cloneSubmenuParent(children, { ...submenuControlProps }),
-    [children],
+      cloneSubmenuParent(children, { ...submenuControlProps }, size),
+    [children, size],
   );
   const submenuRef = useRef<HTMLUListElement | null>(null);
   const context = useContext(MenuHeadingContext);
