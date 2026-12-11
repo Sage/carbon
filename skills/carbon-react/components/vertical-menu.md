@@ -16,6 +16,8 @@ description: Carbon VerticalMenu component props and usage examples.
 | Name | Type | Required | Literals | Description | Default |
 | --- | --- | --- | --- | --- | --- |
 | children | React.ReactNode | Yes |  | Content of the menu - VerticalMenuItem |  |
+| collapsed | boolean \| undefined | No |  | Collapses the menu to an icon-only rail. Top-level items show only their icon, with their title on hover and keyboard focus; a parent item opens its children in a flyout beside the rail instead of expanding inline. | false |
+| collapsedWidth | string \| undefined | No |  | Width of the menu when `collapsed` | "64px" |
 | height | string \| undefined | No |  | Height of the menu | "100%" |
 | width | string \| undefined | No |  | Width of the menu | "322px" |
 | data-element | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
@@ -104,6 +106,90 @@ description: Carbon VerticalMenu component props and usage examples.
         iconType="calendar"
         title="Item 7 - More text to wrap the whole title. More text to wrap the whole title. More text to wrap the whole title."
       >
+        <VerticalMenuItem title="ChildItem 1" href="#" />
+        <VerticalMenuItem title="ChildItem 2" href="#" />
+      </VerticalMenuItem>
+    </VerticalMenu>
+  </Box>
+)
+```
+
+
+### Without Icons
+
+**Render**
+
+```tsx
+() => (
+  <Box height="100vh">
+    <VerticalMenu aria-label="Vertical menu without icons">
+      <VerticalMenuItem
+        adornment={(isOpen) =>
+          !isOpen && (
+            <Pill borderColor="#fff" fill size="S">
+              10
+            </Pill>
+          )
+        }
+        title="Item 1"
+      >
+        <VerticalMenuItem
+          title="ChildItem 1"
+          href="#"
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              10
+            </Pill>
+          }
+        />
+        <VerticalMenuItem href="#" title="ChildItem 2" />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem href="#" title="Item 2" />
+
+      <VerticalMenuItem
+        title="Item 3"
+        defaultOpen
+        active={(isOpen) => !isOpen}
+        adornment={(isOpen) =>
+          !isOpen && (
+            <Pill borderColor="#fff" fill size="S">
+              129
+            </Pill>
+          )
+        }
+      >
+        <VerticalMenuItem
+          title="Very long text that will be wrapped"
+          href="#"
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              100
+            </Pill>
+          }
+        />
+        <VerticalMenuItem
+          title="Active item"
+          href="#"
+          active
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              29
+            </Pill>
+          }
+        />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem title="Item 4" href="#" />
+
+      <VerticalMenuItem title="Item 5">
+        <VerticalMenuItem title="ChildItem 1" href="#" />
+        <VerticalMenuItem title="ChildItem 2" href="#" />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem title="Item 6" href="#" />
+
+      <VerticalMenuItem title="Item 7 - More text to wrap the whole title. More text to wrap the whole title. More text to wrap the whole title.">
         <VerticalMenuItem title="ChildItem 1" href="#" />
         <VerticalMenuItem title="ChildItem 2" href="#" />
       </VerticalMenuItem>
@@ -382,6 +468,69 @@ description: Carbon VerticalMenu component props and usage examples.
 ```
 
 
+### Collapsed
+
+**Render**
+
+```tsx
+() => {
+  const [collapsed, setCollapsed] = useState(true);
+  const [current, setCurrent] = useState("/completed");
+  const go =
+    (href: string) =>
+    (e: VerticalMenuItemClickEvent): void => {
+      e.preventDefault();
+      setCurrent(href);
+    };
+  const link = (title: string, href: string, iconType?: IconType) => (
+    <VerticalMenuItem
+      title={title}
+      href={href}
+      iconType={iconType}
+      active={current === href}
+      ariaCurrent={current === href ? "page" : undefined}
+      onClick={go(href)}
+    />
+  );
+
+  return (
+    <Box height="640px" display="flex">
+      <VerticalMenu
+        aria-label="Collapsible navigation"
+        collapsed={collapsed}
+        width="260px"
+      >
+        {link("Home", "/home", "home")}
+        <VerticalMenuItem
+          iconType="bullet_list"
+          title="Transactions"
+          defaultOpen
+        >
+          {link("Draft", "/draft")}
+          {link("Completed", "/completed")}
+        </VerticalMenuItem>
+        <VerticalMenuItem iconType="credit_card" title="Get paid">
+          {link("Payment links", "/payment-links")}
+          {link("Invoices", "/invoices")}
+        </VerticalMenuItem>
+        {link("Customers", "/customers", "individual")}
+        {link("Banking", "/banking", "bank")}
+        {link("Reports", "/reports", "graph")}
+        {link("Income tax", "/income-tax", "money_bag")}
+        {link("Settings", "/settings", "settings")}
+        <VerticalMenuItem
+          mt="auto"
+          iconType={collapsed ? "box_arrow_right" : "box_arrow_left"}
+          title={collapsed ? "Expand" : "Collapse"}
+          onClick={() => setCollapsed((state) => !state)}
+        />
+      </VerticalMenu>
+    </Box>
+  );
+}
+```
+
+
 ### MDX Example 1
 
 **Args**
@@ -392,6 +541,12 @@ description: Carbon VerticalMenu component props and usage examples.
 ### Default
 
 <Canvas of={VerticalMenuStories.Default} />
+
+### Without icons
+
+When a parent `VerticalMenuItem` has an icon, its children line up with its title. Without an icon, children are indented from the parent's title instead.
+
+<Canvas of={VerticalMenuStories.WithoutIcons} />
 
 ### Item With OnClick Handler
 ```

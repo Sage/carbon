@@ -36,6 +36,12 @@ import {
 
 <Canvas of={VerticalMenuStories.Default} />
 
+### Without icons
+
+When a parent `VerticalMenuItem` has an icon, its children line up with its title. Without an icon, children are indented from the parent's title instead.
+
+<Canvas of={VerticalMenuStories.WithoutIcons} />
+
 ### Item With OnClick Handler
 
 ```javascript
@@ -91,6 +97,24 @@ The `VerticalMenuTrigger` component is intended to be used to trigger opening th
 
 <Canvas of={VerticalMenuStories.FullScreen} />
 
+### Collapsed
+
+Set the `collapsed` prop to reduce the menu to an icon-only rail of `collapsedWidth` (default `64px`).
+Top-level items show only their icon, with their `title` used as the accessible name and shown beside the item on hover and keyboard focus.
+A parent item opens its children in a flyout beside the rail instead of expanding inline; the flyout has a fixed width, so long titles wrap,
+and it scrolls when it is taller than the viewport. Focus moves into the flyout when it is opened from the keyboard, `Tab` cycles through its items,
+and `Escape` closes it and returns focus to the parent. A parent is shown as active while one of its children is active.
+
+Labels remain visible while the pointer is over the item or its label, and can be dismissed with `Escape`.
+Only one label is shown per menu: hover takes priority over keyboard focus. Leaving the hovered item and its label restores the focused item's label unless it was dismissed with `Escape`.
+Custom link components keep their accessible title when collapsed without needing to forward a ref or event handlers.
+Activating a flyout link restores focus to its parent unless the navigation handler moves focus to page content.
+For hidden children, an `active` callback receives the child's `defaultOpen` value, matching its state when remounted.
+
+Every top-level item should have an `iconType` or `customIcon` when the menu can be collapsed.
+
+<Canvas of={VerticalMenuStories.Collapsed} />
+
 ## Props
 
 ### VerticalMenu
@@ -116,19 +140,21 @@ to the [i18nProvider](../?path=/docs/documentation-i18n--docs).
 
 <TranslationKeysTable
   translationData={[
-        {
+    {
       name: "verticalMenu.ariaLabels.responsiveMenuLauncher",
-      description: "The text for the responsive menu launcher aria-label attribute",      
+      description:
+        "The text for the responsive menu launcher aria-label attribute",
       type: "func",
       returnType: "string",
     },
-            {
+    {
       name: "verticalMenu.ariaLabels.responsiveMenuCloseButton",
-      description: "The text for the responsive menu close button aria-label attribute",
+      description:
+        "The text for the responsive menu close button aria-label attribute",
       type: "func",
       returnType: "string",
     },
-                {
+    {
       name: "verticalMenu.ariaLabels.responsiveMenuAria",
       description: "The text for the responsive menu aria-label attribute",
       type: "func",

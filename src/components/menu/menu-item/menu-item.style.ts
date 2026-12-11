@@ -1,4 +1,4 @@
-import styled, { css } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 import { padding, layout, flexbox, MaxWidthProps } from "styled-system";
 
@@ -78,6 +78,7 @@ const popoverOpenButtonOverrides = css`
 `;
 
 export interface StyledMenuItemWrapperProps {
+  $animateIn?: boolean;
   $menuVariant: MenuVariantType;
   $selected?: boolean;
   $hasSubmenu?: boolean;
@@ -91,9 +92,29 @@ export interface StyledMenuItemWrapperProps {
   $maxWidth?: MaxWidthProps["maxWidth"];
 }
 
+const menuItemIn = keyframes`
+  from {
+    transform: translateX(calc(-1 * var(--global-space-comp-s)));
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(var(--global-space-none));
+    opacity: 1;
+  }
+`;
+
 export const StyledMenuItemWrapper = styled.a.attrs(
   applyBaseTheme,
 )<StyledMenuItemWrapperProps>`
+  ${({ $animateIn }) =>
+    $animateIn &&
+    css`
+      @media (prefers-reduced-motion: no-preference) {
+        animation: ${menuItemIn} 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+    `}
+
   ${({
     $menuVariant,
     $selected,
