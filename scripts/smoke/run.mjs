@@ -81,6 +81,48 @@ try {
   );
   assert.equal(installedLib.type, "module", "The installed lib must be ESM");
 
+  // Check shipped modules and assets outside internal directories through the
+  // installed tarball. JavaScript also had extensionless deep import paths,
+  // and index files had directory import paths before the exports map.
+  fs.writeFileSync(
+    path.join(directory, "exports.mjs"),
+    `import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = fileURLToPath(new URL("./node_modules/carbon-react/", import.meta.url));
+let checked = 0;
+function check(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === "__internal__" || entry.name === "internal") continue;
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      check(file);
+    } else if ([".js", ".css", ".svg", ".woff", ".woff2", ".ttf"].some((suffix) => entry.name.endsWith(suffix))) {
+      const specifier = "carbon-react/" + path.relative(root, file).replaceAll(path.sep, "/");
+      assert.equal(import.meta.resolve(specifier), pathToFileURL(file).href, specifier);
+      checked++;
+      if (entry.name.endsWith(".js") && !entry.name.endsWith(".svg.js")) {
+        const extensionless = specifier.slice(0, -".js".length);
+        assert.equal(import.meta.resolve(extensionless), pathToFileURL(file).href, extensionless);
+        checked++;
+        if (entry.name === "index.js") {
+          const directorySpecifier = extensionless.slice(0, -"/index".length);
+          assert.equal(import.meta.resolve(directorySpecifier), pathToFileURL(file).href, directorySpecifier);
+          checked++;
+        }
+      }
+    }
+  }
+}
+check(path.join(root, "lib"));
+console.log("Resolved " + checked + " shipped file and deep import paths");
+`,
+  );
+  process.stdout.write("Package deep import paths\n");
+  runNode([path.join(directory, "exports.mjs")]);
+
   fs.cpSync(new URL("./fixtures/", import.meta.url), directory, {
     recursive: true,
   });
