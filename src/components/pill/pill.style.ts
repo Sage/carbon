@@ -176,7 +176,7 @@ const StyledPill = styled.span.attrs(applyBaseTheme)<AllStyledPillProps>`
       ${size === "S" &&
       css`
         min-height: var(--global-size-2-xs);
-        font-size: 14px;
+        font: var(--global-font-static-comp-medium-xs);
         padding: 0 var(--global-space-comp-s);
       `}
 
