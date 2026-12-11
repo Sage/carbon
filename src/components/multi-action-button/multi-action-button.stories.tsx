@@ -252,7 +252,7 @@ WithChildrenButtonsWithIcons.parameters = {
 export const WithDivider: Story = () => {
   return (
     <>
-      <MultiActionButton text="Multi Action Button" menuWidth="150px">
+      <MultiActionButton text="Multi Action Button" menuWidth="200px">
         <Button iconPosition="before" iconType="add">
           Child Button 1
         </Button>
