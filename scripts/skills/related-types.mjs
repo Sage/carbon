@@ -1,5 +1,6 @@
 // @ts-check
 import { SyntaxKind } from "ts-morph";
+import { isHiddenFromSkills } from "./skill-visibility.mjs";
 
 const supportedDeclarationKinds = new Set([
   SyntaxKind.InterfaceDeclaration,
@@ -17,7 +18,7 @@ const supportedDeclarationKinds = new Set([
  * @param {Set<string>} componentFilePaths
  * @returns {string[]}
  */
-export function extractRelatedTypeDeclarations(
+export default function extractRelatedTypeDeclarations(
   publicEntryFile,
   typeNames,
   componentFilePaths,
@@ -55,6 +56,16 @@ export function extractRelatedTypeDeclarations(
     for (const identifier of declaration.getDescendantsOfKind(
       SyntaxKind.Identifier,
     )) {
+      if (
+        identifier
+          .getAncestors()
+          .some(
+            (node) =>
+              node.isKind(SyntaxKind.PropertySignature) &&
+              isHiddenFromSkills(node),
+          )
+      )
+        continue;
       const symbol = identifier.getSymbol();
       const resolvedSymbol = symbol?.getAliasedSymbol() ?? symbol;
       for (const dependency of resolvedSymbol?.getDeclarations() ?? []) {
@@ -73,9 +84,33 @@ export function extractRelatedTypeDeclarations(
 
   for (const root of roots) visit(root);
 
-  return orderedDeclarations.map((declaration) =>
-    declaration.getFullText().trim(),
-  );
+  return orderedDeclarations.map((declaration) => {
+    const start = declaration.getFullStart();
+    let text = declaration.getFullText();
+    for (const member of hiddenMembers(declaration).reverse()) {
+      text =
+        text.slice(0, member.getFullStart() - start) +
+        text.slice(member.getEnd() - start);
+    }
+    return text.trim();
+  });
+}
+
+/** @param {import("ts-morph").Node} declaration */
+function hiddenMembers(declaration) {
+  return declaration
+    .getDescendantsOfKind(SyntaxKind.PropertySignature)
+    .filter(
+      (member) =>
+        isHiddenFromSkills(member) &&
+        !member
+          .getAncestors()
+          .some(
+            (ancestor) =>
+              ancestor.isKind(SyntaxKind.PropertySignature) &&
+              isHiddenFromSkills(ancestor),
+          ),
+    );
 }
 
 /** @param {import("ts-morph").Node} declaration */

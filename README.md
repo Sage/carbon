@@ -12,19 +12,14 @@ See our [docs](https://carbon.sage.com/) for live examples.
 
 ## Agent skills
 
-After installing `carbon-react`, add the Carbon agent skills to your project:
+Give your coding assistant a guide to Carbon components, imports and examples.
+Run this command from your project folder:
 
 ```shell
 npx skills add Sage/carbon
 ```
 
-The above script will pull the latest skills, if you need to version them you can do the following (please note skills were added in `v158.35.6`):
-
-```shell
-npx skills add https://github.com/Sage/carbon/tree/v158.50.0/skills/carbon-react
-```
-
-These skills give agents full context about the Carbon library, including component props, usage examples, deprecation notices, migration guides, and documentation references.
+The [Agent skills guide](https://carbon.sage.com/?path=/docs/getting-started-agent-skills--docs) shows how to match the skill to your Carbon version, what to ask your assistant and how to check its work.
 
 ## Browser Support
 

@@ -27,9 +27,17 @@ An accessible, editable grid for navigating and updating structured tabular data
 - Treat rows as controlled data and pass the collection received by onRowsChange back to DataGrid.
 - Provide stable row identifiers through each row's id property or getRowId.
 - Give the grid an accessible name with aria-label or aria-labelledby.
-- Keep pinned columns in contiguous groups at the corresponding edge and give them predictable widths.
+- Set `pinned: "left"` on the first column, `pinned: "right"` on the last column, or both.
 - Give custom controls rendered in action cells accessible names and appropriate keyboard behaviour.
 - Keep application-level calculations, error-summary layout and row-operation business rules outside DataGrid.
+
+## Playground
+
+Documented component controls: `enableTabNavigation`, `stickyHeader`, `maxHeight`, `maxWidth`, `disableVirtualization`, `rowOverscan`.
+
+- Edit invoice lines and keep the row data in application state.
+- Supply cell errors and use onBeforeRowChange to calculate read-only VAT and net totals.
+- Combine a sticky header with a pinned first or last column and a constrained viewport.
 
 ## Import
 `import { DataGrid } from "carbon-react/lib/components/__experimental__/data-grid";`
@@ -158,8 +166,6 @@ export type DataGridDropdownColumn<T extends object> = {
         options: (Omit<DataGridOption, "value"> & {
           value: Extract<T[TField], string | number>;
         })[];
-        /** Uses Carbon FilterableSelect as the cell editor. Experimental. */
-        filterable?: boolean;
       }
     : never;
 }[Extract<keyof T, string>];
@@ -218,10 +224,42 @@ export type DataGridRowChange<T extends object> =
     };
 
 export interface DataGridHandle<T extends object> extends DataGridApi<T> {
+  /** Moves focus to the cell without opening its editor. */
   focusCell: (rowId: DataGridRowId, field: string) => void;
+  /**
+   * Opens the editor and moves focus to it for an editable text or dropdown cell.
+   * Use this from an error summary link when the user needs to correct the value.
+   */
   editCell: (rowId: DataGridRowId, field: string) => void;
 }
+
+export interface DataGridCellError {
+  /** Stable row identity, resolved using getRowId. */
+  rowId: DataGridRowId;
+  /** Field of the text or dropdown cell in error. */
+  field: string;
+  /** Accessible error message. Omit for an error indicator without a message. */
+  message?: string;
+  /** Optional application-defined identifier for the error. */
+  code?: string;
+}
+
+export interface DataGridBeforeRowChangeParams<T extends object> {
+  /** Latest rows, including earlier changes waiting for controlled rows to update. Treat as immutable. */
+  previousRows: T[];
+  /** Proposed rows. Treat these rows and their objects as immutable. */
+  proposedRows: T[];
+  /** Original requested operation, before any consumer transformation. */
+  change: DataGridRowChange<T>;
+}
+
+export type DataGridBeforeRowChangeResult<T extends object> =
+  | void
+  | false
+  | T[];
 ```
 
 ## Examples
-No examples have been curated for agent use.
+Load only the example needed for the current task; playground stories are intentionally omitted.
+
+- [Validation and error summary](../examples/data-grid/validation-and-error-summary.md) — Report consumer-owned cell errors and use summary links to focus the appropriate editor.
