@@ -195,6 +195,8 @@ export interface PopoverMenuProps<TRef extends FocusableHandle = HTMLElement>
   onListKeyDown?: React.KeyboardEventHandler<HTMLElement>;
   /** @internal Active option ID for a caller-managed collection. */
   activeDescendant?: string;
+  /** @internal Keep a closed menu mounted and hidden so child metadata can resolve. */
+  keepMounted?: boolean;
   /** @internal Layout styles for the scrollable list. */
   listStyle?: React.CSSProperties;
   /** When set, PageUp and PageDown move the focus by a fixed number of items. */
@@ -313,6 +315,7 @@ const Menu = ({
       placement={placement}
       reference={referenceElement}
       isOpen={open}
+      hide={!open}
       data-component="popover-menu"
       middleware={middleware}
       disablePortal={disablePortal}
@@ -441,6 +444,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
     selectOnSpaceAndTab = false,
     focusSelectedOnOpen = false,
     highlightSelectedOption = false,
+    keepMounted = false,
     flipEnabled = true,
     menuWrapperDataElement,
     listTabIndex,
@@ -970,7 +974,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
           renderSubmenu: isButtonMenu && !isSubmenu ? renderSubmenu : undefined,
         }}
       >
-        {open && popoverReference && (
+        {(open || keepMounted) && popoverReference && (
           <Menu
             open={open}
             placement={placement}

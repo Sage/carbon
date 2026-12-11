@@ -30,6 +30,7 @@ import Loader from "../../../../loader/__next__";
 import ResultsAnnouncement from "../../../../../__internal__/results-announcement/results-announcement.component";
 import useLocale from "../../../../../hooks/__internal__/useLocale";
 import SelectPortalContext from "../../select-portal.context";
+import SelectListContext from "../select-list.context";
 import useModalManager from "../../../../../hooks/__internal__/useModalManager";
 import isExpectedOption from "../../utils/is-expected-option";
 import useIdPolyfill from "../../../../../hooks/__internal__/useIdPolyfill";
@@ -148,6 +149,13 @@ export interface NextSelectListProps {
   listboxAriaLabel?: string;
   /** A callback for when an option is selected */
   onSelect: (data: SelectListOnSelectData) => void;
+  /** Reports wrapped options after their component has resolved to an Option. */
+  onOptionRender?: (option: {
+    id: string;
+    text?: string;
+    value?: OptionProps["value"];
+    disabled?: boolean;
+  }) => void;
   /** A callback for when the list should be closed */
   onClose: (event?: Event, value?: string) => void;
   /** Set this prop to only render the currently-visible options into the DOM. If not used then all options
@@ -181,6 +189,7 @@ const isOptionGroupHeaderElement = (
 
 interface OptionRow extends SelectVirtualRow {
   option?: React.ReactElement<OptionProps>;
+  customOption?: React.ReactElement;
   group?: React.ReactElement<OptionGroupHeaderProps>;
   groupIndex: number;
 }
@@ -219,7 +228,7 @@ const buildOptionGroups = (
           header: child,
           rows: [],
         });
-      } /* istanbul ignore else */ else if (isOptionElement(child)) {
+      } else if (isOptionElement(child)) {
         const group = groups[groups.length - 1];
         group.rows.push({
           key:
@@ -232,6 +241,14 @@ const buildOptionGroups = (
           groupIndex: group.rows.length,
           disabled: child.props.disabled,
           selected: isExpectedOption(child, selectedValue),
+        });
+      } else if (typeof child.type !== "string") {
+        const group = groups[groups.length - 1];
+        group.rows.push({
+          key: `key:${key}`,
+          customOption: child,
+          group: group.header,
+          groupIndex: group.rows.length,
         });
       }
     });
@@ -254,6 +271,7 @@ const SelectList = ({
   controlWrapperStyle,
   listboxAriaLabel,
   onSelect,
+  onOptionRender,
   onClose,
   enableVirtualScroll = false,
   virtualScrollOverscan = 5,
@@ -327,6 +345,18 @@ const SelectList = ({
     () => buildOptionGroups(children, selectedValue),
     [children, selectedValue],
   );
+  const hasCustomOption = groups.some((group) =>
+    group.rows.some((row) => row.customOption),
+  );
+  // A custom component reveals its Option only when React renders it, so use
+  // DOM navigation when one is present instead of incomplete virtual row data.
+  const virtualScrollEnabled = enableVirtualScroll && !hasCustomOption;
+  // An opaque custom child may contain the selected label. Resolve it while
+  // closed only when no direct Option already provides that selection.
+  const keepSelectedCustomOptionsMounted =
+    hasCustomOption &&
+    !groups.some((group) => group.rows.some((row) => row.selected)) &&
+    isExpectedOption(<Option value={selectedValue} />, selectedValue);
   const optionCount = groups.reduce(
     (count, group) => count + group.rows.length,
     0,
@@ -410,7 +440,7 @@ const SelectList = ({
   const virtualization = useSelectListVirtualization({
     rows,
     open,
-    enabled: enableVirtualScroll,
+    enabled: virtualScrollEnabled,
     overscan: virtualScrollOverscan,
     listRef,
     listId,
@@ -427,7 +457,8 @@ const SelectList = ({
       style: React.CSSProperties;
     },
   ) => {
-    const { option, key } = row;
+    const { option, customOption, key } = row;
+    if (customOption) return React.cloneElement(customOption, { key });
     if (!option) {
       return (
         <MenuOptionItem
@@ -514,6 +545,17 @@ const SelectList = ({
     return [menuItem, <MenuItemDivider key={`${row.key}-divider`} />];
   };
 
+  const renderWrappedOption = (props: OptionProps & { id: string }) => {
+    const option = <Option {...props} />;
+    return renderOption({
+      key: props.id,
+      id: props.id,
+      option,
+      groupIndex: 0,
+      selected: isExpectedOption(option, selectedValue),
+    });
+  };
+
   const renderGroup = (
     header: React.ReactElement<OptionGroupHeaderProps>,
     items: React.ReactNode,
@@ -547,7 +589,7 @@ const SelectList = ({
     );
   };
 
-  const listContent = enableVirtualScroll
+  const listContent = virtualScrollEnabled
     ? [
         ...virtualization.virtualItems.map((item) => {
           const row = rows[item.index];
@@ -612,62 +654,67 @@ const SelectList = ({
       ];
 
   return (
-    <StyledSelectPopoverMenu
-      disablePortal={!renderInPortal}
-      data-role="select-list-popover-menu"
-      open={open}
-      size={size}
-      maxHeight={resolvedMaxHeight}
-      placement={placement}
-      id={listId}
-      controlElement={controlElement}
-      clickAwayWithinReference={!!controlElement}
-      controlWrapperStyle={controlWrapperStyle}
-      listboxAriaLabelledBy={labelId}
-      listboxAriaLabel={listboxAriaLabel}
-      listRef={setListRef}
-      onClose={handlePopoverClose}
-      popoverControl={(ref, controlProps) => (
-        <>
-          {popoverControl(ref, controlProps)}
-          <ResultsAnnouncement
-            announcement={announcement}
-            announcementKey={optionCount}
-            delay={0}
-          />
-        </>
-      )}
-      wrapItems={false}
-      onListKeyDown={
-        enableVirtualScroll ? virtualization.handleVirtualKeyDown : undefined
-      }
-      activeDescendant={
-        enableVirtualScroll ? virtualization.activeDescendant : undefined
-      }
-      listStyle={
-        enableVirtualScroll
-          ? {
-              display: "block",
-              position: "relative",
-              height: virtualization.virtualHeight,
-            }
-          : undefined
-      }
-      flipEnabled={flipEnabled}
-      hideWhenReferenceHidden
-      selectOnSpaceAndTab={selectOnSpaceAndTab}
-      enablePageNavigation
-      focusSelectedOnOpen
-      highlightSelectedOption
-      // The legacy SelectList was positioned beneath a fixed backdrop, so its
-      // flip boundary was the viewport rather than an overflowing parent such
-      // as FlatTable. Preserve that behaviour for SimpleSelect.
-      popoverStrategy="fixed"
-      menuWrapperDataElement="select-list-wrapper"
-      listTabIndex={-1}
+    <SelectListContext.Provider
+      value={{ renderOption: renderWrappedOption, onOptionRender }}
     >
-      {listContent}
-    </StyledSelectPopoverMenu>
+      <StyledSelectPopoverMenu
+        disablePortal={!renderInPortal}
+        keepMounted={keepSelectedCustomOptionsMounted}
+        data-role="select-list-popover-menu"
+        open={open}
+        size={size}
+        maxHeight={resolvedMaxHeight}
+        placement={placement}
+        id={listId}
+        controlElement={controlElement}
+        clickAwayWithinReference={!!controlElement}
+        controlWrapperStyle={controlWrapperStyle}
+        listboxAriaLabelledBy={labelId}
+        listboxAriaLabel={listboxAriaLabel}
+        listRef={setListRef}
+        onClose={handlePopoverClose}
+        popoverControl={(ref, controlProps) => (
+          <>
+            {popoverControl(ref, controlProps)}
+            <ResultsAnnouncement
+              announcement={announcement}
+              announcementKey={optionCount}
+              delay={0}
+            />
+          </>
+        )}
+        wrapItems={false}
+        onListKeyDown={
+          virtualScrollEnabled ? virtualization.handleVirtualKeyDown : undefined
+        }
+        activeDescendant={
+          virtualScrollEnabled ? virtualization.activeDescendant : undefined
+        }
+        listStyle={
+          virtualScrollEnabled
+            ? {
+                display: "block",
+                position: "relative",
+                height: virtualization.virtualHeight,
+              }
+            : undefined
+        }
+        flipEnabled={flipEnabled}
+        hideWhenReferenceHidden
+        selectOnSpaceAndTab={selectOnSpaceAndTab}
+        enablePageNavigation
+        focusSelectedOnOpen
+        highlightSelectedOption
+        // The legacy SelectList was positioned beneath a fixed backdrop, so its
+        // flip boundary was the viewport rather than an overflowing parent such
+        // as FlatTable. Preserve that behaviour for SimpleSelect.
+        popoverStrategy="fixed"
+        menuWrapperDataElement="select-list-wrapper"
+        listTabIndex={-1}
+      >
+        {listContent}
+      </StyledSelectPopoverMenu>
+    </SelectListContext.Provider>
   );
 };
 

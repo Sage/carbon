@@ -312,6 +312,50 @@ test("renders an unkeyed informational Option", () => {
   expect(screen.getByRole("option", { name: "Informational" })).toBeVisible();
 });
 
+test("renders and navigates to an informational Option returned by a custom component", async () => {
+  const user = userEvent.setup();
+  const WrappedEmptyOption = () => <Option>No results found</Option>;
+
+  renderSelectList({
+    children: [
+      <Option key="amber" text="Amber" value="amber" />,
+      <WrappedEmptyOption key="empty" />,
+    ],
+  });
+
+  expect(
+    screen.getByRole("option", { name: "No results found" }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("option")).toHaveLength(2);
+  const wrappedOption = screen.getByRole("option", {
+    name: "No results found",
+  });
+  expect(wrappedOption).toHaveAttribute("data-component", "popover-menu-item");
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("{ArrowDown}{ArrowDown}");
+  expect(input).toHaveAttribute("aria-activedescendant", wrappedOption.id);
+});
+
+test("selects an Option returned by a custom component with Enter", async () => {
+  const user = userEvent.setup();
+  const onSelect = jest.fn();
+  const WrappedOption = () => <Option text="Blue" value="blue" />;
+
+  renderSelectList({ onSelect, children: <WrappedOption /> });
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("{ArrowDown}{Enter}");
+
+  expect(onSelect).toHaveBeenCalledWith({
+    id: screen.getByRole("option", { name: "Blue" }).id,
+    text: "Blue",
+    value: "blue",
+  });
+});
+
 test.each([
   {
     children: (

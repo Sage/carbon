@@ -32,8 +32,10 @@ import RefComposer from "../../../__internal__/ref-composer/ref-composer.compone
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
 import getNextChildByText from "../__internal__/utils/get-next-child-by-text";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
+import isExpectedValue from "../__internal__/utils/is-expected-value";
 import isNavigationKey from "../__internal__/utils/is-navigation-key";
 import ActionOption from "../action-option";
+import Option from "../option";
 import useInputAccessibility from "../../../hooks/__internal__/useInputAccessibility/useInputAccessibility";
 import useAdaptiveSidebarModalFocus from "../../../hooks/__internal__/useAdaptiveSidebarModalFocus";
 
@@ -232,6 +234,9 @@ export const SimpleSelect = React.forwardRef<
     const [textboxRef, setTextboxRef] = useState<HTMLInputElement>();
     const [isOpen, setOpenState] = useState(false);
     const [textValue, setTextValue] = useState<string | undefined>("");
+    const [wrappedOptions, setWrappedOptions] = useState<
+      (SelectListOnSelectData & { disabled?: boolean })[]
+    >([]);
     const [selectedValue, setSelectedValue] = useState<
       string | Record<string, unknown> | undefined
     >(value);
@@ -249,11 +254,32 @@ export const SimpleSelect = React.forwardRef<
       [children],
     ) as SelectOptionElement[];
 
+    const onWrappedOptionRender = useCallback(
+      (option: SelectListOnSelectData & { disabled?: boolean }) => {
+        setWrappedOptions((current) => {
+          const previous = current.find((entry) => entry.id === option.id);
+          if (
+            previous &&
+            previous.text === option.text &&
+            previous.value !== undefined &&
+            option.value !== undefined &&
+            isExpectedValue(previous.value, option.value) &&
+            previous.disabled === option.disabled
+          ) {
+            return current;
+          }
+          return [...current.filter((entry) => entry.id !== option.id), option];
+        });
+      },
+      [],
+    );
+
     const typeaheadOptions = useMemo(
       () =>
         childOptions.filter(
           (child) =>
-            child.type !== ActionOption || child.props.onClick === undefined,
+            !child.props.disabled &&
+            (child.type !== ActionOption || child.props.onClick === undefined),
         ),
       [childOptions],
     );
@@ -292,9 +318,26 @@ export const SimpleSelect = React.forwardRef<
 
         if (match) {
           onChange(createCustomEvent(match.props.value));
+        } else {
+          const wrappedMatch = wrappedOptions.find(
+            (option) =>
+              !option.disabled &&
+              option.text
+                ?.toLowerCase()
+                .startsWith(newFilterText.toLowerCase()),
+          );
+          if (wrappedMatch?.value !== undefined) {
+            onChange(createCustomEvent(wrappedMatch.value));
+          }
         }
       },
-      [typeaheadOptions, createCustomEvent, onChange, selectedValue],
+      [
+        typeaheadOptions,
+        wrappedOptions,
+        createCustomEvent,
+        onChange,
+        selectedValue,
+      ],
     );
 
     const triggerFilterChange = useCallback(
@@ -380,10 +423,26 @@ export const SimpleSelect = React.forwardRef<
 
       if (matchingOption) {
         newText = matchingOption.props.text;
+      } else if (selectedValue !== undefined) {
+        newText =
+          wrappedOptions.find(
+            (option) =>
+              option.value !== undefined &&
+              isExpectedOption(<Option value={option.value} />, selectedValue),
+          )?.text ??
+          childOptions.find(
+            (child) =>
+              React.isValidElement<SelectOptionProps>(child) &&
+              child.props.value !== undefined &&
+              isExpectedOption(
+                <Option value={child.props.value} />,
+                selectedValue,
+              ),
+          )?.props.text;
       }
 
       setTextValue(newText);
-    }, [selectedValue, childOptions]);
+    }, [selectedValue, childOptions, wrappedOptions]);
 
     useEffect(() => {
       const clickEvent = "click";
@@ -547,6 +606,7 @@ export const SimpleSelect = React.forwardRef<
           selectOnSpaceAndTab
           controlWrapperStyle={{ width: "100%" }}
           onSelect={onSelectOption}
+          onOptionRender={onWrappedOptionRender}
           onClose={onSelectListClose}
           popoverControl={(controlRef, controlProps) => (
             <RefComposer refs={[assignInput, controlRef]}>

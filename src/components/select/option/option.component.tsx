@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import StyledOption from "./option.style";
@@ -86,9 +86,31 @@ const Option = React.forwardRef(
     ref: React.ForwardedRef<HTMLLIElement>,
   ) => {
     const selectListContext = useContext(SelectListContext);
-    let isSelected = selectListContext.currentOptionsListIndex === index;
     const generatedInternalIdRef = useIdPolyfill();
     const internalIdRef = id || generatedInternalIdRef;
+    const { onOptionRender } = selectListContext;
+    useEffect(() => {
+      if (value !== undefined) {
+        onOptionRender?.({ id: internalIdRef, text, value, disabled });
+      }
+    }, [onOptionRender, internalIdRef, text, value, disabled]);
+    if (selectListContext.renderOption) {
+      return selectListContext.renderOption({
+        text,
+        children,
+        disabled,
+        onSelect,
+        value,
+        id: internalIdRef,
+        index,
+        hidden,
+        onClick,
+        style,
+        ...rest,
+      });
+    }
+
+    let isSelected = selectListContext.currentOptionsListIndex === index;
     const {
       variant: _variant,
       borderColor: _borderColor,
