@@ -11,7 +11,7 @@ import { MarginProps } from "styled-system";
 import Icon, { IconType } from "../icon";
 import tagComponent, { TagProps } from "../../__internal__/utils/helpers/tags";
 import useCharacterCount from "../../hooks/useCharacterCount";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import StyledTextarea, {
   StyledTextareaInput,
   LabelWrapper,
@@ -303,7 +303,8 @@ export const Textarea = React.forwardRef(
       getDefaultMinHeightBySize(actualSize),
     );
 
-    const { current: id } = useRef(idProp || guid());
+    const generatedId = useIdPolyfill();
+    const id = idProp || generatedId;
 
     const internalRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -452,9 +453,9 @@ export const Textarea = React.forwardRef(
     const resolvedInputWidth =
       inputWidth ?? (labelInline ? INLINE_INPUT_WIDTH : INPUT_WIDTH);
 
-    const hintId = useRef(guid());
+    const hintId = useIdPolyfill();
     const hasHint = !!(inputHint || labelHelp);
-    const inputHintId = hasHint ? hintId.current : undefined;
+    const inputHintId = hasHint ? hintId : undefined;
 
     const combinedAriaDescribedBy = [
       inputHintId,
