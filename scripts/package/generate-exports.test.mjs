@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import generateExports from "./generate-exports.mjs";
-import stagePackage from "./stage.mjs";
+import updatePackageExports from "./update-exports.mjs";
 
 function fixture(t, files) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "carbon-exports-"));
@@ -30,16 +32,10 @@ test("derives file and directory aliases without filename suffix exceptions", (t
     "__spec_helper__/mock-dom-rect.js",
   ]);
   const exports = generateExports(path.join(repo, "lib"));
-  const button = {
-    types: "./lib/components/button/index.d.ts",
-    default: "./lib/components/button/index.js",
-  };
+  const button = "./lib/components/button/index.js";
   assert.deepEqual(exports["./lib/components/button"], button);
   assert.deepEqual(exports["./lib/components/button/index"], button);
-  assert.deepEqual(exports["./lib"], {
-    types: "./lib/index.d.ts",
-    default: "./lib/index.js",
-  });
+  assert.equal(exports["./lib"], "./lib/index.js");
   for (const name of [
     "components/button/new-helper-name",
     "locales/fr-fr",
@@ -96,48 +92,85 @@ test("fails if file and directory entry points claim the same alias", (t) => {
   );
 });
 
-test("stages current metadata and assets without modifying the source manifest", (t) => {
-  const repo = fixture(t, ["index.js", "style/fonts.css"]);
-  const source = `${JSON.stringify({
+test("updates only root exports and produces no changes on a second run", (t) => {
+  const repo = fixture(t, ["index.js", "components/button/index.js"]);
+  const source = {
     name: "carbon-react",
-    version: "999.0.0",
-    private: true,
+    version: "999.0.0-beta.0",
     files: ["lib"],
     dependencies: { lodash: "^4.17.21" },
     scripts: { prepare: "source-only" },
     devDependencies: { vite: "source-only" },
-    release: {},
+    release: { plugins: ["@semantic-release/npm"] },
     "lint-staged": {},
-  })}\n`;
-  fs.writeFileSync(path.join(repo, "package.json"), source);
-  fs.writeFileSync(path.join(repo, "README.md"), "Readme");
-  fs.writeFileSync(path.join(repo, "LICENSE"), "License");
-  const directory = stagePackage(repo);
-  const metadata = JSON.parse(
-    fs.readFileSync(path.join(directory, "package.json")),
-  );
-  assert.equal(metadata.version, "999.0.0");
-  assert.deepEqual(metadata.dependencies, { lodash: "^4.17.21" });
-  assert.equal(metadata.exports["./lib"], "./lib/index.js");
-  assert.equal(metadata.scripts, undefined);
-  assert.equal(metadata.devDependencies, undefined);
-  assert.equal(metadata.release, undefined);
-  assert.equal(metadata.private, undefined);
+  };
+  fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify(source));
+  const libMetadata = '{"type":"module"}\n';
+  fs.writeFileSync(path.join(repo, "lib/package.json"), libMetadata);
+  assert.equal(updatePackageExports(repo), true);
+  const first = fs.readFileSync(path.join(repo, "package.json"), "utf8");
+  const { exports, ...unchanged } = JSON.parse(first);
+  assert.deepEqual(unchanged, source);
+  assert.equal(exports["./lib"], "./lib/index.js");
   assert.equal(
-    fs.readFileSync(path.join(directory, "LICENSE"), "utf8"),
-    "License",
+    exports["./lib/components/button"],
+    "./lib/components/button/index.js",
   );
-  assert.ok(fs.existsSync(path.join(directory, "lib/style/fonts.css")));
+  assert.equal(
+    fs.readFileSync(path.join(repo, "lib/package.json"), "utf8"),
+    libMetadata,
+  );
+  assert.equal(updatePackageExports(repo), false);
+  assert.equal(fs.readFileSync(path.join(repo, "package.json"), "utf8"), first);
+});
+
+test("leaves the root manifest untouched when aliases collide", (t) => {
+  const repo = fixture(t, [
+    "components/button.js",
+    "components/button/index.js",
+  ]);
+  const source = '{"name":"carbon-react","exports":{"./old":"./old.js"}}\n';
+  fs.writeFileSync(path.join(repo, "package.json"), source);
+  assert.throws(() => updatePackageExports(repo), /Conflicting export/);
   assert.equal(
     fs.readFileSync(path.join(repo, "package.json"), "utf8"),
     source,
   );
-  fs.writeFileSync(path.join(directory, "obsolete.js"), "stale");
-  const first = fs.readFileSync(path.join(directory, "package.json"), "utf8");
-  stagePackage(repo);
-  assert.ok(!fs.existsSync(path.join(directory, "obsolete.js")));
+});
+
+test("the existing metadata build writes lib metadata and root compatibility exports", (t) => {
+  const repo = fixture(t, [
+    "index.js",
+    "components/button/index.js",
+    "components/button/index.d.ts",
+  ]);
+  const source = { name: "carbon-react", version: "999.0.0", files: ["lib"] };
+  fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify(source));
+  const script = fileURLToPath(
+    new URL("../generate_package_json_files/index.mjs", import.meta.url),
+  );
+  execFileSync(process.execPath, [script], { cwd: repo, stdio: "pipe" });
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(repo, "lib/package.json"))),
+    { type: "module" },
+  );
+  assert.deepEqual(
+    JSON.parse(
+      fs.readFileSync(path.join(repo, "lib/components/button/package.json")),
+    ),
+    {
+      type: "module",
+      sideEffects: false,
+      module: "./index.js",
+      types: "./index.d.ts",
+    },
+  );
+  const { exports, ...unchanged } = JSON.parse(
+    fs.readFileSync(path.join(repo, "package.json")),
+  );
+  assert.deepEqual(unchanged, source);
   assert.equal(
-    fs.readFileSync(path.join(directory, "package.json"), "utf8"),
-    first,
+    exports["./lib/components/button"],
+    "./lib/components/button/index.js",
   );
 });

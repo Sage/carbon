@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import updatePackageExports from "../package/update-exports.mjs";
 
 const libDir = path.resolve("lib");
 
@@ -41,4 +42,5 @@ function processDirectoryRecursively(directory) {
 }
 
 processDirectoryRecursively(libDir);
+updatePackageExports(path.dirname(libDir));
 console.log("Package.json generation completed.");

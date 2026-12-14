@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-const publishDir = path.join(repo, "dist/package");
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "carbon-smoke-"));
 function runNpm(args, cwd = directory) {
   const npmCli = process.env.npm_execpath;
@@ -27,14 +26,14 @@ function runNode(args) {
 
 try {
   assert.ok(
-    fs.existsSync(path.join(publishDir, "package.json")),
+    fs.existsSync(path.join(repo, "lib/package.json")),
     "Build Carbon first: npm run build && npm run test:smoke",
   );
 
   const [packed] = JSON.parse(
     runNpm(
       ["pack", "--ignore-scripts", "--json", "--pack-destination", directory],
-      publishDir,
+      repo,
     ),
   );
   const lock = JSON.parse(

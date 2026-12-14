@@ -70,9 +70,9 @@ export default function generateExports(libDir) {
   }
 
   for (const [name, { runtime, types }] of emittedModules) {
-    const target = types
-      ? { types, ...(runtime && { default: runtime }) }
-      : runtime;
+    // Runtime targets also resolve their adjacent .d.ts in TypeScript. Only
+    // declaration-only modules need a conditional target with no runtime path.
+    const target = runtime ?? { types };
     add(`./lib/${name}`, target);
     if (path.posix.basename(name) === "index") {
       const directory = path.posix.dirname(name);

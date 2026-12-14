@@ -27,6 +27,3 @@ playwright/.cache
 src/components/tokens-wrapper/__internal__/static-tokens/index.js
 src/components/*/__internal__/**/tokens/index.ts
 .hintrc
-
-# Staged npm publish artifact
-dist/package/

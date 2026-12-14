@@ -57,7 +57,7 @@ GitHub Actions runs component tests for a particular Pull Request when it is cre
 
 ## Package smoke tests
 
-Run `npm run build && npm run test:smoke` to check the package consumers install. The smoke runner packs the staged artifact in `dist/package/`, installs the tarball in a temporary consumer outside the checkout, and removes that consumer when finished. It requires npm registry access to install dependencies. Peer and type dependency versions match the repository lockfile; Carbon's transitive dependencies resolve from their published ranges under the repository's `.npmrc` release-age policy and exclusions, copied into the consumer. The runner invokes npm's CLI through Node so it does not require a platform-specific npm shell wrapper.
+Run `npm run build && npm run test:smoke` to check the package consumers install. The smoke runner packs Carbon from the repository root, installs the tarball in a temporary consumer outside the checkout, and removes that consumer when finished. It requires npm registry access to install dependencies. Peer and type dependency versions match the repository lockfile; Carbon's transitive dependencies resolve from their published ranges under the repository's `.npmrc` release-age policy and exclusions, copied into the consumer. The runner invokes npm's CLI through Node so it does not require a platform-specific npm shell wrapper.
 
 The checks cover direct Node SSR, Vite SSR with default dependency externalization, and Vite SSR with Carbon bundled. Each renders a Button, collects styled-components CSS, and resolves representative component, locale, theme, and font stylesheet entry points. A TypeScript NodeNext consumer also checks the emitted declarations and selected prop constraints. It uses `skipLibCheck` to avoid checking every dependency's declarations; it still checks the consumer's imports and assignments. These checks complement component and browser tests rather than proving SSR compatibility for every component.
 
@@ -67,13 +67,13 @@ The installed `lib/package.json` must declare ESM. React coverage follows the ve
 
 ### Generated package exports
 
-`npm run build:package` stages the existing `lib/` build, README, license, and publish manifest under the ignored `dist/package/` directory. The source manifest is private and has no manually maintained export map. Generate a local tarball with `npm pack ./dist/package`.
+The existing `build:generate-package-json-files` step still writes the ESM metadata under `lib/` and now also refreshes `exports` in the root `package.json`. The root export map is generated and tracked: after adding or removing modules, run `npm run build` and commit its `package.json` changes rather than editing aliases manually.
 
 The generator in `scripts/package/generate-exports.mjs` defines the compatibility import families (`components`, `hooks`, `locales`, `style`, and public spec helpers). Within these families it derives extensionless aliases from emitted JavaScript and directory aliases from `index` entry points, excluding internal directories. Declaration-only modules receive `types` exports without a runtime target. Existing explicit `.js` and asset paths retain their passthrough mappings. This preserves legacy import spellings without promising public support for unexported implementation symbols. File/directory alias collisions fail the build instead of depending on rule ordering.
 
-Run `npm run test:package` for generator and staging tests. The installed-tarball smoke check independently verifies runtime and asset resolution, and its NodeNext fixture also imports a declaration-only entry point.
+Run `npm run test:package` for generator and metadata-build tests. The installed-tarball smoke check independently verifies runtime and asset resolution, and its NodeNext fixture also imports a declaration-only entry point.
 
-Semantic release publishes `dist/package/`. Its npm plugin versions the staged manifest; the following prepare step synchronizes the source manifest and lockfile before the git plugin commits release metadata. Generated export maps stay out of source control.
+The package remains publishable from the repository root. `npm pack`, `npm publish`, beta release commands, and semantic-release configuration are unchanged. The generated map updates only `exports`; version fields, scripts, dependencies, and the generated `lib/package.json` metadata retain their existing roles.
 
 ## Browser-based component tests
 
