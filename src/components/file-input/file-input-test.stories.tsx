@@ -2,6 +2,8 @@ import React from "react";
 import FileInput, { FileInputProps, FileUploadStatusProps } from ".";
 import FileInputValidation from "./__internal__/file-input-validation";
 import Box from "../box";
+import Form from "../form";
+import Textbox from "../textbox";
 import Typography from "../typography";
 import Button from "../button/__next__/button.component";
 import Label from "../../__internal__/label";
@@ -121,6 +123,11 @@ export const DropZoneStates = () => (
       required
       error={requiredFieldErrorMessage}
       dragAndDropText="or drag and drop your file"
+    />
+    <RealDropZoneState
+      name="Disabled with error"
+      disabled
+      error={requiredFieldErrorMessage}
     />
     {dragDropZoneStates.map((state) => (
       <ForcedDropZoneState key={state.name} {...state} />
@@ -374,3 +381,17 @@ LegacyValidationMessagePosition.storyName =
 LegacyValidationMessagePosition.parameters = {
   themeProvider: { chromatic: { theme: "sage" } },
 };
+
+export const InForm = () => (
+  <Form fieldSpacing={4}>
+    <Textbox label="Document name" value="" onChange={() => {}} />
+    <FileInput label="Supporting document" onChange={() => {}} />
+    <FileInput
+      label="Supporting document with a margin override"
+      mb={1}
+      onChange={() => {}}
+    />
+    <Textbox label="Notes" value="" onChange={() => {}} />
+  </Form>
+);
+InForm.storyName = "In Form";
