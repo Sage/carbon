@@ -1,3 +1,9 @@
+## [164.8.1](https://github.com/Sage/carbon/compare/v164.8.0...v164.8.1) (2026-12-14)
+
+### Bug Fixes
+
+* **popover-menu:** scroll the owning list for grouped options ([bb1cbb0](https://github.com/Sage/carbon/commit/bb1cbb0401e89c1f76c9e1ff84db639ca51f778b))
+
 ## [164.8.0](https://github.com/Sage/carbon/compare/v164.7.3...v164.8.0) (2026-12-14)
 
 ### Features
