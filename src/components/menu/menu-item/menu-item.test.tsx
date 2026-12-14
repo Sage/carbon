@@ -23,6 +23,92 @@ import {
 import Logger from "../../../__internal__/utils/logger";
 import Search from "../../search";
 
+describe("MenuItem entrance animation", () => {
+  const media = "(prefers-reduced-motion: no-preference)";
+
+  it.each([undefined, false])(
+    "does not animate when animateIn is %s",
+    (animateIn) => {
+      render(
+        <Menu>
+          <MenuItem href="#home" animateIn={animateIn}>
+            Home
+          </MenuItem>
+        </Menu>,
+      );
+
+      const item = screen.getByRole("link", { name: "Home" });
+      expect(item).not.toHaveStyleRule("animation", expect.anything(), {
+        media,
+      });
+      expect(item).not.toHaveAttribute("animateIn");
+    },
+  );
+
+  it("animates an opted-in top-level item using the prototype timing", () => {
+    render(
+      <Menu>
+        <MenuItem href="#home" animateIn>
+          Home
+        </MenuItem>
+      </Menu>,
+    );
+
+    const item = screen.getByRole("link", { name: "Home" });
+    expect(item).toHaveStyleRule(
+      "animation",
+      expect.stringMatching(/^\S+ 400ms cubic-bezier\(0\.22,1,0\.36,1\) both$/),
+      { media },
+    );
+    expect(item).not.toHaveAttribute("animateIn");
+  });
+
+  it("animates a submenu trigger but does not animate nested items", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu>
+        <MenuItem submenu="Menu" animateIn clickToOpen>
+          <MenuItem href="#child" animateIn>
+            Child
+          </MenuItem>
+        </MenuItem>
+      </Menu>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Menu" });
+    expect(trigger).toHaveStyleRule(
+      "animation",
+      expect.stringContaining("400ms"),
+      { media },
+    );
+    expect(trigger).not.toHaveAttribute("animateIn");
+    await user.click(trigger);
+    expect(screen.getByRole("link", { name: "Child" })).not.toHaveStyleRule(
+      "animation",
+      expect.anything(),
+      { media },
+    );
+  });
+
+  it("does not animate items inside MenuFullscreen", () => {
+    render(
+      <Menu>
+        <MenuFullscreen isOpen onClose={() => {}}>
+          <MenuItem href="#home" animateIn>
+            Home
+          </MenuItem>
+        </MenuFullscreen>
+      </Menu>,
+    );
+
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveStyleRule(
+      "animation",
+      expect.anything(),
+      { media },
+    );
+  });
+});
+
 test("logs error if not used within Menu", () => {
   const loggerErrorSpy = jest
     .spyOn(Logger, "error")

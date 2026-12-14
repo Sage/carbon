@@ -154,6 +154,17 @@ Please note that the `"alternate"` variant and/or the `maxWidth` prop will not b
 
 <Canvas of={MenuStories.FullscreenMenu} />
 
+### Animated items
+
+Set `animateIn` on a top-level `MenuItem` to fade and slide its button or link in
+from 8px to the left when it mounts. The animation lasts 400ms and uses
+`cubic-bezier(0.22, 1, 0.36, 1)`. It is disabled by default and when the user prefers
+reduced motion. Items inside submenus and `MenuFullscreen` do not use this animation.
+Remount an item to replay its entrance.
+
+Any accompanying logo spacing animation belongs to the application's header layout.
+
+<Canvas of={MenuStories.AnimatedItems} />
 
 ## Props
 
