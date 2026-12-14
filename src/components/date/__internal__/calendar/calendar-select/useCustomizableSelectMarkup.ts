@@ -17,6 +17,15 @@ const useCustomizableSelectMarkup = (
     const selectButton = select?.firstElementChild;
 
     if (
+      !select?.ownerDocument.defaultView?.CSS?.supports(
+        "appearance",
+        "base-select",
+      )
+    ) {
+      return;
+    }
+
+    if (
       !select ||
       (selectButton?.tagName === "BUTTON" &&
         selectButton.firstElementChild?.tagName === "SELECTEDCONTENT")
