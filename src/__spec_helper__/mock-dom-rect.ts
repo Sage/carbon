@@ -10,19 +10,30 @@ const getDOMRect = (width: number, height: number): DOMRect => ({
   toJSON: () => {},
 });
 
+let originalGetBoundingClientRect: Element["getBoundingClientRect"] | undefined;
+
 const mockDOMRect = (
   width: number,
   height: number,
   elementIdentifier: string,
+  attribute: "data-component" | "data-role" = "data-component",
 ) => {
+  originalGetBoundingClientRect ??= Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = jest.fn(function (
     this: HTMLElement,
   ) {
-    if (this.getAttribute("data-component") === elementIdentifier) {
+    if (this.getAttribute(attribute) === elementIdentifier) {
       return getDOMRect(width, height);
     }
     return getDOMRect(0, 0);
   });
+};
+
+export const cleanupDOMRectMock = () => {
+  if (originalGetBoundingClientRect) {
+    Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+    originalGetBoundingClientRect = undefined;
+  }
 };
 
 export default mockDOMRect;
