@@ -13,6 +13,34 @@ import { DataGrid } from "./";
 const cell = (page: Page, rowId: number, field: string) =>
   page.locator(`[data-element="data-grid-cell-${String(rowId)}-${field}"]`);
 
+for (const filterableDropdown of [false, true]) {
+  test(`opening a dropdown preserves page scroll (filterable=${filterableDropdown})`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <>
+        <div style={{ height: 1600 }} />
+        <DataGridComponent
+          rowCount={2}
+          filterableDropdown={filterableDropdown}
+        />
+        <div style={{ height: 6000 }} />
+      </>,
+    );
+    await page.evaluate(() => window.scrollTo(0, 1478));
+    const previousScroll = await page.evaluate(() => window.scrollY);
+
+    await cell(page, 1, "type").click();
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBe(previousScroll);
+    await expect(
+      page.getByRole("option", { name: "Service", exact: true }),
+    ).toBeVisible();
+  });
+}
+
 for (const key of ["Tab", "Shift+Tab"]) {
   test(`confirms the highlighted dropdown option before ${key} navigation`, async ({
     mount,
