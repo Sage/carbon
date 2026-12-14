@@ -480,6 +480,7 @@ export const LargeMentionCount: Story = ({ ...args }) => {
         onChange={action("onChange")}
         customPlugins={[
           <MentionsPlugin
+            key="mentions"
             namespace="storybook-mentions"
             searchOptions={mentionsData}
           />,

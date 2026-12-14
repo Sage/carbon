@@ -56,6 +56,7 @@ const renderMentionsEditor = ({ ...args }) => (
     inputHint="Type '@' to mention someone"
     customPlugins={[
       <MentionsPlugin
+        key="mentions"
         namespace="storybook-mentions-interaction"
         searchOptions={mentionsData}
       />,

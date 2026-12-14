@@ -763,6 +763,7 @@ description: Carbon TextEditor component props and usage examples.
           onChange={action("onChange")}
           customPlugins={[
             <MentionsPlugin
+              key="mentions"
               namespace="storybook-mentions"
               searchOptions={mentionsData}
             />,

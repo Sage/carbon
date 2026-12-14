@@ -107,8 +107,8 @@ const DataGridCellEditor = <T extends object>({
 
       return (
         <Option
-          {...(option.id && { id: option.id })}
           key={optionId}
+          {...(option.id && { id: option.id })}
           value={String(index)}
           text={option.label}
         >
