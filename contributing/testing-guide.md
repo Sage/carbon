@@ -6,6 +6,7 @@
   - [Using test ID to query elements](#using-test-id-to-query-elements)
   - [Use of Snapshot tests](#use-of-snapshot-tests)
   - [Continuous Integration (CI)](#continuous-integration-ci)
+- [Package smoke tests](#package-smoke-tests)
 - [Browser-based component tests](#browser-based-component-tests)
   - [Playwright File Structure](#playwright-file-structure)
   - [Locators](#locators)
@@ -43,6 +44,8 @@ Snapshots are left up to the developer to be used where there is value. If you d
 
 > Further information on snapshots can be found on [Jest's official docs](https://jestjs.io/docs/snapshot-testing).
 
+Jest 29 generates external `.snap` files using CommonJS `exports[...]` syntax. We retain `toMatchSnapshot()` and these generated files for now: converting the large existing snapshots to inline snapshots makes the tests difficult to maintain, and manually editing `.snap` files would be undone by Jest. Revisit ESM snapshot storage when the test tooling supports it.
+
 ### Continuous Integration (CI)
 
 GitHub Actions runs component tests for a particular Pull Request when it is created and on every commit push. You can manually run these steps with:
@@ -51,6 +54,16 @@ GitHub Actions runs component tests for a particular Pull Request when it is cre
 2. `npm run lint` - run linter on code under `/src`.
 3. `npm run type-check` - run TypeScript compiler to check for type errors.
 4. `npm test` - runs unit tests.
+
+## Package smoke tests
+
+Run `npm run build && npm run test:smoke` to check the package consumers install. The smoke runner packs Carbon, installs the tarball in a temporary consumer outside the checkout, and removes that consumer when finished. It requires npm registry access to install dependencies. Peer and type dependency versions match the repository lockfile; Carbon's transitive dependencies resolve from their published ranges under the repository's `.npmrc` release-age policy and exclusions, copied into the consumer. The runner invokes npm's CLI through Node so it does not require a platform-specific npm shell wrapper.
+
+The checks cover direct Node SSR, Vite SSR with default dependency externalization, and Vite SSR with Carbon bundled. Each renders a Button, collects styled-components CSS, and resolves representative component, locale, theme, and font stylesheet entry points. A TypeScript NodeNext consumer also checks the emitted declarations and selected prop constraints. It uses `skipLibCheck` to avoid checking every dependency's declarations; it still checks the consumer's imports and assignments. These checks complement component and browser tests rather than proving SSR compatibility for every component.
+
+CI runs `test:smoke` after the build on both supported Node majors (24 and 26). Fixtures live under `scripts/smoke/fixtures/`.
+
+The installed `lib/package.json` must declare ESM. React coverage follows the version in the repository lockfile. These checks focus on ESM packaging and do not depend on the separate `inert` API migration or React 17 removal.
 
 ## Browser-based component tests
 
@@ -83,7 +96,7 @@ All Playwright tests must go within `*.pw.tsx` for the relevant component.
 │   ├── index.tsx
 │   └── README.md
 │
-└── playwright-ct.config.ts
+└── playwright-ct.config.mts
 ```
 
 A typical `*.pw.tsx` file may look like the following:

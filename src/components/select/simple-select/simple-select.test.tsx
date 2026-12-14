@@ -234,7 +234,7 @@ test("accepts deprecated props without applying or forwarding them", async () =>
       iconOnClick={deprecatedCallback}
       iconOnMouseDown={deprecatedCallback}
       iconTabIndex={0}
-      inert=""
+      inert
       info="Deprecated info"
       inputIcon="home"
       isRequired
@@ -1720,4 +1720,16 @@ testStyledSystemMargin(
     </SimpleSelect>
   ),
   () => screen.getByTestId("my-select"),
+);
+
+test.each([true, false])(
+  "continues to ignore the deprecated inert prop when passed %p",
+  (inert) => {
+    render(
+      <SimpleSelect label="Colour" inert={inert} onChange={() => {}} value="">
+        <Option text="Amber" value="amber" />
+      </SimpleSelect>,
+    );
+    expect(screen.getByRole("combobox")).not.toHaveAttribute("inert");
+  },
 );

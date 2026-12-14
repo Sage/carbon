@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
+import getInertProps from "../../../__internal__/utils/helpers/get-inert-props";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import StyledOption from "./option.style";
 import SelectListContext from "../__internal__/select-list/select-list.context";
@@ -50,7 +51,7 @@ export interface OptionProps
   /**
    * @deprecated `inert` has been deprecated.
    */
-  inert?: React.HTMLAttributes<HTMLLIElement>["inert"];
+  inert?: boolean;
   /**
    * @private
    * @ignore
@@ -79,6 +80,7 @@ const Option = React.forwardRef(
       id,
       index,
       hidden,
+      inert,
       onClick,
       style,
       ...rest
@@ -130,6 +132,7 @@ const Option = React.forwardRef(
         style={style}
         isInteractive={!!value}
         {...restForLi}
+        {...getInertProps(inert)}
         data-component="option"
       >
         {children || text}
