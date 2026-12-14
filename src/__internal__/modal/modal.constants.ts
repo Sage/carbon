@@ -1,0 +1,2 @@
+export const MODAL__ANIMATION_DURATION = 300;
+export const MODAL__ANIMATION_DELAY = 100;

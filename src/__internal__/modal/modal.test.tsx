@@ -66,6 +66,62 @@ test("unblocks scroll on close when enableBackgroundUI is false", () => {
   expect(allowScroll).toHaveBeenCalled();
 });
 
+test("sets data-state to open once the entry transition completes and to closed on exit", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(
+    <Modal open>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(
+    <Modal open={false}>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  jest.useRealTimers();
+});
+
+test("sets data-state from the background transition when there is no content", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(<Modal open />);
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(<Modal open={false} />);
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  jest.useRealTimers();
+});
+
+test("stays open when content is removed after the background has entered", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(
+    <Modal open>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(<Modal open />);
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+  jest.useRealTimers();
+});
+
 test("does not render background overlay when enableBackgroundUI is true", () => {
   render(<Modal onCancel={() => {}} open enableBackgroundUI />);
 

@@ -10,7 +10,7 @@ import TextInput from "./__internal__/__next__/text-input.component";
 import InputIconToggle from "../../__internal__/input-icon-toggle";
 import useCharacterCount from "../../hooks/useCharacterCount";
 import useUniqueId from "../../hooks/__internal__/useUniqueId";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import filterPropsByName from "../../__internal__/utils/helpers/filter-props";
 
 export const SIZE_DEFAULT = "medium";
@@ -193,7 +193,7 @@ export const Textbox = React.forwardRef(
     const [uniqueId, uniqueName] = useUniqueId(id, name);
     const deferredTimeout = useRef<NodeJS.Timeout | null>(null);
     const localRef = useRef<HTMLInputElement>(null);
-    const combinedRef = combineRefs(ref, localRef);
+    const combinedRef = useCombinedRefs(ref, localRef);
 
     const iconClickHandler = useCallback(
       (

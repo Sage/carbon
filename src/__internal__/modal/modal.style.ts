@@ -1,5 +1,6 @@
 import styled, { css } from "styled-components";
 import applyBaseTheme from "../../style/themes/apply-base-theme";
+import { MODAL__ANIMATION_DELAY } from "./modal.constants";
 
 type TransitionProps = {
   transitionName: string;
@@ -27,7 +28,8 @@ const StyledModalBackground = styled.div<TransitionProps>`
 
     &.${transitionName}-exit.${transitionName}-exit-active {
       opacity: 0;
-      transition: opacity ${transitionTime}ms 100ms ease-out;
+      transition: opacity ${transitionTime}ms ${MODAL__ANIMATION_DELAY}ms
+        ease-out;
     }
   `};
 `;
@@ -47,7 +49,7 @@ const StyledModal = styled.div.attrs(applyBaseTheme)<
     .${transitionName}-enter.${transitionName}-enter-active,
       .${transitionName}-appear.${transitionName}-appear-active {
       opacity: 1;
-      transition: all ${transitionTime}ms 100ms ease-out;
+      transition: all ${transitionTime}ms ${MODAL__ANIMATION_DELAY}ms ease-out;
     }
 
     .${transitionName}-exit.${transitionName}-exit-active {

@@ -738,3 +738,104 @@ test("renders popup in the reference's nearest dialog ancestor when the referenc
   );
   expect(screen.getByRole("dialog")).toHaveTextContent(/I float!/);
 });
+
+test("preserves a child callback cleanup while maintaining its positioning ref", async () => {
+  const cleanupRef = jest.fn();
+  const childRef = jest.fn<() => void, [HTMLDivElement | null]>(
+    () => cleanupRef,
+  );
+  const Example = () => {
+    const [reference, setReference] = React.useState<HTMLButtonElement | null>(
+      null,
+    );
+    return (
+      <>
+        <button ref={setReference}>Anchor</button>
+        <Popover reference={reference}>
+          <div ref={childRef}>Floating content</div>
+        </Popover>
+      </>
+    );
+  };
+  const { unmount } = render(<Example />);
+  const floating = screen.getByText("Floating content");
+  await waitFor(() => expect(floating).toHaveStyle({ position: "absolute" }));
+  expect(childRef).toHaveBeenCalledWith(floating);
+  unmount();
+  expect(cleanupRef).toHaveBeenCalledTimes(1);
+  expect(childRef).not.toHaveBeenCalledWith(null);
+});
+
+test.each([false, true])(
+  "restarts positioning when the floating child is replaced (override=%s)",
+  async (override) => {
+    const originalRef = React.createRef<HTMLDivElement>();
+    const replacementRef = React.createRef<HTMLDivElement>();
+    const subscriptions: { node: HTMLElement | null; dispose: jest.Mock }[] =
+      [];
+    const autoUpdate = jest
+      .spyOn(floatingUi, "autoUpdate")
+      .mockImplementation((_, node, update) => {
+        update();
+        const dispose = jest.fn();
+        subscriptions.push({ node, dispose });
+        return dispose;
+      });
+    const Example = ({ replacement = false }) => {
+      const [reference, setReference] =
+        React.useState<HTMLButtonElement | null>(null);
+      const floating = (
+        <div
+          key={replacement ? "new" : "old"}
+          ref={override || !replacement ? originalRef : replacementRef}
+        >
+          {replacement ? "New floating child" : "Old floating child"}
+        </div>
+      );
+      return (
+        <>
+          <button ref={setReference}>Anchor</button>
+          <Popover
+            reference={reference}
+            childRefOverride={override ? originalRef : undefined}
+          >
+            {override ? <article>{floating}</article> : floating}
+          </Popover>
+        </>
+      );
+    };
+    const view = render(<Example />);
+    try {
+      const oldNode = screen.getByText("Old floating child");
+      await waitFor(() =>
+        expect(oldNode).toHaveAttribute("data-floating-placement"),
+      );
+      const oldSubscriptions = subscriptions.filter(
+        ({ node }) => node === oldNode,
+      );
+      expect(oldSubscriptions.length).toBeGreaterThan(0);
+
+      view.rerender(<Example replacement />);
+
+      const newNode = screen.getByText("New floating child");
+      await waitFor(() =>
+        expect(newNode).toHaveAttribute("data-floating-placement"),
+      );
+      expect(newNode).toHaveStyle({ position: "absolute" });
+      expect(oldNode).not.toBeInTheDocument();
+      expect(oldNode).not.toHaveAttribute("data-floating-placement");
+      oldSubscriptions.forEach(({ dispose }) =>
+        expect(dispose).toHaveBeenCalledTimes(1),
+      );
+      expect(subscriptions.some(({ node }) => node === newNode)).toBe(true);
+      expect((override ? originalRef : replacementRef).current).toBe(newNode);
+      expect(originalRef.current).toBe(override ? newNode : null);
+      expect(
+        override ? screen.getByRole("article") : oldNode,
+      ).not.toHaveAttribute("data-floating-placement");
+    } finally {
+      view.unmount();
+      autoUpdate.mockRestore();
+    }
+  },
+);

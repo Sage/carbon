@@ -16,7 +16,7 @@ import {
 import StyledTableRow from "./table-row.style";
 import { TableCellProps } from "../table-cell/table-cell.component";
 import { useDraggableRow } from "../__internal__/drag-drop";
-import combineRefs from "../../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
 import { Transition, TransitionStatus } from "react-transition-group";
 import { BorderThickness } from "../table.component";
 import flattenChildren from "../__internal__/utils";
@@ -80,7 +80,7 @@ interface DecorateFirstCellProps {
   /**
    * The ref object for the drag handle within the table cell.
    */
-  dragHandleRef: React.RefObject<HTMLSpanElement>;
+  dragHandleRef: Readonly<React.RefObject<HTMLSpanElement | null>>;
   /**
    * The IDs of the sub-rows controlled by this table cell when it is expandable.
    */
@@ -98,10 +98,10 @@ const decorateFirstCell = (
   }: DecorateFirstCellProps,
 ) => {
   /* istanbul ignore if */
-  if (!React.isValidElement(cell)) return [];
+  if (!React.isValidElement<TableCellProps>(cell)) return [];
 
   return [
-    React.cloneElement(cell as React.ReactElement<TableCellProps>, {
+    React.cloneElement(cell, {
       dragHandleRef: isDraggable ? dragHandleRef : undefined,
       isDraggable,
       isExpandable,
@@ -141,7 +141,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ) => {
     const rowRef = useRef<HTMLTableRowElement>(null);
     const dragHandleRef = useRef<HTMLSpanElement>(null);
-    const combinedRef = combineRefs(ref, rowRef);
+    const combinedRef = useCombinedRefs(ref, rowRef);
     const [uncontrolledExpanded, setUncontrolledExpanded] = useState(false);
     const isExpansionControlled = isExpanded !== undefined;
     const expanded = isExpansionControlled ? isExpanded : uncontrolledExpanded;

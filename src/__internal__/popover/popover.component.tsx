@@ -16,7 +16,8 @@ import ModalContext, { ModalContextProps } from "../modal/modal.context";
 import useIsBrowser from "../../hooks/__internal__/useIsBrowser";
 import useFloating from "../../hooks/__internal__/useFloating";
 import TokensWrapperContext from "../../components/tokens-wrapper/__internal__/context";
-import combineRefs from "../utils/helpers/combine-refs";
+import getElementRef from "../utils/helpers/get-element-ref";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 
 export interface PopoverProps {
   /**
@@ -77,33 +78,41 @@ const PopoverRoot = ({
   useTopLayer = false,
 }: Omit<PopoverProps, "disablePortal">) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const childRef = (
-    React.Children.only(children) as React.FunctionComponentElement<unknown>
-  ).ref;
-  const innerRef = useRef<HTMLElement | null>(null);
-  const floatingRef = childRefOverride ?? innerRef;
+  const [floatingElement, setFloatingElement] = useState<HTMLElement | null>(
+    null,
+  );
+  const child = React.Children.only(children) as React.ReactElement<{
+    ref?: React.Ref<HTMLElement>;
+  }>;
+  const childRef = getElementRef<HTMLElement>(child);
+  const combinedRef = useCombinedRefs<HTMLElement>(
+    setFloatingElement,
+    childRef,
+  );
+  const floatingReference = useMemo(
+    () => ({ current: floatingElement }),
+    [floatingElement],
+  );
+
+  useLayoutEffect(() => {
+    // Overrides may identify a nested node. Read them after child refs commit.
+    if (childRefOverride) setFloatingElement(childRefOverride.current);
+  }, [children, childRefOverride]);
+  // An override can identify a nested element rather than the direct child.
+  const content = childRefOverride
+    ? children
+    : React.cloneElement(child, { ref: combinedRef });
 
   const referenceRef = useMemo(() => ({ current: reference }), [reference]);
-  const setFloating = useFloating({
+  useFloating({
     animationFrame,
-    floating: floatingRef,
+    floating: floatingReference,
     isOpen,
     middleware,
     placement,
     reference: referenceRef,
     strategy: useTopLayer ? "fixed" : popoverStrategy,
   });
-
-  const combinedRef = useMemo(
-    () => combineRefs(childRef, innerRef, setFloating),
-    [childRef, setFloating],
-  );
-
-  const content = childRefOverride
-    ? children
-    : React.cloneElement(children, {
-        ref: combinedRef,
-      });
 
   useLayoutEffect(() => {
     const element = contentRef.current;

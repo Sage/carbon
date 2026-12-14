@@ -4,7 +4,7 @@ import { LoaderProps } from "../loader.component";
 import { InnerBar, OuterBar, StyledLoaderLabel } from "../loader.style";
 
 import useLocale from "../../../../hooks/__internal__/useLocale";
-import { getAnimationTime } from "./loader.utils";
+import getAnimationTime from "./get-animation-time";
 
 const StandaloneLoader = ({
   size,

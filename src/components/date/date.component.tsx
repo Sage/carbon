@@ -1,3 +1,4 @@
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import React, {
   useCallback,
   useContext,
@@ -22,7 +23,7 @@ import DateRangeContext, {
   InputName,
 } from "../date-range/__internal__/date-range.context";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import tagComponent from "../../__internal__/utils/helpers/tags/tags";
 import FieldsetContext from "../fieldset/__internal__/fieldset.context";
 import DatePickerTrigger from "./__internal__/date-picker-trigger/date-picker-trigger.component";
@@ -215,8 +216,9 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       formats,
       value,
     });
-    const [pickerTabGuardId] = useState(() => guid());
-    const [pickerId] = useState(() => `date-picker-${guid()}`);
+    const pickerTabGuardId = useIdPolyfill();
+    const generatedPickerId = useIdPolyfill();
+    const pickerId = `date-picker-${generatedPickerId}`;
     const showValidationMessageOnTop =
       validationMessagePositionTopContext ?? validationMessagePositionTop;
 
@@ -363,18 +365,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       isBlurBlocked.current = true;
     };
 
-    const assignInput = useCallback(
-      (inputElement: HTMLInputElement) => {
+    const assignInternalInput = useCallback(
+      (inputElement: HTMLInputElement | null) => {
         internalInputRef.current = inputElement;
         setInputContainer(inputElement?.parentElement ?? null);
-
-        if (ref) {
-          if (typeof ref === "function") {
-            ref(inputElement);
-          } else {
-            ref.current = inputElement;
-          }
-        }
 
         if (
           inputName &&
@@ -386,8 +380,10 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           });
         }
       },
-      [inputName, inputRefMap, setInputRefMap, ref, setOpen],
+      [inputName, inputRefMap, setInputRefMap, setOpen],
     );
+
+    const assignInput = useCombinedRefs(assignInternalInput, ref);
 
     const marginProps = filterStyledSystemMarginProps(rest);
 

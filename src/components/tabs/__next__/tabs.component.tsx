@@ -1,8 +1,8 @@
-import React, { useRef } from "react";
+import React from "react";
 import tagComponent, {
   TagProps,
 } from "../../../__internal__/utils/helpers/tags";
-import guid from "../../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
 import { TabsProvider } from "./__internal__/contexts/tabs.context";
 import { StyledTabs } from "./tabs.style";
 
@@ -27,7 +27,7 @@ export const Tabs = ({
   size = "medium",
   ...rest
 }: TabsProps) => {
-  const id = useRef(guid());
+  const id = useIdPolyfill();
 
   return (
     <TabsProvider
@@ -37,7 +37,7 @@ export const Tabs = ({
       size={size}
     >
       <StyledTabs
-        id={`tabs-container-${id.current}`}
+        id={`tabs-container-${id}`}
         $orientation={orientation}
         {...tagComponent("tabs", rest)}
       >

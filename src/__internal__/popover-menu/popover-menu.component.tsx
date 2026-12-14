@@ -19,7 +19,7 @@ import {
   setFocus,
   type TypeaheadHandler,
 } from "./hooks";
-import guid from "../utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import {
   PopoverMenuContext,
   PopoverMenuContextProps,
@@ -27,7 +27,7 @@ import {
   SubmenuRenderProps,
 } from "./contexts";
 import { TagProps } from "../utils/helpers/tags";
-import combineRefs from "../utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import { TableBodyContext } from "../../components/table/__internal__/contexts";
 import { nextElementToFocus } from "../../hooks/__internal__/useFocusPortalContent";
 import { getWindow } from "../dom/globals";
@@ -120,7 +120,7 @@ export interface PopoverMenuProps<TRef extends FocusableHandle = HTMLElement>
   open: boolean;
   /** The element that the popover menu is anchored to */
   popoverControl: (
-    ref: React.RefObject<TRef>,
+    ref: Readonly<React.RefObject<TRef | null>>,
     props: PopoverControlProps,
   ) => React.ReactNode;
   size?: PopoverMenuContextProps["size"];
@@ -271,7 +271,7 @@ interface MenuProps {
   children: React.ReactNode;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   middleware: PopoverProps["middleware"];
-  scrollRef: React.RefObject<HTMLDivElement>;
+  scrollRef: Readonly<React.RefObject<HTMLDivElement | null>>;
   menuTreeId: string;
   listId: string;
   disablePortal?: boolean;
@@ -357,7 +357,7 @@ interface ControlProps<TRef extends FocusableHandle = HTMLElement> {
   isButtonMenu?: boolean;
   isSubmenu?: boolean;
   popoverControl: PopoverMenuProps<TRef>["popoverControl"];
-  controlRef: React.RefObject<TRef>;
+  controlRef: Readonly<React.RefObject<TRef | null>>;
   controlWrapperRef: React.RefCallback<HTMLDivElement>;
   onKeyDown: (ev: React.KeyboardEvent<HTMLElement>) => void;
   listId: string;
@@ -458,14 +458,12 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
     controlElement === undefined ? controlWrapperElement : controlElement;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const internalListRef = useRef<HTMLUListElement | null>(null);
-  const combinedListRef = useMemo(
-    () => combineRefs(listRef, internalListRef),
-    [listRef],
-  );
-  const listId = useRef(id ?? `popover-menu-wrapper-${guid()}`);
-  const menuTreeId = parentMenuTreeId ?? listId.current;
+  const combinedListRef = useCombinedRefs(listRef, internalListRef);
+  const generatedListId = useIdPolyfill();
+  const listId = id ?? `popover-menu-wrapper-${generatedListId}`;
+  const menuTreeId = parentMenuTreeId ?? listId;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const combinedWrapperRef = combineRefs(wrapperRef, ref);
+  const combinedWrapperRef = useCombinedRefs(wrapperRef, ref);
   const wrappedChildren = useMemo(
     () => (wrapItems ? wrapChildrenInItem(children) : children),
     [children, wrapItems],
@@ -952,7 +950,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
         controlWrapperRef={attachControlWrapper}
         controlWrapperStyle={controlWrapperStyle}
         onKeyDown={handleControlKeyDown}
-        listId={listId.current}
+        listId={listId}
         aria-activedescendant={
           open && resolvedActivedescendant
             ? resolvedActivedescendant
@@ -983,7 +981,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
             middleware={computedMiddleware}
             scrollRef={scrollRef}
             menuTreeId={menuTreeId}
-            listId={listId.current}
+            listId={listId}
             disablePortal={disablePortal && !isSubmenu}
             portalTarget={isSubmenu ? controlElement : undefined}
             maxHeight={maxHeight}

@@ -1,6 +1,7 @@
 import React from "react";
 import { FilterableSelectProps } from ".";
 import { test, expect } from "../../../../playwright/helpers/base-test";
+import waitForModalOpen from "../../../../playwright/helpers/wait-for-modal-open";
 import {
   FilterableSelectComponent,
   FilterableSelectObjectAsValueComponent,
@@ -638,6 +639,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<FilterableSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await dropdownButton(page).click();
     const inputElement = commonDataElementInputPreview(page);
     const dialogElement = dialogWithRole(page, "dialog");
@@ -654,6 +657,8 @@ test.describe("When nested inside of a Dialog component", () => {
   }) => {
     await mount(<FilterableSelectNestedInDialog />);
 
+    await waitForModalOpen(page);
+
     await dropdownButton(page).click();
     await dialogWithRole(page, "dialog").click();
     await expect(selectList(page)).toBeHidden();
@@ -665,6 +670,8 @@ test.describe("When nested inside of a Dialog component", () => {
     page,
   }) => {
     await mount(<FilterableSelectNestedInDialog autofocus openOnFocus />);
+
+    await waitForModalOpen(page);
 
     await expect(commonDataElementInputPreview(page)).toBeFocused();
     await expect(selectList(page)).toBeVisible();
@@ -769,6 +776,8 @@ test.describe("Accessibility tests for FilterableSelect component", () => {
     page,
   }) => {
     await mount(<FilterableSelectNestedInDialog />);
+
+    await waitForModalOpen(page);
 
     await dropdownButton(page).click();
     await checkAccessibility(page, undefined, "scrollable-region-focusable");

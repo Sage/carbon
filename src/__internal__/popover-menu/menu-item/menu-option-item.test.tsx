@@ -48,3 +48,20 @@ test("keeps complete option and action items when wrapping menu children", () =>
 
   expect(screen.getAllByRole("option")).toHaveLength(2);
 });
+
+test("keeps the measurement ref attached across parent rerenders", () => {
+  const measureElement = jest.fn();
+  const example = () => (
+    <ul>
+      <MenuOptionItem measureElement={measureElement}>Option</MenuOptionItem>
+    </ul>
+  );
+  const { rerender, unmount } = render(example());
+  const option = screen.getByRole("option");
+  const calls = measureElement.mock.calls.length;
+  rerender(example());
+  expect(measureElement).toHaveBeenCalledTimes(calls);
+  expect(screen.getByRole("option")).toBe(option);
+  unmount();
+  expect(measureElement).toHaveBeenLastCalledWith(null);
+});

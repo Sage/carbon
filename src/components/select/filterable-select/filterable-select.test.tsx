@@ -1,5 +1,11 @@
 import React, { useRef, useState } from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testStyledSystemMargin } from "../../../__spec_helper__/__internal__/test-utils";
 import {
@@ -11,13 +17,15 @@ import {
   setupSelectMocks,
 } from "..";
 import OptionRow from "../option-row/option-row.component";
-import guid from "../../../__internal__/utils/helpers/guid";
 import { CHARACTERS } from "../../../../playwright/support/constants";
 
-const mockedGuid = "mocked-guid";
 jest.mock("../../../__internal__/utils/logger");
-jest.mock("../../../__internal__/utils/helpers/guid");
-(guid as jest.MockedFunction<typeof guid>).mockReturnValue(mockedGuid);
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "mocked-use-id-123"),
+}));
+
+const mockedGuid = "mocked-use-id-123";
 
 beforeAll(() => {
   setupSelectMocks();
@@ -393,6 +401,7 @@ describe("when the `id` prop is not set", () => {
       </FilterableSelect>,
     );
 
+    expect(screen.getByRole("combobox")).toHaveAttribute("id", mockedGuid);
     expect(screen.getByText("filterable-select")).toHaveAttribute(
       "id",
       `${mockedGuid}-label`,
@@ -1854,7 +1863,6 @@ describe("when the `listActionButton` is passed", () => {
 
   it("should call the `onListAction` callback when the element is clicked", async () => {
     const onListActionFn = jest.fn();
-    const user = userEvent.setup();
     render(
       <FilterableSelect
         openOnFocus
@@ -1870,9 +1878,8 @@ describe("when the `listActionButton` is passed", () => {
     act(() => {
       screen.getByRole("combobox").focus();
     });
-    await user.click(
-      await screen.findByRole("button", { name: "mock button" }),
-    );
+    const action = await screen.findByRole("button", { name: "mock button" });
+    fireEvent.click(action);
 
     expect(onListActionFn).toHaveBeenCalled();
   });

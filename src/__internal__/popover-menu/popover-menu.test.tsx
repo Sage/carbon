@@ -35,7 +35,7 @@ interface AdditionalControlProps extends PopoverControlProps {
 }
 
 const popoverControlButton = (
-  ref: React.RefObject<HTMLButtonElement>,
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>,
   props: AdditionalControlProps,
 ) => (
   <Button {...props} ref={ref}>
@@ -44,7 +44,7 @@ const popoverControlButton = (
 );
 
 const popoverControlInput = (
-  ref: React.RefObject<HTMLInputElement>,
+  ref: Readonly<React.RefObject<HTMLInputElement | null>>,
   props: AdditionalControlProps,
 ) => <input aria-label="combobox-label" {...props} ref={ref} />;
 
@@ -2198,6 +2198,11 @@ describe("PopoverMenu - button menu", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "Button label" }));
+      // Opening schedules focus on the first item for the next animation frame.
+      // Wait for that before opening a submenu so it cannot steal submenu focus.
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Item 1" })).toHaveFocus();
+      });
       const parentItem = screen.getByRole("button", { name: "Item 2" });
       await user.click(parentItem);
 

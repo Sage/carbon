@@ -25,7 +25,7 @@ import {
 } from "./popover-container.style";
 import Icon from "../icon";
 import Popover from "../../__internal__/popover";
-import createGuid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 import { filterStyledSystemPaddingProps } from "../../style/utils";
 import useClickAwayListener from "../../hooks/__internal__/useClickAwayListener";
 import Events from "../../__internal__/utils/helpers/events";
@@ -58,7 +58,7 @@ export interface RenderOpenProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label"?: string;
   id?: string;
   "aria-expanded": boolean;
@@ -106,7 +106,7 @@ export interface RenderCloseProps {
   onClick: (
     ev: React.KeyboardEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
   ) => void;
-  ref: React.RefObject<HTMLButtonElement>;
+  ref: Readonly<React.RefObject<HTMLButtonElement | null>>;
   "aria-label": string;
   closeButtonDataProps?: Pick<TagProps, "data-role" | "data-element">;
 }
@@ -155,7 +155,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    * `({isOpen, data-element, onClick, ref, aria-label}) => ()`
    *
    */
-  renderOpenComponent?: (args: RenderOpenProps) => JSX.Element;
+  renderOpenComponent?: (args: RenderOpenProps) => React.JSX.Element;
   /**
    * A function that will render the close component.
    *
@@ -163,7 +163,7 @@ export interface PopoverContainerProps extends PaddingProps, TagProps {
    *
    * `({data-element, tabIndex, onClick, ref, aria-label}) => ()`
    */
-  renderCloseComponent?: (args: RenderCloseProps) => JSX.Element;
+  renderCloseComponent?: (args: RenderCloseProps) => React.JSX.Element;
   /** The content of the popover-container */
   children?: React.ReactNode;
   /**
@@ -288,11 +288,9 @@ export const PopoverContainer = forwardRef<
     const [popoverReference, setPopoverReference] =
       useState<HTMLDivElement | null>(null);
     const [altTarget, setAltTarget] = useState<HTMLElement | null>(null);
-    const guid = useRef(createGuid());
+    const guid = useIdPolyfill();
     const popoverContentNodeRef = useRef<HTMLDivElement>(null);
-    const popoverContainerId = title
-      ? `PopoverContainer_${guid.current}`
-      : undefined;
+    const popoverContainerId = title ? `PopoverContainer_${guid}` : undefined;
     const { inMenu } = useContext(MenuContext);
     const { topModal } = useContext(TopModalContext);
     const ownsEscape = useCallback(

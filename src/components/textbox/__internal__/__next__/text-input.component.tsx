@@ -10,7 +10,7 @@ import {
   filterStyledSystemMarginProps,
 } from "../../../../style/utils";
 import useUniqueId from "../../../../hooks/__internal__/useUniqueId";
-import guid from "../../../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../../../hooks/__internal__/useIdPolyfill";
 import useInputAccessibility from "../../../../hooks/__internal__/useInputAccessibility/useInputAccessibility";
 import ErrorBorder from "../../../../__internal__/error-border/error-border.style";
 import { TagProps } from "../../../../__internal__/utils/helpers/tags";
@@ -22,7 +22,7 @@ import {
 import HintText from "../../../../__internal__/hint-text";
 import Label from "../../../../__internal__/label";
 import useRegisterValidationToTabs from "../../../../hooks/__internal__/useRegisterValidationToTabs/useRegisterValidationToTabs";
-import combineRefs from "../../../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../../../hooks/__internal__/useCombinedRefs";
 import FieldsetValidationContext from "../../../../__internal__/fieldset-validation-context";
 import FieldsetContext from "../../../fieldset/__internal__/fieldset.context";
 import selectTextboxContext from "../../../select/__internal__/select-textbox/__internal__/select-textbox.context";
@@ -166,7 +166,7 @@ export const TextInput = React.forwardRef(
   ) => {
     const localRef = useRef<HTMLInputElement>(null);
     // TODO: FE-7649 change to imperative handleFocus method when moving this from __next__
-    const combinedRef = combineRefs(ref, localRef);
+    const combinedRef = useCombinedRefs(ref, localRef);
     const { disableErrorBorder } = useContext(FieldsetValidationContext);
     const stateProps = { disabled, readOnly };
     const [uniqueId, uniqueName] = useUniqueId(id, name);
@@ -177,8 +177,8 @@ export const TextInput = React.forwardRef(
       warning,
       label,
     });
-    const hintId = useRef(guid());
-    const inputHintId = inputHint ? hintId.current : undefined;
+    const hintId = useIdPolyfill();
+    const inputHintId = inputHint ? hintId : undefined;
     const { prefixId: contextPrefixId } = useContext(selectTextboxContext);
     // If SelectTextbox provides a prefix id (from simple select currently), use that, otherwise generate one when a prefix is rendered by the input.
     const inputPrefixId =

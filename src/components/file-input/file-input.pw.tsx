@@ -876,7 +876,6 @@ test.describe("accessibility tests for FileInput", () => {
     await expect(
       page.getByRole("button", { name: /Select file$/ }),
     ).toBeDisabled();
-    // Disabled UI components are exempt from WCAG colour-contrast requirements
-    await checkAccessibility(page, undefined, "color-contrast");
+    await checkAccessibility(page);
   });
 });

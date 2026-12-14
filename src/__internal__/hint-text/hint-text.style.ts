@@ -17,7 +17,9 @@ interface StyledHintTextProps {
   $disabled?: boolean;
 }
 
-const StyledHintText = styled.span<StyledHintTextProps>`
+const StyledHintText = styled.div<StyledHintTextProps>`
+  /* A div so ReactNode hints can contain block content; inline keeps the layout of the previous span */
+  display: inline;
   color: ${({ $disabled }) =>
     $disabled
       ? "var(--input-labelset-label-disabled)"

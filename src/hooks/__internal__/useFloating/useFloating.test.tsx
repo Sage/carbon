@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import * as floatingUi from "@floating-ui/react-dom";
 
 import useFloating, { UseFloatingProps } from "./useFloating";
+import useCombinedRefs from "../useCombinedRefs";
 
 jest.mock("@floating-ui/react-dom", () => {
   const actual = jest.requireActual("@floating-ui/react-dom");
@@ -27,16 +28,21 @@ afterEach(() => {
 
 const FloatingFixture = ({
   children,
+  nodeKey = "original",
   ...props
-}: Partial<UseFloatingProps> & { children?: React.ReactNode }) => {
+}: Partial<UseFloatingProps> & {
+  children?: React.ReactNode;
+  nodeKey?: string;
+}) => {
   const reference = useRef<HTMLButtonElement>(null);
   const floating = useRef<HTMLDivElement>(null);
 
-  useFloating({
+  const attachFloating = useFloating({
     floating,
     reference,
     ...props,
   });
+  const combinedRef = useCombinedRefs(floating, attachFloating);
 
   return (
     <>
@@ -44,7 +50,8 @@ const FloatingFixture = ({
         Reference
       </button>
       <div
-        ref={floating}
+        key={nodeKey}
+        ref={combinedRef}
         data-role="floating-element"
         style={{ left: "50px", position: "static", top: "100px" }}
       >
@@ -157,4 +164,50 @@ test("restores focus after a clipped reference becomes visible", async () => {
 
   await waitFor(() => expect(item).toBeVisible());
   expect(item).toHaveFocus();
+});
+
+test("replaces a callback-attached floating node and cleans up its subscriptions", async () => {
+  const subscriptions: { node: HTMLElement | null; cleanup: jest.Mock }[] = [];
+  const autoUpdateMock = jest.mocked(floatingUi.autoUpdate);
+  const originalImplementation = autoUpdateMock.getMockImplementation();
+  autoUpdateMock.mockClear();
+  autoUpdateMock.mockImplementation((_, node, update) => {
+    update();
+    const cleanup = jest.fn();
+    subscriptions.push({ node, cleanup });
+    return cleanup;
+  });
+
+  const view = render(<FloatingFixture />);
+  try {
+    const original = screen.getByTestId("floating-element");
+    await waitFor(() =>
+      expect(original).toHaveAttribute("data-floating-placement"),
+    );
+    expect(subscriptions).toHaveLength(1);
+    expect(subscriptions[0].node).toBe(original);
+
+    view.rerender(<FloatingFixture />);
+    expect(subscriptions).toHaveLength(1);
+    expect(subscriptions[0].cleanup).not.toHaveBeenCalled();
+
+    view.rerender(<FloatingFixture nodeKey="replacement" />);
+    const replacement = screen.getByTestId("floating-element");
+    expect(replacement).not.toBe(original);
+    expect(original).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(replacement).toHaveAttribute("data-floating-placement"),
+    );
+    expect(subscriptions).toHaveLength(2);
+    expect(subscriptions[0].cleanup).toHaveBeenCalledTimes(1);
+    expect(subscriptions[1].node).toBe(replacement);
+    expect(subscriptions[1].cleanup).not.toHaveBeenCalled();
+
+    view.unmount();
+    expect(subscriptions[0].cleanup).toHaveBeenCalledTimes(1);
+    expect(subscriptions[1].cleanup).toHaveBeenCalledTimes(1);
+  } finally {
+    view.unmount();
+    autoUpdateMock.mockImplementation(originalImplementation);
+  }
 });
