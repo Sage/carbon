@@ -7,15 +7,15 @@ import * as DividerStories from "./divider.stories";
 # Divider
 
 <a
-	target="_blank"
-	href="https://designsystem.sage.com/fusion/latest/pages/components/divider-hr/"
-	style={{ color: "#007E45", fontWeight: "bold", textDecoration: "underline" }}
-	rel="noreferrer"
+  target="_blank"
+  href="https://designsystem.sage.com/fusion/latest/pages/components/divider-hr/"
+  style={{ color: "#007E45", fontWeight: "bold", textDecoration: "underline" }}
+  rel="noreferrer"
 >
-	Product Design System component
+  Product Design System component
 </a>
 
-Provides a vertical or horizontal dividing line to make the adjacent components feel distinctly separate from one another. 
+Provides a vertical or horizontal dividing line to make the adjacent components feel distinctly separate from one another.
 
 ## Contents
 
@@ -34,6 +34,7 @@ import Divider from "carbon-react/lib/components/divider";
 ## Examples
 
 ### Default
+
 The `Divider` component defaults to the `vertical` type, which spans the full height (`100%`) and includes `24px` of padding. When set to `horizontal`, it spans the full width (`100%`) and applies `24px` margins to the top and bottom.
 
 <Canvas of={DividerStories.Default} />
@@ -95,6 +96,14 @@ The `mb` and `mt` props set the vertical spacing. These props are multipliers an
 The left and right margins can be set to 0 below a screen width breakpoint. This can be switched on with the `adaptiveMxBreakpoint` prop by passing in a number corresponding to a px value screen width.
 
 <Canvas of={DividerStories.EnablingAdaptiveBehaviour} />
+
+### Controlling Whether a Divider Is Announced
+
+By default, `Divider` is hidden from assistive technology with `aria-hidden="true"`. This avoids announcing decorative dividers as thematic breaks.
+
+If a divider marks a meaningful change in context, for example between paragraphs, set `aria-hidden` to `false` so assistive technology can announce it.
+
+<Canvas of={DividerStories.AriaHidden} />
 
 ## Props
 

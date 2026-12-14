@@ -49,7 +49,7 @@ export const Divider = ({
   h,
   height,
   displayInline = false,
-  "aria-hidden": ariaHidden,
+  "aria-hidden": ariaHidden = true,
   variant = "typical",
   inverse = false,
   adaptiveMxBreakpoint,

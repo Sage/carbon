@@ -81,8 +81,15 @@ describe("When type is set to 'vertical'", () => {
     expect(dividerElement).toHaveAttribute("aria-hidden", "true");
   });
 
-  test("should allow the `aria-hidden` attribute to be set when not in a menu", () => {
-    render(<Divider aria-hidden />);
+  test("should allow the `aria-hidden` attribute to be set to false", () => {
+    render(<Divider aria-hidden={false} />);
+    const dividerElement = screen.getByTestId("divider");
+
+    expect(dividerElement).toHaveAttribute("aria-hidden", "false");
+  });
+
+  test("should allow the `aria-hidden` attribute to be omitted", () => {
+    render(<Divider />);
     const dividerElement = screen.getByTestId("divider");
 
     expect(dividerElement).toHaveAttribute("aria-hidden", "true");
@@ -232,7 +239,7 @@ describe("When type is set to 'horizontal'", () => {
   });
 
   test("should apply the 'aria-hidden' attribute when the `aria-hidden` prop is true", () => {
-    render(<Divider type="horizontal" data-role="hr" aria-hidden={true} />);
+    render(<Divider type="horizontal" data-role="hr" />);
     const hr = screen.getByTestId("hr");
 
     expect(hr).toHaveAttribute("aria-hidden", "true");

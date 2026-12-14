@@ -338,3 +338,18 @@ export const EnablingAdaptiveBehaviour: Story = () => {
   );
 };
 EnablingAdaptiveBehaviour.storyName = "Enabling Adaptive Behaviour";
+
+export const AriaHidden: Story = () => {
+  return (
+    <>
+      <Box display="inline-flex">
+        <Square />
+        <Divider aria-hidden={false} />
+        <Square />
+        <Divider />
+      </Box>
+      <Divider type="horizontal" aria-hidden={false} />
+    </>
+  );
+};
+AriaHidden.storyName = "Controlling Whether a Divider Is Announced";
