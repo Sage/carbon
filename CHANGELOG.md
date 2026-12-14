@@ -1,3 +1,14 @@
+## [164.8.0](https://github.com/Sage/carbon/compare/v164.7.3...v164.8.0) (2026-12-14)
+
+### Features
+
+* **file-input:** add file count display ([4773ef5](https://github.com/Sage/carbon/commit/4773ef5e9e0163ebb5dcdd4ceeed8bb47eecedae))
+
+### Bug Fixes
+
+* **file-input:** align empty file count styling with Fusion DS ([8bc1350](https://github.com/Sage/carbon/commit/8bc1350cb8033065733764bb4ad7765acfcc67fe))
+* **file-input:** reuse existing file count translation ([0fdc7a1](https://github.com/Sage/carbon/commit/0fdc7a1cb7e53a9f44005a0b217c729c788ba982))
+
 ## [164.7.3](https://github.com/Sage/carbon/compare/v164.7.2...v164.7.3) (2026-12-11)
 
 ### Bug Fixes
