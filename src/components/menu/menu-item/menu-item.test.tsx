@@ -1491,6 +1491,85 @@ describe("when MenuItem has a submenu", () => {
     expect(onSubmenuCloseSpy).toHaveBeenCalledTimes(1);
   });
 
+  describe("item background", () => {
+    const getItem = (name: string) =>
+      screen
+        .getAllByRole("listitem")
+        .find((item) => item.textContent?.startsWith(name)) as HTMLElement;
+
+    it.each([
+      ["black", "var(--nav-primary-bg-default)"],
+      ["white", "var(--nav-tertiary-bg-default)"],
+    ] as const)(
+      "gives a %s item's list item its background, so translucent hover colours layer over it",
+      (variant, background) => {
+        render(
+          <Menu variant={variant}>
+            <MenuItem href="#">Item</MenuItem>
+          </Menu>,
+        );
+
+        expect(getItem("Item")).toHaveStyleRule("background-color", background);
+      },
+    );
+
+    it.each([
+      ["black", "var(--nav-primary-bg-default)", "var(--nav-primary-bg-child)"],
+      [
+        "white",
+        "var(--nav-tertiary-bg-default)",
+        "var(--nav-tertiary-bg-child)",
+      ],
+    ] as const)(
+      "gives a %s parent's list item the child background while its submenu is open",
+      async (variant, background, childBackground) => {
+        const user = userEvent.setup();
+        render(
+          <Menu variant={variant}>
+            <MenuItem submenu="Parent">
+              <MenuItem href="#">Child</MenuItem>
+            </MenuItem>
+            <MenuItem href="#">Other</MenuItem>
+          </Menu>,
+        );
+
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          background,
+        );
+
+        await user.hover(screen.getByRole("button", { name: "Parent" }));
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          childBackground,
+        );
+
+        await user.hover(screen.getByRole("link", { name: "Other" }));
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          background,
+        );
+      },
+    );
+
+    it("leaves submenu items to the submenu's background", async () => {
+      const user = userEvent.setup();
+      render(
+        <Menu variant="black">
+          <MenuItem submenu="Parent">
+            <MenuItem href="#">Child</MenuItem>
+          </MenuItem>
+        </Menu>,
+      );
+
+      await user.hover(screen.getByRole("button", { name: "Parent" }));
+      expect(getItem("Child")).not.toHaveStyleRule(
+        "background-color",
+        expect.anything(),
+      );
+    });
+  });
+
   it("should render with `icon`", () => {
     render(
       <Menu>

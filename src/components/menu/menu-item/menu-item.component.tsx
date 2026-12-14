@@ -28,6 +28,7 @@ import SubmenuContext, {
   SubmenuContextProps,
 } from "../__internal__/submenu/submenu.context";
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
+import useStableCallback from "../../../hooks/__internal__/useStableCallback/useStableCallback";
 import Icon, { IconType } from "../../icon";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import MenuItemVariantContext from "../__internal__/menu-item-variant.context";
@@ -184,6 +185,17 @@ export const MenuItem = forwardRef<
     );
 
     const menuItemId = useIdPolyfill();
+    const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
+    
+    const handleSubmenuOpen = useStableCallback(() => {
+      setIsSubmenuOpen(true);
+      onSubmenuOpen?.();
+    });
+
+    const handleSubmenuClose = useStableCallback(() => {
+      setIsSubmenuOpen(false);
+      onSubmenuClose?.();
+    });
 
     const {
       inFullscreenView,
@@ -334,6 +346,8 @@ export const MenuItem = forwardRef<
           $maxWidth={itemMaxWidth}
           {...rest}
           $inFullscreenView={inFullscreenView}
+          $menuVariant={menuVariant}
+          $isSubmenuOpen={isSubmenuOpen}
           id={menuItemId}
           as={as}
           onFocus={handleFocus}
@@ -345,8 +359,8 @@ export const MenuItem = forwardRef<
             maxWidth={maxWidth}
             asPassiveItem={asPassiveItem}
             aria-label={ariaLabel}
-            onSubmenuOpen={onSubmenuOpen}
-            onSubmenuClose={onSubmenuClose}
+            onSubmenuOpen={handleSubmenuOpen}
+            onSubmenuClose={handleSubmenuClose}
             submenuMaxWidth={submenuMaxWidth}
             submenuMinWidth={submenuMinWidth}
             selected={selected}
@@ -375,6 +389,7 @@ export const MenuItem = forwardRef<
         $maxWidth={itemMaxWidth}
         {...rest}
         $inFullscreenView={inFullscreenView}
+        $menuVariant={menuVariant}
         id={menuItemId}
         as={as}
         onFocus={handleFocus}

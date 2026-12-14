@@ -20,7 +20,7 @@ description: Carbon VerticalMenuItem component props and usage examples.
 | adornment | React.ReactNode \| ((isOpen: boolean) => React.ReactNode) | No |  | Adornment of the menu item meant to be rendered on the right side |  |
 | ariaCurrent | boolean \| "location" \| "page" \| "time" \| "true" \| "false" \| "step" \| "date" \| undefined | No |  | Marks the element as the current item within a navigation context. |  |
 | children | React.ReactNode | No |  | Children of the menu item - another level of VerticalMenuItems |  |
-| component | T \| undefined | No |  | Optional component to render instead of the default div, useful for rendering router link components |  |
+| component | T \| undefined | No |  | Optional component to render instead of the default div, useful for rendering router link components. Custom components do not receive the menu's click handler or toggle child menus. When collapsed, they do not show a flyout arrow. The `href` prop takes precedence over `component`. |  |
 | customIcon | React.ReactNode | No |  | Custom icon to be displayed. Takes precedence over `iconType` if both are specified. |  |
 | defaultOpen | boolean \| undefined | No |  | Default open state of the component | false |
 | height | string \| undefined | No |  | Height of the menu item | "var(--global-size-m)" |

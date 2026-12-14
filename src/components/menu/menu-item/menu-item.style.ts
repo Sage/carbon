@@ -14,6 +14,8 @@ export interface StyledMenuItemProps {
   $inFullscreenView?: boolean;
   $inSubmenu?: boolean;
   $removeHeight?: boolean;
+  $menuVariant?: MenuVariantType;
+  $isSubmenuOpen?: boolean;
 }
 
 export const StyledMenuItem = styled.li.attrs(
@@ -27,7 +29,23 @@ export const StyledMenuItem = styled.li.attrs(
   ${layout}
   ${flexbox}
 
-  ${({ $inSubmenu, $removeHeight, $inFullscreenView, $maxWidth }) => css`
+  ${({
+    $inSubmenu,
+    $removeHeight,
+    $inFullscreenView,
+    $maxWidth,
+    $menuVariant,
+    $isSubmenuOpen,
+  }) => css`
+    ${$menuVariant &&
+    !$inSubmenu &&
+    css`
+      /* Hover backgrounds are translucent, so they layer over the item's own background. */
+      background-color: ${$isSubmenuOpen
+        ? menuConfigVariants[$menuVariant].submenuOpenedBackground
+        : menuConfigVariants[$menuVariant].background};
+    `}
+
     ${$inSubmenu &&
     css`
       display: list-item;
