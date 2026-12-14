@@ -4,6 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import {
   DataGridBeforeRowChangeParams,
   DataGridCellCommitParams,
+  DataGridColumn,
   DataGridProps,
   DataGridRowChange,
 } from "../../data-grid.types";
@@ -502,13 +503,15 @@ test("supports an omitted change handler", () => {
 type Grid = ReturnType<typeof useDataGridRows<Row>>;
 type BeforeChange = NonNullable<DataGridProps<Row>["onBeforeRowChange"]>;
 
-const commitTypes = {
+type CellType = "text" | "dropdown" | "checkbox";
+
+const commitTypes: Record<CellType, DataGridRowChange<Row>["type"]> = {
   text: "cell-edit",
   dropdown: "dropdown-select",
   checkbox: "checkbox-toggle",
-} as const;
+};
 
-const commitColumns = {
+const commitColumns: Record<CellType, DataGridColumn<Row>> = {
   dropdown: {
     field: "name",
     headerName: "Name",
@@ -517,20 +520,20 @@ const commitColumns = {
   },
   checkbox: { field: "selected", headerName: "Value", type: "checkbox" },
   text: { field: "name", headerName: "Value", type: "text" },
-} as const;
+};
+
+const cellTypes: CellType[] = ["text", "dropdown", "checkbox"];
 
 const operations: {
   type: DataGridRowChange<Row>["type"];
   run: (grid: Grid) => void;
 }[] = [
-  ...(["text", "dropdown", "checkbox"] as const).map((type) => ({
-    type: commitTypes[type] as DataGridRowChange<Row>["type"],
+  ...cellTypes.map((type) => ({
+    type: commitTypes[type],
     run: (grid: Grid) =>
       grid.commitCellChange({
         api: grid.api,
-        column: commitColumns[type] as Parameters<
-          Grid["commitCellChange"]
-        >[0]["column"],
+        column: commitColumns[type],
         field: type === "checkbox" ? "selected" : "name",
         row: rows[0],
         rowId: "a",
