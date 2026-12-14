@@ -47,8 +47,8 @@ description: Carbon FlexTileCell component props and usage examples.
 | justifyItems | ResponsiveValue<CSS.Property.JustifyItems> \| undefined | No |  |  |  |  |  |
 | justifySelf | ResponsiveValue<CSS.Property.JustifySelf> \| undefined | No |  |  |  |  |  |
 | left | ResponsiveValue<CSS.Property.Left<CSSLength>> \| undefined | No |  |  |  |  |  |
-| m | SpacingProperty | No |  |  |  |  |  |
-| margin | SpacingProperty | No |  |  |  |  |  |
+| m | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. |  |
+| margin | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. |  |
 | marginBottom | SpacingProperty | No |  |  |  |  |  |
 | marginLeft | SpacingProperty | No |  |  |  |  |  |
 | marginRight | SpacingProperty | No |  |  |  |  |  |
@@ -70,8 +70,8 @@ description: Carbon FlexTileCell component props and usage examples.
 | overflowWrap | OverflowWrap \| undefined | No | break-word \| anywhere |  |  | String to set Box content break strategy. Note "anywhere" is not supported in Safari |  |
 | overflowX | ResponsiveValue<CSS.Property.OverflowX> \| undefined | No |  |  |  |  |  |
 | overflowY | ResponsiveValue<CSS.Property.OverflowY> \| undefined | No |  |  |  |  |  |
-| p | SpacingProperty | No |  |  |  |  |  |
-| padding | SpacingProperty | No |  |  |  |  |  |
+| p | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. |  |
+| padding | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. |  |
 | paddingBottom | SpacingProperty | No |  |  |  |  |  |
 | paddingLeft | SpacingProperty | No |  |  |  |  |  |
 | paddingRight | SpacingProperty | No |  |  |  |  |  |

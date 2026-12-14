@@ -11,6 +11,8 @@ import "../src/style/fonts.css";
 export type HooksConfig = {
   validationRedesignOptIn?: boolean;
   theme?: string;
+  withoutCarbonProvider?: boolean;
+  withoutTokensWrapper?: boolean;
 };
 
 const mountedTheme = (theme: string) => {
@@ -26,18 +28,33 @@ const mountedTheme = (theme: string) => {
 
 // Setup required providers on mounted component before running test. See https://playwright.dev/docs/test-components#hooks
 beforeMount<HooksConfig>(async ({ App, hooksConfig }) => {
-  const { theme = "sage", validationRedesignOptIn } = hooksConfig || {};
-  return (
-    <TokensWrapper>
-      <CarbonProvider
-        theme={mountedTheme(theme)}
-        validationRedesignOptIn={validationRedesignOptIn}
-      >
-        <GlobalStyle />
-        <I18nProvider locale={enGB}>
-          <App />
-        </I18nProvider>
-      </CarbonProvider>
-    </TokensWrapper>
+  const {
+    theme = "sage",
+    validationRedesignOptIn,
+    withoutCarbonProvider = false,
+    withoutTokensWrapper = false,
+  } = hooksConfig || {};
+  const content = (
+    <>
+      <GlobalStyle />
+      <I18nProvider locale={enGB}>
+        <App />
+      </I18nProvider>
+    </>
+  );
+  const providedContent = withoutCarbonProvider ? (
+    content
+  ) : (
+    <CarbonProvider
+      theme={mountedTheme(theme)}
+      validationRedesignOptIn={validationRedesignOptIn}
+    >
+      {content}
+    </CarbonProvider>
+  );
+  return withoutTokensWrapper ? (
+    providedContent
+  ) : (
+    <TokensWrapper>{providedContent}</TokensWrapper>
   );
 });

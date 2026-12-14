@@ -23,9 +23,15 @@ Each phase is a separately reviewable and releasable pull request.
 
 ## Compatibility rules
 
-- Existing component APIs keep legacy numeric spacing semantics: numbers index
-  a supplied `theme.space`, or Carbon's explicit token-backed spacing mapping
-  when that scale is absent. Box no longer injects the legacy base theme.
+- Numeric spacing indexes a supplied `theme.space`. Without a provider or with
+  an empty theme it uses new global-space tokens. A non-empty theme without a
+  scale uses styled-system's numeric fallback.
+- Numeric `gap`, `rowGap` and `columnGap` use new tokens without a non-empty
+  theme and legacy tokens with one, independently of consumer scales. CSS strings pass
+  through unchanged. Grid-gap compatibility utilities honour supplied scales.
+- Unthemed numeric defaults prefer global-space tokens and fall back to the
+  corresponding legacy spacing variables. Named token aliases still require
+  global-space token definitions, for example from TokensWrapper.
 - Consumer theme scales, palette overrides and breakpoint configuration remain
   supported. CarbonProvider is unchanged for components still using the theme.
 - Legacy color aliases retain their existing values through standalone defaults;
@@ -33,8 +39,8 @@ Each phase is a separately reviewable and releasable pull request.
   should use design tokens directly.
 - Token aliases (`none`, `3xs` through `4xl`) are additive and resolve to the
   corresponding global-space CSS variables.
-- Responsive arrays, responsive objects, custom scales, zero and negative
-  spacing remain supported where `styled-system` supported them.
+- Responsive arrays, responsive objects, custom scales and zero spacing remain
+  supported. Negative numeric spacing is ignored; CSS strings pass through.
 - Responsive arrays use the existing default breakpoints when none are supplied,
   preserve null slots, and ignore entries beyond the configured breakpoints.
   Responsive-object rules retain styled-system's ordering after props are merged.

@@ -129,7 +129,7 @@ ${({ $borderRadius = "borderRadius000" }) => {
       box-sizing: ${boxSizing};
     `}
 
-    ${({ display, gap, columnGap, rowGap }) =>
+    ${({ display, gap, columnGap, rowGap, theme }) =>
     (display === "flex" ||
       display === "inline-flex" ||
       display === "grid" ||
@@ -137,17 +137,17 @@ ${({ $borderRadius = "borderRadius000" }) => {
     css`
       ${gap !== undefined &&
       css`
-        gap: ${boxGap(gap)};
+        gap: ${boxGap(gap, Object.keys(theme).length > 0)};
       `}
 
       ${columnGap !== undefined &&
       css`
-        column-gap: ${boxGap(columnGap)};
+        column-gap: ${boxGap(columnGap, Object.keys(theme).length > 0)};
       `}
 
       ${rowGap !== undefined &&
       css`
-        row-gap: ${boxGap(rowGap)};
+        row-gap: ${boxGap(rowGap, Object.keys(theme).length > 0)};
       `}
     `};
 

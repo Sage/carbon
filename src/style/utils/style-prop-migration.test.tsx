@@ -10,7 +10,7 @@ import {
   color as legacyColor,
 } from "styled-system";
 import baseTheme from "../themes/base";
-import { defaultSpace } from "./style-prop-defaults";
+import { legacySpace as legacyTokenSpace } from "./style-prop-defaults";
 import { defaultColors, defaultPalette } from "./legacy-color-defaults";
 import { space, resolveSpacingValue } from "./spacing";
 import {
@@ -71,14 +71,14 @@ const rulesFor = (element: HTMLElement) => {
 };
 
 describe("style-prop migration compatibility", () => {
-  test("defaults reproduce the former base-theme spacing and color values", () => {
-    expect(defaultSpace).toEqual(baseTheme.space);
+  test("legacy defaults reproduce the former base-theme spacing and color values", () => {
+    expect(legacyTokenSpace).toEqual(baseTheme.space);
     expect(defaultColors).toEqual(baseTheme.colors);
     expect(Object.keys(defaultPalette)).toEqual(Object.keys(baseTheme.palette));
   });
 
   test.each([
-    { p: 0, mx: -2, flex: 1, flexGrow: 1, gridColumn: 2, top: 2 },
+    { p: 0, mx: 2, flex: 1, flexGrow: 1, gridColumn: 2, top: 2 },
     {
       p: [1, null, 2],
       minWidth: [100, null, 300],
@@ -96,7 +96,6 @@ describe("style-prop migration compatibility", () => {
     { width: 100, size: 50 },
     { width: 0.5, theme: { ...baseTheme, sizes: { "0.5": 0.5 } } },
     { gridGap: "2", gridRowGap: -2, gridColumnGap: 0 },
-    { top: 2, gridGap: 2, p: 2, m: -2, theme: { colors: { brand: "red" } } },
     {
       p: "density.compact",
       m: 0,
@@ -135,8 +134,12 @@ describe("style-prop migration compatibility", () => {
   });
 
   test("uses Carbon's spacing defaults without constructing a theme", () => {
-    expect(resolveSpacingValue(0)).toBe("var(--spacing000)");
-    expect(resolveSpacingValue(3)).toBe("var(--spacing300)");
+    expect(resolveSpacingValue(0)).toBe(
+      "var(--global-space-none, var(--spacing000))",
+    );
+    expect(resolveSpacingValue(3)).toBe(
+      "var(--global-space-layout-xs, var(--spacing300))",
+    );
     expect(resolveSpacingValue(50)).toBe("50px");
     expect(resolveSpacingValue("compact", { space: {} })).toBe("compact");
     expect(resolveSpacingValue(2, { space: [] })).toBe("2px");
@@ -156,10 +159,17 @@ describe("style-prop migration compatibility", () => {
       />,
     );
     const box = screen.getByTestId("box");
-    expect(box).toHaveStyleRule("padding", "var(--spacing000)");
-    expect(box).toHaveStyleRule("padding", "var(--spacing200)", {
-      media: "screen and (min-width: 40em)",
-    });
+    expect(box).toHaveStyleRule(
+      "padding",
+      "var(--global-space-none,var(--spacing000))",
+    );
+    expect(box).toHaveStyleRule(
+      "padding",
+      "var(--global-space-layout-2-xs,var(--spacing200))",
+      {
+        media: "screen and (min-width: 40em)",
+      },
+    );
     expect(box).toHaveStyleRule("min-width", "200px", {
       media: "screen and (min-width: 40em)",
     });
@@ -168,9 +178,17 @@ describe("style-prop migration compatibility", () => {
       "background-color",
       baseTheme.colors.destructive?.hover,
     );
-    expect(box).toHaveStyleRule("gap", "var(--spacing200)");
-    expect(box).toHaveStyleRule("top", "var(--spacing200)");
-    expect(grid({ gridGap: 2 })).toEqual({ "grid-gap": "var(--spacing200)" });
+    expect(box).toHaveStyleRule(
+      "gap",
+      "var(--global-space-layout-2-xs,var(--spacing200))",
+    );
+    expect(box).toHaveStyleRule(
+      "top",
+      "var(--global-space-layout-2-xs,var(--spacing200))",
+    );
+    expect(grid({ gridGap: 2 })).toEqual({
+      "grid-gap": "var(--global-space-layout-2-xs, var(--spacing200))",
+    });
   });
 
   test("Box uses styled-system's spacing fallback with a partial theme", () => {
@@ -181,7 +199,7 @@ describe("style-prop migration compatibility", () => {
     );
     expect(screen.getByTestId("box")).toHaveStyleRule("top", "8px");
     expect(screen.getByTestId("box")).toHaveStyleRule("padding", "8px");
-    expect(screen.getByTestId("box")).toHaveStyleRule("margin", "-8px");
+    expect(screen.getByTestId("box")).not.toHaveStyleRule("margin");
   });
 
   test.each(["sticky", "fixed"] as const)(

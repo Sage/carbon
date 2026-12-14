@@ -1,12 +1,25 @@
 import React from "react";
+import { ThemeProvider } from "styled-components";
+import baseTheme from "../../../style/themes/base";
 import { render, screen } from "@testing-library/react";
 import TileHeader, { TileHeaderProps } from ".";
 import { testStyledSystemPadding } from "../../../__spec_helper__/__internal__/test-utils";
 
 testStyledSystemPadding(
-  (props) => <TileHeader data-role="header" {...props} />,
+  (props) => (
+    <ThemeProvider theme={baseTheme}>
+      <TileHeader data-role="header" {...props} />
+    </ThemeProvider>
+  ),
   () => screen.getByTestId("header"),
 );
+test("uses new spacing tokens without a theme", () => {
+  render(<TileHeader p={2}>Test</TileHeader>);
+  expect(screen.getByText("Test")).toHaveStyleRule(
+    "padding",
+    "var(--global-space-layout-2-xs,var(--spacing200))",
+  );
+});
 
 test.each<[TileHeaderProps["variant"], string]>([
   ["default", "var(--colorsUtilityMajor100)"],

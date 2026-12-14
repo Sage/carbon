@@ -47,8 +47,8 @@ description: Carbon Box component props and usage examples.
 | justifyItems | ResponsiveValue<CSS.Property.JustifyItems> \| undefined | No |  |  |  |  |  |
 | justifySelf | ResponsiveValue<CSS.Property.JustifySelf> \| undefined | No |  |  |  |  |  |
 | left | ResponsiveValue<CSS.Property.Left<CSSLength>> \| undefined | No |  |  |  |  |  |
-| m | SpacingProperty | No |  |  |  |  |  |
-| margin | SpacingProperty | No |  |  |  |  |  |
+| m | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. |  |
+| margin | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. |  |
 | marginBottom | SpacingProperty | No |  |  |  |  |  |
 | marginLeft | SpacingProperty | No |  |  |  |  |  |
 | marginRight | SpacingProperty | No |  |  |  |  |  |
@@ -70,8 +70,8 @@ description: Carbon Box component props and usage examples.
 | overflowWrap | OverflowWrap \| undefined | No | break-word \| anywhere |  |  | String to set Box content break strategy. Note "anywhere" is not supported in Safari |  |
 | overflowX | ResponsiveValue<CSS.Property.OverflowX> \| undefined | No |  |  |  |  |  |
 | overflowY | ResponsiveValue<CSS.Property.OverflowY> \| undefined | No |  |  |  |  |  |
-| p | SpacingProperty | No |  |  |  |  |  |
-| padding | SpacingProperty | No |  |  |  |  |  |
+| p | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. |  |
+| padding | SpacingProperty | No |  |  |  | Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. |  |
 | paddingBottom | SpacingProperty | No |  |  |  |  |  |
 | paddingLeft | SpacingProperty | No |  |  |  |  |  |
 | paddingRight | SpacingProperty | No |  |  |  |  |  |
@@ -461,5 +461,29 @@ description: Carbon Box component props and usage examples.
     </Box>
   );
 }
+```
+
+
+### MDX Example 1
+
+**Args**
+
+```tsx
+## Examples
+
+### Spacing
+
+For numeric spacing without a theme or with an empty theme, Box uses global
+space tokens with the corresponding legacy `--spacing` variables as fallbacks.
+For example, `p={2}` uses
+`var(--global-space-layout-2-xs, var(--spacing200))`: the global token takes
+precedence when both are defined. Numeric gaps use the same fallback. A supplied
+theme space scale still takes precedence for margin and padding; a non-empty
+theme without a space scale uses the styled-system numeric fallback. Named token
+aliases require the global tokens to be defined.
+
+Margin and padding props accept spacing values as numbers or CSS strings. Negative
+numbers are silently ignored, including individual values in responsive arrays
+and objects. Use a CSS string for a negative margin, for example:
 ```
 

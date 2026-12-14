@@ -25,12 +25,19 @@ export const spacingTokenValues = {
 } as const;
 
 export type SpacingToken = keyof typeof spacingTokenValues;
+/**
+ * Negative numbers are ignored for margin and padding, including in responsive
+ * values. Negative CSS strings can be used for margins; browsers reject negative
+ * padding even when supplied as a string.
+ */
 export type SpacingValue = SpacingToken | string | number | symbol;
 export type ResponsiveSpacingValue = ResponsiveValue<SpacingValue>;
 type SpacingProperty = ResponsiveSpacingValue | undefined;
 
 export interface MarginProps {
+  /** Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. */
   m?: SpacingProperty;
+  /** Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; use a CSS string such as "-16px" for a negative margin. */
   margin?: SpacingProperty;
   mt?: SpacingProperty;
   marginTop?: SpacingProperty;
@@ -46,7 +53,9 @@ export interface MarginProps {
   marginY?: SpacingProperty;
 }
 export interface PaddingProps {
+  /** Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. */
   p?: SpacingProperty;
+  /** Without a theme, numeric values use global tokens with legacy spacing fallbacks. Negative numbers are ignored; browsers also reject negative padding strings. */
   padding?: SpacingProperty;
   pt?: SpacingProperty;
   paddingTop?: SpacingProperty;
@@ -101,20 +110,30 @@ export const resolveSpacingValue = (
   theme?: SpacingTheme,
 ): string | number => {
   if (typeof value === "symbol") return String(value);
-  const negative = typeof value === "number" && value < 0;
-  const lookup = negative ? Math.abs(value) : value;
   const space = getSpaceScale(theme);
-  const resolved = getScaleValue(lookup, space);
+  const resolved = getScaleValue(value, space);
   if (resolved !== undefined) {
-    if (!negative)
-      return typeof resolved === "number" ? `${resolved}px` : resolved;
-    return typeof resolved === "number" ? `${-resolved}px` : `-${resolved}`;
+    return typeof resolved === "number" ? `${resolved}px` : resolved;
   }
   if (typeof value === "string")
     return Object.prototype.hasOwnProperty.call(spacingTokenValues, value)
       ? spacingTokenValues[value as SpacingToken]
       : value;
   return `${value}px`;
+};
+
+const withoutNegativeNumbers = (value: ResponsiveSpacingValue) => {
+  const isNegative = (item: unknown) => typeof item === "number" && item < 0;
+  if (Array.isArray(value))
+    return value.map((item) => (isNegative(item) ? null : item));
+  if (value !== null && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        isNegative(item) ? undefined : item,
+      ]),
+    );
+  return isNegative(value) ? null : value;
 };
 
 const create = <T extends object & PropsWithTheme>(
@@ -130,25 +149,15 @@ const create = <T extends object & PropsWithTheme>(
         (supported && !supported.includes(prop))
       )
         return result;
-      const value = raw as ResponsiveSpacingValue;
+      const value = withoutNegativeNumbers(raw as ResponsiveSpacingValue);
       hasResponsiveObject ||= isResponsiveObject(value);
       const outputs = properties[prop];
       (Array.isArray(outputs) ? outputs : [outputs]).forEach((property) => {
         mergeStyleObjects(
           result,
-          responsiveStyle(property, value, props.theme, (item) => {
-            // Negative scale indexing is a margin transform, not a padding transform.
-            if (
-              property.startsWith("padding") &&
-              typeof item === "number" &&
-              item < 0
-            ) {
-              const resolved =
-                getScaleValue(item, getSpaceScale(props.theme)) ?? item;
-              return typeof resolved === "number" ? `${resolved}px` : resolved;
-            }
-            return resolveSpacingValue(item, props.theme);
-          }),
+          responsiveStyle(property, value, props.theme, (item) =>
+            resolveSpacingValue(item, props.theme),
+          ),
         );
       });
       return result;

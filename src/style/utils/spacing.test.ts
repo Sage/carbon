@@ -12,11 +12,12 @@ const cssCase = (property: string) =>
   property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 describe("local spacing compatibility", () => {
-  it("retains legacy theme-space, zero, negative and fallback numeric behaviour", () => {
+  it("retains legacy theme-space, zero and fallback numeric behaviour", () => {
     expect(resolveSpacingValue(0, baseTheme)).toBe("var(--spacing000)");
     expect(resolveSpacingValue(8, baseTheme)).toBe("var(--spacing800)");
-    expect(resolveSpacingValue(-2, baseTheme)).toBe("-var(--spacing200)");
-    expect(resolveSpacingValue(2)).toBe("var(--spacing200)");
+    expect(resolveSpacingValue(2)).toBe(
+      "var(--global-space-layout-2-xs, var(--spacing200))",
+    );
   });
 
   it("adds token aliases without changing CSS string values", () => {
@@ -30,12 +31,11 @@ describe("local spacing compatibility", () => {
     expect(resolveSpacingValue("compact", theme)).toBe("6px");
     expect(resolveSpacingValue("m", theme)).toBe("10px");
     expect(resolveSpacingValue(2, theme)).toBe("8px");
-    expect(resolveSpacingValue(-2, theme)).toBe("-8px");
     expect(resolveSpacingValue(50, theme)).toBe("50px");
   });
 
-  it("matches styled-system for legacy scalar spacing values", () => {
-    const props = { p: 2, mx: -1, theme: baseTheme };
+  it("matches styled-system for non-negative legacy scalar spacing values", () => {
+    const props = { p: 2, mx: 1, theme: baseTheme };
     expect(space(props)).toEqual(
       Object.fromEntries(
         Object.entries(styledSystemSpace(props)).map(([property, value]) => [
@@ -46,14 +46,42 @@ describe("local spacing compatibility", () => {
     );
   });
 
+  it("ignores negative numbers across spacing props and custom scales", () => {
+    expect(space({ m: -2, p: -2, theme: { space: { "-2": "10px" } } })).toEqual(
+      {},
+    );
+    expect(margin({ mx: -2, marginY: -1 })).toEqual({});
+    expect(padding({ px: -2, paddingY: -1 })).toEqual({});
+    expect(space({ m: "-16px", p: "-16px" })).toEqual({
+      margin: "-16px",
+      padding: "-16px",
+    });
+  });
+
+  it("skips negative responsive entries without changing other entries", () => {
+    expect(space({ m: [1, -2, "-16px"], px: { _: -1, 0: 2, 1: -3 } })).toEqual({
+      margin: "var(--global-space-layout-3-xs, var(--spacing100))",
+      "@media screen and (min-width: 40em)": {
+        "padding-left": "var(--global-space-layout-2-xs, var(--spacing200))",
+        "padding-right": "var(--global-space-layout-2-xs, var(--spacing200))",
+      },
+      "@media screen and (min-width: 52em)": { margin: "-16px" },
+    });
+    expect(space({ m: "4px", margin: -2 })).toEqual({ margin: "4px" });
+  });
+
   it("returns plain rules for shorthands and responsive values", () => {
     expect(space({ p: [1, null, 2], mx: "s" })).toEqual({
-      padding: "var(--spacing100)",
-      "@media screen and (min-width: 52em)": { padding: "var(--spacing200)" },
+      padding: "var(--global-space-layout-3-xs, var(--spacing100))",
+      "@media screen and (min-width: 52em)": {
+        padding: "var(--global-space-layout-2-xs, var(--spacing200))",
+      },
       "margin-left": spacingTokenValues.s,
       "margin-right": spacingTokenValues.s,
     });
-    expect(margin({ m: 1, p: 2 })).toEqual({ margin: "var(--spacing100)" });
+    expect(margin({ m: 1, p: 2 })).toEqual({
+      margin: "var(--global-space-layout-3-xs, var(--spacing100))",
+    });
   });
 
   it("uses named breakpoint and media-query responsive objects", () => {
@@ -99,17 +127,22 @@ describe("local spacing compatibility", () => {
   it("covers scalar, responsive and filtered-generator fallbacks", () => {
     const symbol = Symbol("space");
     expect(resolveSpacingValue(symbol)).toBe("Symbol(space)");
-    expect(resolveSpacingValue(-1, { space: [0, 4] })).toBe("-4px");
     expect(resolveSpacingValue("unknown", { space: { known: "4px" } })).toBe(
       "unknown",
     );
     expect(space({ p: null, m: [null, 1, 2, 3, 4] })).toEqual({
-      "@media screen and (min-width: 40em)": { margin: "var(--spacing100)" },
-      "@media screen and (min-width: 52em)": { margin: "var(--spacing200)" },
-      "@media screen and (min-width: 64em)": { margin: "var(--spacing300)" },
+      "@media screen and (min-width: 40em)": {
+        margin: "var(--global-space-layout-3-xs, var(--spacing100))",
+      },
+      "@media screen and (min-width: 52em)": {
+        margin: "var(--global-space-layout-2-xs, var(--spacing200))",
+      },
+      "@media screen and (min-width: 64em)": {
+        margin: "var(--global-space-layout-xs, var(--spacing300))",
+      },
     });
     expect(space({ p: { unknown: 1, skipped: undefined } })).toEqual({
-      padding: "var(--spacing100)",
+      padding: "var(--global-space-layout-3-xs, var(--spacing100))",
     });
     expect(
       space({
@@ -136,17 +169,11 @@ describe("local spacing compatibility", () => {
         margin: "8px",
       },
     });
-    expect(padding({ p: 1, m: 2 })).toEqual({ padding: "var(--spacing100)" });
-    expect(margin({ m: 1, p: 2 })).toEqual({ margin: "var(--spacing100)" });
-  });
-
-  it("keeps negative padding values as explicit pixel declarations", () => {
-    expect(space({ p: -1 })).toEqual({ padding: "-1px" });
-    expect(space({ p: -1, theme: { space: { "-1": 4 } } })).toEqual({
-      padding: "4px",
+    expect(padding({ p: 1, m: 2 })).toEqual({
+      padding: "var(--global-space-layout-3-xs, var(--spacing100))",
     });
-    expect(space({ p: -1, theme: { space: { "-1": "4px" } } })).toEqual({
-      padding: "4px",
+    expect(margin({ m: 1, p: 2 })).toEqual({
+      margin: "var(--global-space-layout-3-xs, var(--spacing100))",
     });
   });
 });
