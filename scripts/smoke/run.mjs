@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
+const publishDir = path.join(repo, "dist/package");
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "carbon-smoke-"));
 function runNpm(args, cwd = directory) {
   const npmCli = process.env.npm_execpath;
@@ -26,14 +27,14 @@ function runNode(args) {
 
 try {
   assert.ok(
-    fs.existsSync(path.join(repo, "lib/package.json")),
+    fs.existsSync(path.join(publishDir, "package.json")),
     "Build Carbon first: npm run build && npm run test:smoke",
   );
 
   const [packed] = JSON.parse(
     runNpm(
       ["pack", "--ignore-scripts", "--json", "--pack-destination", directory],
-      repo,
+      publishDir,
     ),
   );
   const lock = JSON.parse(
@@ -95,11 +96,11 @@ const root = fileURLToPath(new URL("./node_modules/carbon-react/", import.meta.u
 let checked = 0;
 function check(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === "__internal__" || entry.name === "internal") continue;
+    if (/^_*internal_*$/.test(entry.name)) continue;
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       check(file);
-    } else if ([".js", ".css", ".svg", ".woff", ".woff2", ".ttf"].some((suffix) => entry.name.endsWith(suffix))) {
+    } else if ([".js", ".css", ".json", ".svg", ".woff", ".woff2", ".ttf"].some((suffix) => entry.name.endsWith(suffix))) {
       const specifier = "carbon-react/" + path.relative(root, file).replaceAll(path.sep, "/");
       assert.equal(import.meta.resolve(specifier), pathToFileURL(file).href, specifier);
       checked++;

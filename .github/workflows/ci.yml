@@ -28,6 +28,9 @@ jobs:
       - name: Test declaration import rewriting
         run: npm run test:types
 
+      - name: Test generated package exports
+        run: npm run test:package
+
   test:
     name: Test with Node ${{ matrix.node }} (${{ matrix.shard }}, 4)
     runs-on: ubuntu-latest

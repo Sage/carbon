@@ -1,53 +1,11 @@
 {
   "name": "carbon-react",
+  "private": true,
   "version": "164.7.3",
   "description": "A library of reusable React components for easily building user interfaces.",
   "files": [
     "lib"
   ],
-  "exports": {
-    "./package.json": "./package.json",
-    "./lib": "./lib/index.js",
-    "./lib/index": "./lib/index.js",
-    "./lib/locales/*.js": "./lib/locales/*.js",
-    "./lib/locales/*.json": "./lib/locales/*.json",
-    "./lib/locales/*": "./lib/locales/*.js",
-    "./lib/style/global-style": "./lib/style/global-style.js",
-    "./lib/style/utils/*.js": "./lib/style/utils/*.js",
-    "./lib/style/utils/*": "./lib/style/utils/*.js",
-    "./lib/style/themes/apply-base-theme": "./lib/style/themes/apply-base-theme.js",
-    "./lib/__spec_helper__/*.js": "./lib/__spec_helper__/*.js",
-    "./lib/__spec_helper__/*": "./lib/__spec_helper__/*.js",
-    "./lib/components/draggable/use-draggable-item-context": "./lib/components/draggable/use-draggable-item-context.js",
-    "./lib/components/flat-table/flat-table-header/flat-table-header-utils": "./lib/components/flat-table/flat-table-header/flat-table-header-utils.js",
-    "./lib/components/icon/icon-config": "./lib/components/icon/icon-config.js",
-    "./lib/components/icon/icon-unicodes": "./lib/components/icon/icon-unicodes.js",
-    "./lib/components/portal/portal": "./lib/components/portal/portal.js",
-    "./lib/components/select/setup-select-mocks": "./lib/components/select/setup-select-mocks.js",
-    "./lib/components/textbox/utils": "./lib/components/textbox/utils.js",
-    "./lib/hooks/use-multi-input/use-multi-input": "./lib/hooks/use-multi-input/use-multi-input.js",
-    "./lib/hooks/useCharacterCount/useCharacterCount": "./lib/hooks/useCharacterCount/useCharacterCount.js",
-    "./lib/hooks/useMediaQuery/useMediaQuery": "./lib/hooks/useMediaQuery/useMediaQuery.js",
-    "./lib/*.js": "./lib/*.js",
-    "./lib/*.css": "./lib/*.css",
-    "./lib/*.json": "./lib/*.json",
-    "./lib/*.svg": "./lib/*.svg",
-    "./lib/*.woff": "./lib/*.woff",
-    "./lib/*.woff2": "./lib/*.woff2",
-    "./lib/*.ttf": "./lib/*.ttf",
-    "./lib/*.component": "./lib/*.component.js",
-    "./lib/*.style": "./lib/*.style.js",
-    "./lib/*.context": "./lib/*.context.js",
-    "./lib/*.config": "./lib/*.config.js",
-    "./lib/*.utils": "./lib/*.utils.js",
-    "./lib/*.plugin": "./lib/*.plugin.js",
-    "./lib/*.node": "./lib/*.node.js",
-    "./lib/*.util": "./lib/*.util.js",
-    "./lib/*.hoc": "./lib/*.hoc.js",
-    "./lib/*.class": "./lib/*.class.js",
-    "./lib/*/index": "./lib/*/index.js",
-    "./lib/*": "./lib/*/index.js"
-  },
   "engines": {
     "node": "^24.15.0 || ^26.0.0",
     "npm": ">=11.21.3"
@@ -63,7 +21,7 @@
     "build-storybook": "npm run generate-tokens && dotenvx run -- storybook build -c .storybook",
     "build-storybook:prod": "npm run generate-tokens && dotenvx run -f .env.production -- storybook build -c .storybook",
     "start:static": "npx http-server -p 9001 ./storybook-static",
-    "clean-lib": "rimraf ./lib && rimraf ./esm",
+    "clean-lib": "rimraf ./lib ./esm ./dist/package",
     "check-release-age": "node ./scripts/check-release-age/check-release-age.mjs",
     "commit": "node ./scripts/commit/commit.mjs",
     "generate-metadata": "node ./scripts/generate_metadata/index.mjs",
@@ -78,7 +36,7 @@
     "clear-playwright-coverage-json": "rimraf ./playwright/coverage/*.json",
     "test:ct:coverage": "npm run generate-tokens && npm run clear-playwright-cache && npm run clear-playwright-coverage-json && rimraf ./playwright/coverage && NODE_OPTIONS=--import=./playwright/support/styled-components-loader.mjs playwright test -c playwright-ct.config.mts",
     "pw:coverage:report": "nyc report --reporter=html --report-dir=./playwright/coverage --temp-dir=./playwright/coverage",
-    "build": "npm run clean-lib && npm run generate-tokens && npm run type-check && npm run build:compile && npm run build:types && npm run build:generate-package-json-files && npm run build:move-svg",
+    "build": "npm run clean-lib && npm run generate-tokens && npm run type-check && npm run build:compile && npm run build:types && npm run build:generate-package-json-files && npm run build:move-svg && npm run build:package",
     "build:compile": "NODE_ENV=production rollup -c \"./rollup.config.mjs\"",
     "build:compile:dev": "NODE_ENV=development npm run build:compile",
     "build:generate-package-json-files": "node ./scripts/generate_package_json_files/index.mjs",
@@ -88,7 +46,9 @@
     "test:skills": "node --test ./scripts/skills/*.test.mjs",
     "test:types": "node --test ./scripts/types/*.test.mjs",
     "test:smoke": "node ./scripts/smoke/run.mjs",
-    "generate-tokens": "node ./scripts/generate_tokens/generate_tokens.mjs --include-dark"
+    "generate-tokens": "node ./scripts/generate_tokens/generate_tokens.mjs --include-dark",
+    "build:package": "node ./scripts/package/stage.mjs",
+    "test:package": "node --test ./scripts/package/*.test.mjs"
   },
   "repository": {
     "type": "git",
@@ -273,17 +233,23 @@
       "@semantic-release/commit-analyzer",
       "@semantic-release/release-notes-generator",
       "@semantic-release/changelog",
-      "@semantic-release/npm",
       [
-        "@semantic-release/git",
+        "@semantic-release/npm",
         {
-          "message": "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}"
+          "pkgRoot": "dist/package"
         }
       ],
       [
         "@semantic-release/exec",
         {
-          "successCmd": "echo \"SEMVER_VERSION=${nextRelease.version}\" >> $GITHUB_ENV"
+          "successCmd": "echo \"SEMVER_VERSION=${nextRelease.version}\" >> $GITHUB_ENV",
+          "prepareCmd": "npm version ${nextRelease.version} --no-git-tag-version --ignore-scripts --allow-same-version"
+        }
+      ],
+      [
+        "@semantic-release/git",
+        {
+          "message": "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}"
         }
       ],
       "@semantic-release/github"
