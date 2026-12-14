@@ -278,22 +278,22 @@ const BaseMenu = forwardRef<
           iconType="squares_nine"
           id="responsive-vertical-menu-launcher"
           onClick={handleButtonClick}
-          ref={buttonRef}
           {...tagComponent("responsive-vertical-menu-launcher", {
             "data-role": "responsive-vertical-menu-launcher",
             ...launcherButtonDataProps,
           })}
           {...buttonAriaProps()}
+          ref={buttonRef}
         />
         {responsiveMode && (
           <Modal open={active}>
             <FocusTrap wrapperRef={wrapperRef} isOpen={active}>
               <ModalContainer
-                ref={wrapperRef}
                 width={responsiveWidth}
                 tabIndex={-1}
                 id="responsive-vertical-menu-dialog"
                 {...modalAriaProps()}
+                ref={wrapperRef}
               >
                 <StyledCloseButtonWrapper>
                   <StyledCloseButton
@@ -363,7 +363,7 @@ export const ResponsiveVerticalMenu = forwardRef<
   return (
     <DepthProvider>
       <ResponsiveVerticalMenuProvider width={width} height={height}>
-        <BaseMenu ref={ref} width={width} height={height} {...props}>
+        <BaseMenu width={width} height={height} {...props} ref={ref}>
           {children}
         </BaseMenu>
       </ResponsiveVerticalMenuProvider>

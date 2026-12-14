@@ -191,11 +191,11 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
         <IconButton
           aria-label={locale.toast.ariaLabels.close()}
           onClick={onDismiss}
-          ref={closeIconRef}
           {...tagComponent("close", {
             "data-element": "close",
             ...closeButtonDataProps,
           })}
+          ref={closeIconRef}
         >
           <Icon type="close" />
         </IconButton>
@@ -238,11 +238,11 @@ const ToastRoot = forwardRef<HTMLDivElement, ToastProps>(
             variant={toastVariant}
             id={id}
             maxWidth={maxWidth}
-            ref={toastContentNodeRef}
             {...(!disableAutoFocus && {
               tabIndex,
               onBlur: () => setTabIndex(undefined),
             })}
+            ref={toastContentNodeRef}
           >
             {!isNotice && (
               <TypeIcon

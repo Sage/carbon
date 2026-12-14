@@ -424,7 +424,7 @@ description: Carbon PopoverContainer component props and usage examples.
         onClose={() => setIsPopOverOpen(false)}
         size="small"
         renderOpenComponent={({ ref, ...props }) => (
-          <Button variantType="primary" ref={ref} {...props}>
+          <Button variantType="primary" {...props} ref={ref}>
             <Icon type="settings" />
             Popover
           </Button>

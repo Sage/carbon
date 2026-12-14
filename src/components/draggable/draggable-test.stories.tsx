@@ -110,9 +110,9 @@ const DifferentContainerItem = ({
           ariaAttributes,
         }) => (
           <Button
-            ref={ref as React.Ref<HTMLButtonElement>}
             data-element={dataElement}
             {...ariaAttributes}
+            ref={ref as React.Ref<HTMLButtonElement>}
             variantType="subtle"
             size="small"
           >

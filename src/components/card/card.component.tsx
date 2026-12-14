@@ -109,7 +109,6 @@ const Card = ({
 
   return (
     <StyledCard
-      ref={surfaceRef}
       $cardWidth={width}
       $interactive={interactive || draggable}
       $spacing={spacing}
@@ -123,6 +122,7 @@ const Card = ({
         "data-element": dataElement,
         "data-role": dataRole,
       })}
+      ref={surfaceRef}
     >
       <CardProvider value={{ roundness, spacing }}>
         {header}

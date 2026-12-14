@@ -55,7 +55,6 @@ export const MentionsTypeaheadMenuItem = ({
       key={option.id}
       tabIndex={-1}
       className={className}
-      ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
       id={`typeahead-item-${index}`}
@@ -65,6 +64,7 @@ export const MentionsTypeaheadMenuItem = ({
       aria-label={option.name}
       $size={size}
       {...rest}
+      ref={option.setRefElement}
     >
       <Portrait
         initials={option.initials}

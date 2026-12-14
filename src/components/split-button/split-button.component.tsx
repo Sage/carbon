@@ -206,8 +206,8 @@ export const SplitButton = forwardRef<SplitButtonHandle, SplitButtonProps>(
         data-element={dataElement}
         data-role={dataRole}
         $variantType={actualVariant}
-        ref={setButtonElement}
         {...filterStyledSystemMarginProps(rest)}
+        ref={setButtonElement}
       >
         {isInTable && showAdditionalButtons && (
           <StyledBackdrop
@@ -217,7 +217,6 @@ export const SplitButton = forwardRef<SplitButtonHandle, SplitButtonProps>(
         )}
         <Button
           data-element="main-button"
-          ref={mainButtonRef}
           size={size}
           iconType={iconType}
           disabled={disabled}
@@ -226,6 +225,7 @@ export const SplitButton = forwardRef<SplitButtonHandle, SplitButtonProps>(
           onClick={handleMainClick}
           isWhite={shouldRenderIsWhiteVariant}
           {...filterOutStyledSystemSpacingProps(rest)}
+          ref={mainButtonRef}
         >
           {text}
         </Button>

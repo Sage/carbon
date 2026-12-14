@@ -11,7 +11,7 @@ test("renders without errors when window is not available", () => {
         onClose={jest.fn()}
         focusSelectedOnOpen
         popoverControl={(ref, props) => (
-          <button ref={ref} {...props}>
+          <button {...props} ref={ref}>
             Open menu
           </button>
         )}

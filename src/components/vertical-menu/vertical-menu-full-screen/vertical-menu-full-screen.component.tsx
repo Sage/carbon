@@ -78,12 +78,12 @@ export const VerticalMenuFullScreen = ({
     <Portal>
       <FocusTrap isOpen={isOpen} wrapperRef={menuWrapperRef}>
         <StyledVerticalMenuFullScreen
-          ref={menuWrapperRef}
           isOpen={isOpen}
           prefersReducedMotion={reduceMotion}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           {...tagComponent("vertical-menu-full-screen", rest)}
+          ref={menuWrapperRef}
         >
           <StyledVerticalMenuCloseBar>
             <StyledCloseButton

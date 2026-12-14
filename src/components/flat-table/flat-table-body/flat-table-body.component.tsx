@@ -11,7 +11,7 @@ export const FlatTableBody = React.forwardRef<
   FlatTableBodyProps
 >(({ children, ...rest }: FlatTableBodyProps, ref) => {
   return (
-    <tbody ref={ref} data-component="flat-table-body" {...rest}>
+    <tbody data-component="flat-table-body" {...rest} ref={ref}>
       {children}
     </tbody>
   );

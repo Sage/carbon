@@ -241,13 +241,13 @@ export const TabList = forwardRef<TabsHandle, TabListProps>(
             onKeyDown={handleKeyDown}
             onScroll={updateUI}
             $orientation={orientation}
-            ref={tabListRef}
             role="tablist"
             aria-orientation={
               orientation === "vertical" ? "vertical" : "horizontal"
             }
             tabIndex={-1}
             {...tagComponent("tab-list", rest)}
+            ref={tabListRef}
           >
             {children}
           </StyledTabList>

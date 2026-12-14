@@ -7,6 +7,7 @@ We love contributions, so thanks for choosing to get involved with the Carbon pr
 - [Setting up dev environment](#setting-up-dev-environment)
 - [Codebase Overview](#codebase-overview)
 - [Testing](#testing)
+- [JSX refs and prop spreads](#jsx-refs-and-prop-spreads)
 - [Keeping skills up to date](#keeping-skills-up-to-date)
 - [Semantic Versioning](#semantic-versioning)
 - [Git commit messages](#git-commit-messages)
@@ -24,6 +25,32 @@ More details can be found in our [Codebase Overview](contributing/codebase-overv
 ## Testing
 
 More details about how we test can be found in our [Testing Guide](contributing/testing-guide.md).
+
+## JSX refs and prop spreads
+
+Place an explicit `ref` after every spread attribute on the same JSX element.
+A later spread can overwrite a forwarded or composed ref and break focus,
+registration or cleanup. Ordinary attributes may still follow the ref.
+
+```tsx
+// Invalid: props could overwrite the intended ref.
+<Input ref={combinedRef} {...props} />
+
+// Valid: the explicit ref takes precedence over every spread.
+<Input {...props} ref={combinedRef} disabled />
+```
+
+ESLint enforces this with `no-restricted-syntax` for native elements and custom
+components, including multiple spreads. Each nested element is checked separately.
+The restriction reports the later spread and does not provide an automatic fix:
+review evaluation order and which ref should win when moving attributes. Preserve
+existing prop precedence and compose consumer/internal refs where required.
+
+Run its configuration regression tests with:
+
+```shell
+npm test -- --runInBand --coverage=false --runTestsByPath scripts/eslint/ref-after-spreads.test.js
+```
 
 ## Keeping skills up to date
 

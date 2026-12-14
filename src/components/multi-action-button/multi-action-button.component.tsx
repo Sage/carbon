@@ -176,13 +176,13 @@ export const MultiActionButton = forwardRef<
 
     return (
       <StyledMultiActionButton
-        ref={attachButton}
         data-component="multi-action-button"
         data-element={dataElement}
         data-role={dataRole}
         displayed={showAdditionalButtons}
         width={fullWidth ? "100%" : width}
         {...filterStyledSystemMarginProps(rest)}
+        ref={attachButton}
       >
         {isInTable && showAdditionalButtons && (
           <StyledBackdrop data-role="popup-backdrop" />
@@ -217,7 +217,6 @@ export const MultiActionButton = forwardRef<
                       {...props}
                       className={showAdditionalButtons ? "active" : ""}
                       data-element="toggle-button"
-                      ref={combinedRef}
                       iconPosition="after"
                       disabled={disabled}
                       variantType={buttonType}
@@ -228,6 +227,7 @@ export const MultiActionButton = forwardRef<
                       isWhite={isWhite}
                       fullWidth={fullWidth || !!width}
                       {...filterOutStyledSystemSpacingProps(rest)}
+                      ref={combinedRef}
                     >
                       {text}
                       <Icon type="dropdown" color="inherit" bg="transparent" />

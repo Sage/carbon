@@ -690,7 +690,6 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
           </StyledAccessibilityLabelContainer>
 
           <SelectTextbox
-            ref={assignInput}
             accessibilityLabelId={accessibilityLabelId}
             activeDescendantId={activeDescendantId}
             aria-controls={selectListId}
@@ -701,6 +700,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
             value={getTextboxProps().formattedValue}
             selectType="multi"
             {...getTextboxProps()}
+            ref={assignInput}
           />
         </div>
         {selectList}

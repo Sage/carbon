@@ -121,11 +121,11 @@ export const AdaptiveSidebar = ({
         restoreFocusOnClose={restoreFocusOnClose}
         open={open}
         p={0}
-        ref={adaptiveSidebarRef}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         $variant={computedVariant()}
         {...tagComponent("adaptive-sidebar", { ...props })}
+        ref={adaptiveSidebarRef}
       >
         {children}
       </StyledSidebar>
@@ -139,12 +139,12 @@ export const AdaptiveSidebar = ({
       $hidden={hidden}
       $variant={computedVariant()}
       $hasBorder={hasBorder}
-      ref={adaptiveSidebarRef}
       role="region"
       tabIndex={-1}
       {...filterStyledSystemMarginProps(props)}
       {...filterStyledSystemPaddingProps(props)}
       {...tagComponent("adaptive-sidebar", { ...props })}
+      ref={adaptiveSidebarRef}
     >
       {children}
     </StyledAdaptiveSidebar>

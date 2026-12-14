@@ -157,7 +157,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {leftChildren}
           {prefix && selectType !== "multi" && prefixElement}
           <input
-            ref={combinedRef}
             data-element="input"
             data-role="input"
             disabled={disabled}
@@ -170,6 +169,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             name={name}
             data-has-autofocus={autoFocus ? true : undefined}
             {...rest}
+            ref={combinedRef}
           />
           {inputIcon}
           {children}

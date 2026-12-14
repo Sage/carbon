@@ -751,11 +751,11 @@ const SelectList = React.forwardRef(
           animationFrame
         >
           <StyledSelectListContainer
-            ref={listWrapperRef}
             data-element="select-list-wrapper"
             data-role="select-list-wrapper"
             isLoading={isLoading}
             {...listProps}
+            ref={listWrapperRef}
           >
             <StyledScrollableContainer
               ref={listContainerRef}
