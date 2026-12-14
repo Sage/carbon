@@ -512,6 +512,12 @@ test("keeps the drop zone and renders named current and previous lists", () => {
   ).toBeVisible();
   expect(screen.getAllByRole("listitem")).toHaveLength(3);
 });
+test("shows a zero file count in multiple mode when there are no current files", () => {
+  render(<FileInput onChange={() => {}} multiple />);
+
+  expect(screen.getByText("Current files (0)")).toBeVisible();
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
 
 test("shows an error summary when any of multiple current files fails", () => {
   const { rerender } = render(
