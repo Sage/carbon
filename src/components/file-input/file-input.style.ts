@@ -14,6 +14,9 @@ export const StyledFileInput = styled.div.attrs(applyBaseTheme)`
   display: flex;
   flex-direction: column;
   min-height: 0;
+  [data-component="inline-inputs"] & {
+    --fieldSpacing: 0px;
+  }
   margin-bottom: var(--fieldSpacing);
   ${margin}
 `;
