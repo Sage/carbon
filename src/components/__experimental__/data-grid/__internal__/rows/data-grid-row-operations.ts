@@ -1,5 +1,6 @@
 import {
   DataGridCellCommitParams,
+  DataGridColumn,
   DataGridRowChange,
   DataGridRowId,
   DataGridRowInsertion,
@@ -12,7 +13,9 @@ export interface DataGridRowsChangeResult<T extends object> {
 
 type GetRowId<T> = (row: T) => DataGridRowId;
 
-const getCellChangeType = (cellType?: string) => {
+const getCellChangeType = (
+  cellType?: DataGridColumn<Record<string, string>>["type"],
+) => {
   if (cellType === "dropdown") return "dropdown-select";
   if (cellType === "checkbox") return "checkbox-toggle";
   return "cell-edit";
