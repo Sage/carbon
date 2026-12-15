@@ -16,9 +16,81 @@ import {
   ZebraStripedTableComponent,
   TableMenuFocusComponent,
   SubtleStickyBorderTable,
+  SpanningStickyBorderTable,
 } from "./components.test-pw";
 
 for (const variant of ["subtle-white", "subtle-grey"] as const) {
+  test(`keeps ${variant} header edges sticky after row spans end`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SpanningStickyBorderTable variant={variant} />);
+    const middle = page.locator("th", { hasText: "Middle two" });
+    const first = page.locator("th", { hasText: "First after span" });
+    const last = page.locator("th", { hasText: "Last after span" });
+    await expect(middle).not.toHaveAttribute("data-table-header-edge-start");
+    await expect(middle).not.toHaveAttribute("data-table-header-edge-end");
+    await expect(first).toHaveCSS("border-left-width", "1px");
+    await expect(last).toHaveCSS("border-right-width", "1px");
+    await expect(middle).toHaveCSS("position", "relative");
+    await expect(first).toHaveCSS("position", "sticky");
+    await expect(last).toHaveCSS("position", "sticky");
+    const scroller = page.locator('[data-element="table-scroll-container"]');
+    const firstBody = page.getByRole("cell", { name: "First body" });
+    const lastBody = page.getByRole("cell", { name: "Last body" });
+    for (const fraction of [0, 0.5, 1]) {
+      await scroller.evaluate((el, amount) => {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) * amount;
+      }, fraction);
+      const [firstBox, lastBox, firstBodyBox, lastBodyBox] = await Promise.all(
+        [first, last, firstBody, lastBody].map((cell) => cell.boundingBox()),
+      );
+      expect(firstBox).not.toBeNull();
+      expect(lastBox).not.toBeNull();
+      expect(firstBodyBox).not.toBeNull();
+      expect(lastBodyBox).not.toBeNull();
+      expect(firstBox?.x).toBeCloseTo(firstBodyBox?.x ?? NaN, 0);
+      expect((lastBox?.x ?? NaN) + (lastBox?.width ?? NaN)).toBeCloseTo(
+        (lastBodyBox?.x ?? NaN) + (lastBodyBox?.width ?? NaN),
+        0,
+      );
+    }
+    expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+}
+
+test("rounds the focus outline of the first sortable header", async ({
+  mount,
+  page,
+}) => {
+  await mount(<SortableTableComponent variant="subtle-grey" />);
+  const button = page.getByRole("button", { name: "Product" });
+  await button.focus();
+  await expect(button).toHaveCSS("border-top-left-radius", "8px");
+  await expect(button.locator("../..")).toHaveCSS("z-index", "3");
+});
+
+for (const variant of ["subtle-white", "subtle-grey"] as const) {
+  test(`keeps ${variant} sticky headers above focused headers and the border`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SubtleStickyBorderTable variant={variant} />);
+    const first = page.getByRole("button", { name: "First header" });
+    const middle = page.getByRole("button", { name: "Middle header" });
+    const last = page.getByRole("button", { name: "Last header" });
+    for (const button of [first, last]) {
+      await button.focus();
+      await expect(button.locator("../..")).toHaveCSS("position", "sticky");
+      await expect(button.locator("../..")).toHaveCSS("z-index", "4");
+      await expect(button.locator("../..")).toHaveCSS("box-shadow", /inset/);
+    }
+    await middle.focus();
+    await expect(middle.locator("../..")).toHaveCSS("z-index", "3");
+    await expect(first.locator("../..")).toHaveCSS("z-index", "4");
+    await expect(last.locator("../..")).toHaveCSS("z-index", "4");
+  });
+
   test(`keeps ${variant} header borders aligned with sticky columns while scrolling`, async ({
     mount,
     page,

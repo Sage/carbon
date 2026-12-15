@@ -28,9 +28,15 @@ export const SubtleStickyBorderTable = ({
   <Table variant={variant} maxWidth="400px" stickyColumn="both">
     <TableHead>
       <TableRow id="border-header-row">
-        <TableHeader width="150px">First header</TableHeader>
-        <TableHeader width="400px">Middle header</TableHeader>
-        <TableHeader width="150px">Last header</TableHeader>
+        <TableHeader width="150px" sortType="unsorted" onSort={() => {}}>
+          First header
+        </TableHeader>
+        <TableHeader width="400px" sortType="unsorted" onSort={() => {}}>
+          Middle header
+        </TableHeader>
+        <TableHeader width="150px" sortType="unsorted" onSort={() => {}}>
+          Last header
+        </TableHeader>
       </TableRow>
     </TableHead>
     <TableBody>
@@ -38,6 +44,41 @@ export const SubtleStickyBorderTable = ({
         <TableCell>First cell</TableCell>
         <TableCell>Middle cell</TableCell>
         <TableCell>Last cell</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+);
+
+export const SpanningStickyBorderTable = ({
+  variant = "subtle-grey",
+}: {
+  variant?: "subtle-white" | "subtle-grey";
+}) => (
+  <Table variant={variant} stickyColumn="both" maxWidth="400px">
+    <TableHead>
+      <TableRow id="spanning-row-one">
+        <TableHeader rowSpan={2} width="150px">
+          First spanning
+        </TableHeader>
+        <TableHeader width="400px">Middle one</TableHeader>
+        <TableHeader rowSpan={2} width="150px">
+          Last spanning
+        </TableHeader>
+      </TableRow>
+      <TableRow id="spanning-row-two">
+        <TableHeader>Middle two</TableHeader>
+      </TableRow>
+      <TableRow id="spanning-row-three">
+        <TableHeader>First after span</TableHeader>
+        <TableHeader>Middle three</TableHeader>
+        <TableHeader>Last after span</TableHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow id="spanning-body">
+        <TableCell>First body</TableCell>
+        <TableCell>Middle body</TableCell>
+        <TableCell>Last body</TableCell>
       </TableRow>
     </TableBody>
   </Table>
@@ -734,7 +775,11 @@ export const ExpandableTableWithTallControlComponent = () => (
   </Table>
 );
 
-export const SortableTableComponent = () => {
+export const SortableTableComponent = ({
+  variant = "prominent",
+}: {
+  variant?: "prominent" | "subtle-grey";
+}) => {
   const [sortColumn, setSortColumn] = useState<"product" | "price">("product");
   const [sortDirection, setSortDirection] = useState<
     "ascending" | "descending"
@@ -770,7 +815,7 @@ export const SortableTableComponent = () => {
   });
 
   return (
-    <Table variant="prominent">
+    <Table variant={variant}>
       <TableHead>
         <TableRow id="sortable-head-row">
           <TableHeader
