@@ -41,6 +41,7 @@ import useSelectListVirtualization, {
 } from "./use-select-list-virtualization";
 
 const OPEN_LOADING_ANNOUNCEMENT_DELAY = 1000;
+const NO_RESULTS_ANNOUNCEMENT_DELAY = 500;
 
 const SelectPopoverMenu = (props: PopoverMenuProps<HTMLInputElement>) => (
   <PopoverMenu<HTMLInputElement> {...props} />
@@ -345,7 +346,7 @@ const SelectList = ({
   }, [open, onListScrollBottom, listElement]);
 
   const generatedListId = useIdPolyfill();
-const listId = id ?? `select-list-${generatedListId}`;
+  const listId = id ?? `select-list-${generatedListId}`;
   const matchesSelectedValue = useMemo(
     () =>
       selectedValues ? createSelectedValueMatcher(selectedValues) : undefined,
@@ -356,7 +357,7 @@ const listId = id ?? `select-list-${generatedListId}`;
     for (const group of result) {
       group.rows = group.rows
         .filter((row) =>
-          !filterText || isLoading
+          !filterText
             ? true
             : row.option?.props.text
                 ?.toLowerCase()
@@ -372,7 +373,7 @@ const listId = id ?? `select-list-${generatedListId}`;
         }));
     }
     return result;
-  }, [children, selectedValue, matchesSelectedValue, filterText, isLoading]);
+  }, [children, selectedValue, matchesSelectedValue, filterText]);
   const optionCount = groups.reduce(
     (count, group) => count + group.rows.length,
     0,
@@ -380,18 +381,23 @@ const listId = id ?? `select-list-${generatedListId}`;
   const previousOptionCount = useRef(optionCount);
   const previousIsLoading = useRef(false);
   const previousOpen = useRef(open);
+  const previousNoResults = useRef(false);
   // TO-DO: Once remaining strings are provided by localisation team remove potential undefined state and optional chaining below.
   const [announcement, setAnnouncement] = useState<string | undefined>("");
 
   const loadingAnnouncement = locale.select.loadingOptions?.();
   const loadingMoreAnnouncement = locale.select.loadingMoreOptions?.();
   const { newOptions } = locale.select;
-
+  const noResultsAnnouncement =
+    filterText && !isLoading && optionCount === 0
+      ? (noResultsMessage ?? locale.select.noResultsForTerm(filterText))
+      : undefined;
   useEffect(() => {
     if (!open) {
       previousOpen.current = false;
       previousOptionCount.current = optionCount;
       previousIsLoading.current = false;
+      previousNoResults.current = false;
       setAnnouncement("");
       return;
     }
@@ -415,6 +421,14 @@ const listId = id ?? `select-list-${generatedListId}`;
       } else {
         setAnnouncement(message);
       }
+    } else if (noResultsAnnouncement) {
+      // Announce only after the user pauses typing so rapid updates are not interrupted.
+      announcementTimer = setTimeout(
+        () => setAnnouncement(noResultsAnnouncement),
+        NO_RESULTS_ANNOUNCEMENT_DELAY,
+      );
+    } else if (previousNoResults.current) {
+      setAnnouncement("");
     } else if (!isLoading && previousIsLoading.current) {
       // Clear the loading message if no options were added.
       setAnnouncement((current) =>
@@ -427,6 +441,7 @@ const listId = id ?? `select-list-${generatedListId}`;
     // Save these values to compare with the next update.
     previousOptionCount.current = optionCount;
     previousIsLoading.current = !!isLoading;
+    previousNoResults.current = !!noResultsAnnouncement;
     return () => clearTimeout(announcementTimer);
   }, [
     open,
@@ -435,6 +450,7 @@ const listId = id ?? `select-list-${generatedListId}`;
     loadingAnnouncement,
     loadingMoreAnnouncement,
     newOptions,
+    noResultsAnnouncement,
   ]);
 
   const rows = useMemo<OptionRow[]>(
@@ -537,7 +553,7 @@ const listId = id ?? `select-list-${generatedListId}`;
     const { selected } = row;
     const label = optionChildren ?? text;
     const renderedLabel =
-      filterText && !isLoading && typeof label === "string"
+      filterText && typeof label === "string"
         ? highlightMatchingText(label, filterText, size)
         : label;
 
@@ -679,17 +695,14 @@ const listId = id ?? `select-list-${generatedListId}`;
             : options;
         }),
         ...(isLoading ? [renderOption(rows[rows.length - 1])] : []),
-        ...(filterText && !isLoading && optionCount === 0
+        ...(noResultsAnnouncement
           ? [
               <MenuOptionItem
                 key="no-results"
                 data-element="select-no-results"
                 disabled
               >
-                <MenuItemLabel>
-                  {noResultsMessage ??
-                    locale.select.noResultsForTerm(filterText)}
-                </MenuItemLabel>
+                <MenuItemLabel>{noResultsAnnouncement}</MenuItemLabel>
               </MenuOptionItem>,
             ]
           : []),
@@ -717,7 +730,7 @@ const listId = id ?? `select-list-${generatedListId}`;
           {popoverControl(ref, controlProps)}
           <ResultsAnnouncement
             announcement={announcement}
-            announcementKey={optionCount}
+            announcementKey={noResultsAnnouncement ? filterText : optionCount}
             delay={0}
           />
         </>

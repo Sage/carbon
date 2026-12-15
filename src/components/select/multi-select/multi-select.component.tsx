@@ -1,7 +1,5 @@
 import useCombinedRefs from "../../../hooks/__internal__/useCombinedRefs";
-import type {
-  SelectOptionProps,
-} from "../__internal__/utils/option-element.types";
+import type { SelectOptionProps } from "../__internal__/utils/option-element.types";
 import RefComposer from "../../../__internal__/ref-composer/ref-composer.component";
 import React, {
   useState,
@@ -19,9 +17,7 @@ import SelectTextbox, {
   FormInputPropTypes,
 } from "../__internal__/select-textbox";
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
-import type {
-  ListPlacement
-} from "../__internal__/select-list/select-list.component";
+import type { ListPlacement } from "../__internal__/select-list/select-list.component";
 import { CommonTextboxProps } from "../../textbox";
 import { NON_FUNCTIONING_PROPS } from "../../textbox/textbox.component";
 import type { TextInputProps } from "../../textbox/__internal__/__next__/text-input.component";
@@ -31,9 +27,10 @@ import NextSelectList, {
 } from "../__internal__/select-list/__next__";
 import {
   StyledSelectMultiSelect,
+  StyledMultiSelectPill,
   StyledSelectedValuesDescription,
 } from "./multi-select.style";
-import Pill, { PillProps } from "../../pill";
+import type { PillProps } from "../../pill";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
 import isExpectedValue from "../__internal__/utils/is-expected-value";
 import isNavigationKey from "../__internal__/utils/is-navigation-key";
@@ -332,8 +329,9 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
             );
           if (firstPillButton) {
             event.preventDefault();
+            // The parent popover must not treat this focus transfer as Tab leaving its last control.
+            event.stopPropagation();
             if (isOpen) {
-              event.stopPropagation();
               onSelectListClose();
             }
             setPillButtonsInTabOrder(true);
@@ -439,7 +437,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
           `${title}${matchingOptionValue}` || /* istanbul ignore next */ index;
 
         return (
-          <Pill
+          <StyledMultiSelectPill
             key={key}
             onDelete={
               canDelete
@@ -454,7 +452,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
             {...pillProps}
           >
             <span data-element="multi-select-pill-text">{title}</span>
-          </Pill>
+          </StyledMultiSelectPill>
         );
       });
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -738,7 +736,6 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
               <RefComposer refs={[assignInput, controlRef]}>
                 {(combinedRef) => (
                   <SelectTextbox
-                    ref={combinedRef}
                     containerRef={assignContainer}
                     ariaLabel={ariaLabel}
                     ariaLabelledby={ariaLabelledby}
@@ -748,6 +745,7 @@ export const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                     selectType="multi"
                     {...getTextboxProps()}
                     {...controlProps}
+                    ref={combinedRef}
                     aria-describedby={
                       [
                         selectedValuesDescription &&

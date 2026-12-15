@@ -112,7 +112,7 @@ test("keeps the active option highlighted when a Multi Select deselects it", asy
         onSelect={() => setSelectedValues([])}
         onClose={() => {}}
         popoverControl={(ref, controlProps) => (
-          <input aria-label="Select options" ref={ref} {...controlProps} />
+          <input aria-label="Select options" {...controlProps} ref={ref} />
         )}
       >
         <Option value="amber" text="Amber" />
@@ -221,14 +221,16 @@ test("filters multi-select options and shows the custom empty message", () => {
       onSelect={() => {}}
       onClose={() => {}}
       popoverControl={(ref, controlProps) => (
-        <input aria-label="Select options" ref={ref} {...controlProps} />
+        <input aria-label="Select options" {...controlProps} ref={ref} />
       )}
     >
       <Option text="Blue" value="blue" />
     </NextSelectList>,
   );
 
-  expect(screen.getByText("No matching colours")).toBeVisible();
+  expect(
+    within(screen.getByRole("listbox")).getByText("No matching colours"),
+  ).toBeVisible();
   expect(
     screen.queryByRole("option", { name: "Blue" }),
   ).not.toBeInTheDocument();
@@ -248,6 +250,57 @@ test("filters multi-select options and shows the custom empty message", () => {
         '& [data-element="select-no-results"] [data-element="menu-item-label"]',
     },
   );
+
+  rerender(
+    <NextSelectList
+      open
+      selectedValues={[]}
+      filterText="blu"
+      noResultsMessage="No matching colours"
+      onSelect={() => {}}
+      onClose={() => {}}
+      popoverControl={(ref, controlProps) => (
+        <input aria-label="Select options" {...controlProps} ref={ref} />
+      )}
+    >
+      <Option text="Blue" value="blue" />
+    </NextSelectList>,
+  );
+
+  expect(screen.getByRole("option", { name: "Blue" })).toBeVisible();
+});
+
+test("filters available options while loading", async () => {
+  const user = userEvent.setup();
+  const onSelect = jest.fn();
+  renderSelectList({
+    selectedValues: [],
+    filterText: "blu",
+    isLoading: true,
+    onSelect,
+    children: [
+      <Option key="amber" text="Amber" value="amber" />,
+      <Option key="blue" text="Blue" value="blue" />,
+    ],
+  });
+
+  const blue = screen.getByRole("option", { name: "Blue" });
+  expect(blue).toBeVisible();
+  expect(
+    screen.queryByRole("option", { name: "Amber" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByTestId("select-list-loader")).toBeInTheDocument();
+  expect(within(blue).getByText("Blu")).toHaveAttribute(
+    "data-role",
+    "matching-text",
+  );
+
+  await user.click(blue);
+  expect(onSelect).toHaveBeenCalledWith({
+    id: undefined,
+    text: "Blue",
+    value: "blue",
+  });
 });
 
 test("moves non-virtual focus to the first enabled filter match and clears it for no results", async () => {
@@ -272,7 +325,7 @@ test("moves non-virtual focus to the first enabled filter match and clears it fo
       onSelect={onSelect}
       onClose={() => {}}
       popoverControl={(ref, controlProps) => (
-        <input aria-label="Select options" ref={ref} {...controlProps} />
+        <input aria-label="Select options" {...controlProps} ref={ref} />
       )}
     >
       {children}
@@ -312,7 +365,7 @@ test("moves focus when a filtered option becomes disabled", () => {
       onSelect={() => {}}
       onClose={() => {}}
       popoverControl={(ref, controlProps) => (
-        <input aria-label="Select options" ref={ref} {...controlProps} />
+        <input aria-label="Select options" {...controlProps} ref={ref} />
       )}
     >
       <Option id="amber" text="Amber" value="amber" disabled={amberDisabled} />

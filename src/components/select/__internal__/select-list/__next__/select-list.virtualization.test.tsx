@@ -237,6 +237,41 @@ test("moves virtual focus to the first enabled filter match and clears it for no
   expect(input).toHaveAttribute("aria-activedescendant", "blue");
 });
 
+test("filters available virtual options while loading", async () => {
+  const user = userEvent.setup();
+  const onSelect = jest.fn();
+  render(
+    list({
+      selectedValues: [],
+      filterText: "blu",
+      isLoading: true,
+      onSelect,
+      children: [
+        <Option key="amber" text="Amber" value="amber" />,
+        <Option key="blue" text="Blue" value="blue" />,
+      ],
+    }),
+  );
+
+  const blue = screen.getByRole("option", { name: "Blue" });
+  expect(blue).toBeVisible();
+  expect(
+    screen.queryByRole("option", { name: "Amber" }),
+  ).not.toBeInTheDocument();
+  expect(mockVirtualizerOptions.count).toBe(2);
+  expect(within(blue).getByText("Blu")).toHaveAttribute(
+    "data-role",
+    "matching-text",
+  );
+
+  await user.click(blue);
+  expect(onSelect).toHaveBeenCalledWith({
+    id: undefined,
+    text: "Blue",
+    value: "blue",
+  });
+});
+
 test.each([true, false])(
   "Tab closes without selection when no option is active (confirm=%s)",
   async (selectOnSpaceAndTab) => {

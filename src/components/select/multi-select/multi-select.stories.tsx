@@ -401,8 +401,11 @@ export const SelectionConfirmedStory: Story = () => {
       <MultiSelect
         value={value}
         onChange={(event: CustomSelectChangeEvent) => {
-          setSelectionConfirmed(!!event.selectionConfirmed);
-          setValue(event.target.value as unknown as string[]);
+          const nextValue = event.target.value as unknown as string[];
+          setSelectionConfirmed(
+            Boolean(event.selectionConfirmed && nextValue.length),
+          );
+          setValue(nextValue);
         }}
         name="selection confirmed"
         id="selection confirmed"

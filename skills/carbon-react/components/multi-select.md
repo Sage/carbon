@@ -681,8 +681,11 @@ description: Carbon MultiSelect component props and usage examples.
       <MultiSelect
         value={value}
         onChange={(event: CustomSelectChangeEvent) => {
-          setSelectionConfirmed(!!event.selectionConfirmed);
-          setValue(event.target.value as unknown as string[]);
+          const nextValue = event.target.value as unknown as string[];
+          setSelectionConfirmed(
+            Boolean(event.selectionConfirmed && nextValue.length),
+          );
+          setValue(nextValue);
         }}
         name="selection confirmed"
         id="selection confirmed"
@@ -914,7 +917,7 @@ Give dynamically generated options stable React keys so their identity and acces
 
 Typing in the input filters the available options by their `text` value.
 
-Use `inputHint` to tell people what to do when no option is selected. 
+Use `inputHint` to tell people what to do when no option is selected.
 
 ## Examples
 

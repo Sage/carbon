@@ -10,7 +10,7 @@ import * as MultiSelectStories from "./multi-select.stories";
 
 <a
   target="_blank"
-  href="https://designsystem.sage.com/fusion/pages/components/dropdowns/multi-dropdown"
+  href="https://designsystem.sage.com/fusion/pages/components/dropdowns/multi-select-dropdown?nds-search=Multi#tab-design"
   style={{ color: "#007E45", fontWeight: "bold", textDecoration: "underline" }}
   rel="noreferrer"
 >
@@ -46,7 +46,7 @@ Give dynamically generated options stable React keys so their identity and acces
 
 Typing in the input filters the available options by their `text` value.
 
-Use `inputHint` to tell people what to do when no option is selected. 
+Use `inputHint` to tell people what to do when no option is selected.
 
 ## Examples
 
@@ -200,6 +200,13 @@ The following keys can be overridden through the [i18nProvider](../?path=/docs/d
 
 <TranslationKeysTable
   translationData={[
+    {
+      name: "select.noResultsForTerm",
+      description:
+        "Text displayed and announced when the filter returns no results.",
+      type: "func",
+      returnType: "string",
+    },
     {
       name: "select.loadingOptions",
       description:

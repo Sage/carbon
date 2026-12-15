@@ -20,6 +20,7 @@ import {
 import { CHARACTERS } from "../../../../playwright/support/constants";
 
 import Modal from "../../../__internal__/modal";
+import { StyledDeleteButton } from "../../pill/pill.style";
 
 beforeEach(() => {
   setupSelectMocks();
@@ -247,6 +248,46 @@ describe("when value prop is provided", () => {
     expect(amberPill).toHaveStyleRule(
       "border",
       "var(--global-borderwidth-s) solid var(--pill-red-border-default)",
+    );
+  });
+
+  it.each([
+    {
+      name: "outlined",
+      optionProps: {},
+      hoverColor: "var(--pill-generic-label-alt-hover)",
+    },
+    {
+      name: "filled",
+      optionProps: { fill: true },
+      hoverColor: "var(--pill-generic-label-hover)",
+    },
+  ])(
+    "uses the correct close hover color for a $name pill",
+    ({ optionProps, hoverColor }) => {
+      render(
+        <MultiSelect label="Colour" onChange={() => {}} value={["amber"]}>
+          <Option text="amber" value="amber" {...optionProps} />
+        </MultiSelect>,
+      );
+
+      expect(screen.getByTitle("amber")).toHaveStyleRule("color", hoverColor, {
+        modifier: `&& ${StyledDeleteButton}:hover`,
+      });
+    },
+  );
+
+  it("preserves the close hover color for a custom border pill", () => {
+    render(
+      <MultiSelect label="Colour" onChange={() => {}} value={["amber"]}>
+        <Option text="amber" value="amber" borderColor="red" />
+      </MultiSelect>,
+    );
+
+    expect(screen.getByTitle("amber")).toHaveStyleRule(
+      "color",
+      "var(--colorsUtilityYin090)",
+      { modifier: `${StyledDeleteButton}:hover` },
     );
   });
 
@@ -1071,6 +1112,40 @@ describe("when dropdown list is opened", () => {
     },
   );
 
+  test.each([false, true])(
+    "filters loaded options and selects a match while loading with virtual scrolling %s",
+    async (enableVirtualScroll) => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      render(
+        <InteractiveComponent
+          label="Colour"
+          value={[]}
+          onChange={onChange}
+          isLoading
+          enableVirtualScroll={enableVirtualScroll}
+        >
+          <Option text="Amber" value="amber" />
+          <Option text="Blue" value="blue" />
+        </InteractiveComponent>,
+      );
+
+      const input = screen.getByRole("combobox");
+      await user.type(input, "blu");
+
+      expect(screen.getByRole("option", { name: "Blue" })).toBeVisible();
+      expect(
+        screen.queryByRole("option", { name: "Amber" }),
+      ).not.toBeInTheDocument();
+      await user.keyboard("{Enter}");
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: expect.objectContaining({ value: ["blue"] }),
+        }),
+      );
+    },
+  );
+
   test("keeps the filter text and does not select an option when Enter is pressed with no results", async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
@@ -1079,13 +1154,24 @@ describe("when dropdown list is opened", () => {
         <Option text="amber" value="amber" />
       </InteractiveComponent>,
     );
-    await user.type(screen.getByRole("combobox"), "x");
-    await screen.findByText('No results for "x"');
+    await user.type(screen.getByRole("combobox"), "xy");
+    await screen.findByRole("option", { name: 'No results for "xy"' });
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("status")
+          .some((status) =>
+            status.textContent?.includes('No results for "xy"'),
+          ),
+      ).toBe(true),
+    );
 
     await user.keyboard("{Enter}");
 
-    expect(screen.getByRole("combobox")).toHaveValue("x");
-    expect(screen.getByText('No results for "x"')).toBeVisible();
+    expect(screen.getByRole("combobox")).toHaveValue("xy");
+    expect(
+      within(screen.getByRole("listbox")).getByText('No results for "xy"'),
+    ).toBeVisible();
     expect(onChange).not.toHaveBeenCalled();
   });
 
