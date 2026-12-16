@@ -5,7 +5,7 @@ export default (inset = false, inverse = false) => {
 
   if (inset) {
     focusStyling = inverse
-      ? "var(--focus-shadow-inset-inverse)"
+      ? "var(--focus-shadow-inverse-inset)"
       : "var(--focus-shadow-inset)";
   }
 
