@@ -52,7 +52,6 @@ description: Carbon ColorPicker component props and usage examples.
 | required | boolean \| undefined | No |  | Flag to configure component as mandatory |  |
 | size | "small" \| "medium" \| "large" \| undefined | No | small \| medium \| large | Size of an input | "medium" |
 | validationMessagePositionTop | boolean \| undefined | No |  | Render the ValidationMessage above the Textbox input when validationRedesignOptIn flag is set |  |
-| warning | string \| boolean \| undefined | No |  | Indicate that warning has occurred. |  |
 | data-element | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | data-role | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | aria-describedby | string \| undefined | No |  | Prop to specify the aria-describedby property of the component input |  |
@@ -204,31 +203,17 @@ description: Carbon ColorPicker component props and usage examples.
 ```tsx
 () => {
   const [errorValue, setErrorValue] = useState<ColorPickerColor | "">("pink");
-  const [warningValue, setWarningValue] = useState<ColorPickerColor | "">(
-    "pink",
-  );
 
   return (
-    <>
-      <ColorPicker
-        label="Select colour"
-        inputHint="Hint text"
-        error="Error message (fix is required)"
-        palette="muted"
-        required
-        value={errorValue}
-        onChange={(ev) => setErrorValue(ev.target.value)}
-        mb={2}
-      />
-      <ColorPicker
-        label="Select colour"
-        inputHint="Hint text"
-        warning="Warning message (fix is optional)"
-        palette="muted"
-        value={warningValue}
-        onChange={(ev) => setWarningValue(ev.target.value)}
-      />
-    </>
+    <ColorPicker
+      label="Select colour"
+      inputHint="Hint text"
+      error="Error message (fix is required)"
+      palette="muted"
+      required
+      value={errorValue}
+      onChange={(ev) => setErrorValue(ev.target.value)}
+    />
   );
 }
 ```

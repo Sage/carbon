@@ -24,9 +24,9 @@ const StyledSwatch = styled.span<{
     box-sizing: border-box;
     width: ${swatchSize[$size]};
     height: ${swatchSize[$size]};
-    border-radius: var(--global-radius-container-circle);
+    border-radius: var(--global-radius-action-circle);
     border: var(--global-borderwidth-xs) solid
-      var(--mode-color-generic-depth-delicate);
+      var(--input-typical-border-default);
     background-color: var(
       --mode-color-status-custom-${$color}-${$palette === "rich"
           ? "default"

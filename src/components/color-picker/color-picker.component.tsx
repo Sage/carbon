@@ -50,7 +50,6 @@ export interface ColorPickerProps
       | "required"
       | "size"
       | "validationMessagePositionTop"
-      | "warning"
     > {
   /** The colour palette to offer. Muted and rich colours cannot be combined in one picker. */
   palette?: ColorPickerPalette;
@@ -89,7 +88,6 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
       required,
       size = "medium",
       validationMessagePositionTop,
-      warning,
       palette = "rich",
       colors,
       value,
@@ -154,7 +152,6 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
           required={required}
           size={size}
           validationMessagePositionTop={validationMessagePositionTop}
-          warning={warning}
           value={value}
           selectedLeading={
             selectedColor ? renderSwatch(selectedColor) : undefined

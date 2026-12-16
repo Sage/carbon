@@ -135,31 +135,17 @@ Sizes.storyName = "Sizes";
 
 export const Validation: Story = () => {
   const [errorValue, setErrorValue] = useState<ColorPickerColor | "">("pink");
-  const [warningValue, setWarningValue] = useState<ColorPickerColor | "">(
-    "pink",
-  );
 
   return (
-    <>
-      <ColorPicker
-        label="Select colour"
-        inputHint="Hint text"
-        error="Error message (fix is required)"
-        palette="muted"
-        required
-        value={errorValue}
-        onChange={(ev) => setErrorValue(ev.target.value)}
-        mb={2}
-      />
-      <ColorPicker
-        label="Select colour"
-        inputHint="Hint text"
-        warning="Warning message (fix is optional)"
-        palette="muted"
-        value={warningValue}
-        onChange={(ev) => setWarningValue(ev.target.value)}
-      />
-    </>
+    <ColorPicker
+      label="Select colour"
+      inputHint="Hint text"
+      error="Error message (fix is required)"
+      palette="muted"
+      required
+      value={errorValue}
+      onChange={(ev) => setErrorValue(ev.target.value)}
+    />
   );
 };
 Validation.storyName = "Validation";
