@@ -128,7 +128,6 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
     return (
       <>
         <SimpleSelect
-          ref={ref}
           aria-describedby={ariaDescribedBy}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
@@ -166,6 +165,7 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
             })
           }
           {...filterStyledSystemMarginProps(rest)}
+          ref={ref}
         >
           {availableColors.map((color) => (
             <Option
