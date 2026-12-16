@@ -67,7 +67,7 @@ updates:
     # Runtime dependencies ship to consumers, so their updates use "fix(deps): ..." and create a release.
     # Dev dependencies use "chore(deps-dev): ...", which does not create a new Carbon release.
     # If a runtime update only changes package-lock.json, consumers get nothing new,
-    # so change the pull request title to "chore(deps): ..." before merging.
+    # so change the commit message prefix to "chore(deps): ..." before merging.
     commit-message:
       prefix: fix
       prefix-development: chore
@@ -84,7 +84,9 @@ updates:
           - "eslint-plugin-storybook"
         # Released on its own version numbers, so it goes in the group below.
         exclude-patterns: ["@storybook/icons"]
-      # Design tokens change how components look, so review their visual changes on their own.
+      # @sage/design-tokens (v4) gets its own pull request, so we can review its visual changes on their own.
+      # Dependabot skips npm aliases, so upgrade @sage/design-tokens-fusion by hand.
+      # CI fails unless the Fusion upgrade pull request has a "fix:", "feat:" or "perf:" commit, because it changes the published CSS.
       design-tokens:
         applies-to: version-updates
         patterns: ["@sage/design-tokens*"]
