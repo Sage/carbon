@@ -5,7 +5,14 @@ import Locale from "./locale";
 const isSingular = (count: string | number): boolean =>
   (typeof count === "string" ? parseInt(count) : count) === 1;
 
-const enGB: Locale & { dataGrid: NonNullable<Locale["dataGrid"]> } = {
+type ColorPickerColorTranslations = Required<
+  NonNullable<NonNullable<Locale["colorPicker"]>["colors"]>
+>;
+
+const enGB: Locale & {
+  dataGrid: NonNullable<Locale["dataGrid"]>;
+  colorPicker: { colors: ColorPickerColorTranslations };
+} = {
   locale: () => "en-GB",
   actions: {
     edit: () => "Edit",
@@ -29,6 +36,20 @@ const enGB: Locale & { dataGrid: NonNullable<Locale["dataGrid"]> } = {
   },
   breadcrumbs: {
     ariaLabel: () => "breadcrumbs",
+  },
+  colorPicker: {
+    colors: {
+      blue: () => "Blue",
+      teal: () => "Teal",
+      green: () => "Green",
+      lime: () => "Lime",
+      orange: () => "Orange",
+      red: () => "Red",
+      pink: () => "Pink",
+      purple: () => "Purple",
+      gray: () => "Grey",
+      slate: () => "Slate",
+    },
   },
   confirm: {
     no: () => "No",
