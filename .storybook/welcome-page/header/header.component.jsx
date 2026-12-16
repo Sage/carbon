@@ -1,11 +1,12 @@
 import React from "react";
-import Button from "../../../src/components/button";
+import Button from "../../../src/components/button/__next__";
+import Link from "../../../src/components/link";
 import { Wrapper } from "../common.style";
 import {
   HeadingBackgroundWrapper,
   HeadingContentWrapper,
   CodeButtonWrapper,
-  GitHubLinkWrapper,
+  NpmLinkWrapper,
 } from "./header.style";
 
 const Header = () => (
@@ -24,7 +25,8 @@ const Header = () => (
         </div>
         <CodeButtonWrapper>
           <Button
-            buttonType="darkBackground"
+            variantType="secondary"
+            inverse
             href="https://github.com/Sage/carbon"
             size="large"
             target="_blank"
@@ -32,7 +34,7 @@ const Header = () => (
             View on GitHub
           </Button>
           <Button
-            buttonType="primary"
+            variantType="primary"
             href="https://carbon.sage.com/?path=/docs/getting-started-installation--docs"
             size="large"
             target="_blank"
@@ -41,18 +43,15 @@ const Header = () => (
             Install Carbon
           </Button>
         </CodeButtonWrapper>
-        <GitHubLinkWrapper>
-          <div data-component="link">
-            <a tabIndex="0" href="https://www.npmjs.com/package/carbon-react">
-              <span>
-                <img
-                  src="https://img.shields.io/npm/v/carbon-react.svg"
-                  alt="npm"
-                />
-              </span>
-            </a>
-          </div>
-        </GitHubLinkWrapper>
+        <NpmLinkWrapper>
+          <Link href="https://www.npmjs.com/package/carbon-react" inverse>
+            View package on npm
+            <img
+              src="https://img.shields.io/npm/v/carbon-react.svg?label=version&color=00811f"
+              alt="Latest published version"
+            />
+          </Link>
+        </NpmLinkWrapper>
       </HeadingContentWrapper>
     </Wrapper>
   </HeadingBackgroundWrapper>

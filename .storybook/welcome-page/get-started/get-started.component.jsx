@@ -5,7 +5,7 @@ import {
   Text,
   CheckoutText,
 } from "./get-started.style";
-import Button from "../../../src/components/button";
+import Button from "../../../src/components/button/__next__";
 
 const GetStarted = () => (
   <Wrapper>
@@ -15,7 +15,8 @@ const GetStarted = () => (
         Check out the GitHub repository or download Carbon
       </CheckoutText>
       <Button
-        buttonType="darkBackground"
+        variantType="secondary"
+        inverse
         href="https://github.com/Sage/carbon"
         size="large"
         target="_blank"
@@ -23,7 +24,7 @@ const GetStarted = () => (
         View on GitHub
       </Button>
       <Button
-        buttonType="primary"
+        variantType="primary"
         href="https://carbon.sage.com/?path=/docs/getting-started-installation--docs"
         size="large"
         target="_blank"

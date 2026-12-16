@@ -39,8 +39,15 @@ export const CodeButtonWrapper = styled.div`
   margin-top: 8px;
 `;
 
-export const GitHubLinkWrapper = styled.div`
-  font-weight: 100;
-  letter-spacing: 0.3px;
+export const NpmLinkWrapper = styled.div`
   margin-top: 40px;
+
+  a {
+    font-family: inherit;
+  }
+
+  img {
+    margin-left: 10px;
+    vertical-align: middle;
+  }
 `;

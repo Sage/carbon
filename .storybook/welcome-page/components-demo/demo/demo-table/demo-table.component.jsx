@@ -5,48 +5,48 @@ import {
   ActionPopoverItem,
 } from "../../../../../src/components/action-popover";
 import {
-  FlatTable,
-  FlatTableHead,
-  FlatTableBody,
-  FlatTableHeader,
-  FlatTableRow,
-  FlatTableCell,
-} from "../../../../../src/components/flat-table";
+  Table,
+  TableHead,
+  TableBody,
+  TableHeader,
+  TableRow,
+  TableCell,
+} from "../../../../../src/components/table";
 
 const DemoTable = () => (
-  <FlatTable>
-    <FlatTableHead>
-      <FlatTableRow>
-        <FlatTableHeader>First Name</FlatTableHeader>
-        <FlatTableHeader>Second Name</FlatTableHeader>
-        <FlatTableHeader align="center">Actions</FlatTableHeader>
-      </FlatTableRow>
-    </FlatTableHead>
-    <FlatTableBody>
-      <FlatTableRow>
-        <FlatTableCell>John</FlatTableCell>
-        <FlatTableCell>Doe</FlatTableCell>
-        <FlatTableCell>
-          <ActionPopover>
+  <Table>
+    <TableHead>
+      <TableRow id="demo-table-header">
+        <TableHeader>First Name</TableHeader>
+        <TableHeader>Second Name</TableHeader>
+        <TableHeader align="center">Actions</TableHeader>
+      </TableRow>
+    </TableHead>
+    <TableBody>
+      <TableRow id="demo-table-john-doe">
+        <TableCell>John</TableCell>
+        <TableCell>Doe</TableCell>
+        <TableCell>
+          <ActionPopover mb="4px" mt="4px">
             <ActionPopoverItem onClick={() => {}} icon="email">
               Email Invoice
             </ActionPopoverItem>
           </ActionPopover>
-        </FlatTableCell>
-      </FlatTableRow>
-      <FlatTableRow>
-        <FlatTableCell>Paul</FlatTableCell>
-        <FlatTableCell>Smith</FlatTableCell>
-        <FlatTableCell>
-          <ActionPopover>
+        </TableCell>
+      </TableRow>
+      <TableRow id="demo-table-paul-smith">
+        <TableCell>Paul</TableCell>
+        <TableCell>Smith</TableCell>
+        <TableCell>
+          <ActionPopover mb="4px" mt="4px">
             <ActionPopoverItem onClick={() => {}} icon="email">
               Email Invoice
             </ActionPopoverItem>
           </ActionPopover>
-        </FlatTableCell>
-      </FlatTableRow>
-    </FlatTableBody>
-  </FlatTable>
+        </TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
 );
 
 export default DemoTable;

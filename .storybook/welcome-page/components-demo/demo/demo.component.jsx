@@ -2,10 +2,9 @@ import React, { useState } from "react";
 
 import Heading from "../component-heading";
 import { Wrapper, ContentWrapper } from "../../common.style";
-import Button from "../../../../src/components/button";
+import Button from "../../../../src/components/button/__next__";
 import DateRange from "../../../../src/components/date-range";
 import Decimal from "../../../../src/components/decimal";
-import NumberInput from "../../../../src/components/number";
 import { Select, Option } from "../../../../src/components/select";
 import Textbox from "../../../../src/components/textbox";
 
@@ -21,6 +20,7 @@ const Demo = () => {
   const [textboxValue, setTextboxValue] = useState("");
   const [selectValue, setSelectValue] = useState("");
   const [numberValue, setNumberValue] = useState("0");
+  const [numberError, setNumberError] = useState(false);
   const [decimalValue, setDecimalValue] = useState("0");
   const [dateValue, setDateValue] = useState(["01/01/2020", "14/02/2020"]);
   const handleDateChange = ({ target }) => {
@@ -51,16 +51,16 @@ const Demo = () => {
               }}
             >
               <StyledComponentWrapper styling={{ padding: "1%" }}>
-                <Button buttonType="primary">Primary</Button>
+                <Button variantType="primary">Primary</Button>
               </StyledComponentWrapper>
               <StyledComponentWrapper styling={{ padding: "1%" }}>
-                <Button buttonType="secondary">Secondary</Button>
+                <Button variantType="secondary">Secondary</Button>
               </StyledComponentWrapper>
               <StyledComponentWrapper styling={{ padding: "1%" }}>
-                <Button buttonType="tertiary">Tertiary</Button>
+                <Button variantType="tertiary">Tertiary</Button>
               </StyledComponentWrapper>
               <StyledComponentWrapper styling={{ padding: "1%" }}>
-                <Button buttonType="primary" destructive>
+                <Button variantType="primary" variant="destructive">
                   Destructive
                 </Button>
               </StyledComponentWrapper>
@@ -76,9 +76,20 @@ const Demo = () => {
                 />
               </StyledComponentWrapper>
               <StyledComponentWrapper styling={{ width: "30%", padding: "1%" }}>
-                <NumberInput
+                <Textbox
                   value={numberValue}
-                  onChange={(e) => setNumberValue(e.target.value)}
+                  onChange={(e) => {
+                    setNumberValue(e.target.value);
+                    setNumberError(false);
+                  }}
+                  onBlur={() =>
+                    setNumberError(
+                      numberValue !== "" && !/^-?\d+$/.test(numberValue),
+                    )
+                  }
+                  error={
+                    numberError ? "Please enter a whole number" : undefined
+                  }
                   aria-label="An example numerical input component"
                 />
               </StyledComponentWrapper>
@@ -110,13 +121,12 @@ const Demo = () => {
             </StyledDemoRow>
             <StyledDemoRow styling={{ display: "flex" }}>
               <StyledComponentWrapper
-                styling={{ width: "95%", padding: "1.5%" }}
+                styling={{ width: "95%", padding: "1.5%", textAlign: "left" }}
               >
                 <Select
                   value={selectValue}
                   onChange={(e) => setSelectValue(e.target.value)}
-                  placeholder="Carbon Select"
-                  aria-label="An example select component with two options"
+                  label="Carbon Select"
                 >
                   <Option value="1" text="Red" />
                   <Option value="2" text="Blue" />
