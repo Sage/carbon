@@ -24,7 +24,7 @@ import { IncreaseDepth, useDepth } from "../__internal__/depth.context";
 import { useResponsiveVerticalMenu } from "../responsive-vertical-menu.context";
 
 import Icon, { IconType } from "../../../icon";
-import guid from "../../../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../../../hooks/__internal__/useIdPolyfill";
 import Events from "../../../../__internal__/utils/helpers/events";
 
 type AriaCurrent = Pick<
@@ -266,8 +266,8 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
       if (onClick && !href) {
         return (
           <StyledResponsiveMenuActionButton
-            ref={ref as RefObject<HTMLButtonElement>}
             {...sharedProps}
+            ref={ref as RefObject<HTMLButtonElement>}
           >
             {menuItemContent}
           </StyledResponsiveMenuActionButton>
@@ -276,8 +276,8 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
 
       return (
         <StyledResponsiveMenuActionLink
-          ref={ref as RefObject<HTMLAnchorElement>}
           {...sharedProps}
+          ref={ref as RefObject<HTMLAnchorElement>}
         >
           {menuItemContent}
         </StyledResponsiveMenuActionLink>
@@ -307,12 +307,12 @@ const BaseItem = forwardRef<HTMLElement, BaseItemProps>(
                   handleKeyDown(e);
                 }
               }}
-              ref={ref as RefObject<HTMLButtonElement>}
               responsive={responsiveMode}
               tabIndex={responsiveDisplay ? -1 : 0}
               type="button"
               hasChildren={!!children}
               {...rest}
+              ref={ref as RefObject<HTMLButtonElement>}
             >
               <MenuItemContent
                 customIcon={customIcon}
@@ -394,11 +394,12 @@ export const ResponsiveVerticalMenuItem = ({
   const depth = useDepth();
   const itemRef = useRef<HTMLElement>(null);
 
-  const uniqueId = useRef(id || guid());
+  const generatedUniqueId = useIdPolyfill();
+  const uniqueId = id || generatedUniqueId;
 
   return (
     <BaseItem
-      id={uniqueId.current}
+      id={uniqueId}
       label={label}
       {...props}
       data-depth={depth}

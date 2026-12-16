@@ -9,7 +9,7 @@ import Events from "../../__internal__/utils/helpers/events";
 import { TooltipContext } from "../../__internal__/tooltip-provider";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import { TooltipPositions } from "../tooltip/tooltip.config";
-import guid from "../../__internal__/utils/helpers/guid";
+import useIdPolyfill from "../../hooks/__internal__/useIdPolyfill";
 
 /**
  * @deprecated The `Help` component has been deprecated and will be removed in a future release. There is no
@@ -18,7 +18,7 @@ import guid from "../../__internal__/utils/helpers/guid";
  */
 export interface HelpProps extends MarginProps, TagProps {
   /** Overrides the default 'as' attribute of the Help component */
-  as?: keyof JSX.IntrinsicElements;
+  as?: keyof React.JSX.IntrinsicElements;
   /** Aria label */
   ariaLabel?: string;
   /** The message to be displayed within the tooltip */
@@ -71,8 +71,8 @@ export const Help = ({
   tooltipPosition = "top",
   type = "help",
   ...rest
-}: HelpProps): JSX.Element => {
-  const defaultTooltipId = useRef(guid());
+}: HelpProps): React.JSX.Element => {
+  const defaultTooltipId = useIdPolyfill();
   const helpElement = useRef<HTMLDivElement>(null);
   const [isTooltipVisible, updateTooltipVisible] = useState(false);
   const { helpAriaLabel } = useContext(TooltipContext);
@@ -104,14 +104,13 @@ export const Help = ({
     <StyledHelp
       aria-describedby={
         isFocused || isTooltipVisible
-          ? tooltipId || defaultTooltipId.current
+          ? tooltipId || defaultTooltipId
           : undefined
       }
       aria-label={helpAriaLabel || ariaLabel}
       as={tagType}
       href={href}
       id={helpId}
-      ref={helpElement}
       onClick={() => {
         helpElement?.current?.focus();
       }}
@@ -131,13 +130,14 @@ export const Help = ({
       {...filterStyledSystemMarginProps(rest)}
       {...rest}
       {...tagComponent("help", rest)}
+      ref={helpElement}
     >
       {children ? (
         <Tooltip
           message={children}
           isVisible={isFocused || isTooltipVisible}
           position={tooltipPosition}
-          id={tooltipId || defaultTooltipId.current}
+          id={tooltipId || defaultTooltipId}
           bgColor={tooltipBgColor}
           fontColor={tooltipFontColor}
           flipOverrides={tooltipFlipOverrides}

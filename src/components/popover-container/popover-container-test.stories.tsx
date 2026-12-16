@@ -252,8 +252,8 @@ export const WithFullWidthButton = () => {
           iconPosition="after"
           iconType="filter_new"
           fullWidth
-          ref={ref}
           {...rest}
+          ref={ref}
         >
           Filter
         </Button>
@@ -514,8 +514,8 @@ export const ChromaticContentStates = () => (
               iconPosition="after"
               iconType="filter_new"
               fullWidth
-              ref={ref}
               {...rest}
+              ref={ref}
             >
               Filter
             </Button>

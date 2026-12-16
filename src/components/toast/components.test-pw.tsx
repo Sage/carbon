@@ -118,3 +118,25 @@ export const ToastAllAlign = ({ ...props }: Partial<ToastProps>) => {
     </>
   );
 };
+
+export const ToastTimeoutUnmount = () => {
+  const [mounted, setMounted] = useState(true);
+  const [dismissals, setDismissals] = useState(0);
+
+  return (
+    <React.StrictMode>
+      <Button onClick={() => setMounted(false)}>Unmount toast</Button>
+      <output aria-label="Dismissal count">{dismissals}</output>
+      {mounted && (
+        <Toast
+          open
+          timeout={60000}
+          disableAutoFocus
+          onDismiss={() => setDismissals((count) => count + 1)}
+        >
+          Pending toast
+        </Toast>
+      )}
+    </React.StrictMode>
+  );
+};

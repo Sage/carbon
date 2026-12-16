@@ -33,7 +33,7 @@ const meta: Meta<typeof FileInput> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof FileInput>;
+type Story = StoryObj<typeof meta>;
 
 const ParentContainer = styled.div<{ $width: string }>`
   box-sizing: border-box;
@@ -72,35 +72,48 @@ const SelectedFileInput = (props: SelectedFileInputProps) => {
   );
 };
 
-export const Default: Story = () => {
-  const [uploadStatus, setUploadStatus] = useState<
-    FileUploadStatusProps | undefined
-  >();
-  const [error, setError] = useState<string | undefined>();
-  const onChange = (files: FileList) => {
-    action("onChange")(files);
-    if (files.length > 1) {
-      setError("Select only one file");
-      return;
-    }
-    const file = files[0];
-    if (!file) return;
-    setError(undefined);
-    setUploadStatus({
-      status: "completed",
-      filename: file.name,
-      onDelete: () => setUploadStatus(undefined),
-    });
-  };
+export const Default: Story = {
+  args: {
+    label: "File input",
+    multiple: false,
+  },
+  argTypes: {
+    multiple: { control: false },
+    onChange: { control: false },
+    uploadStatus: { control: false },
+    inputHint: { control: "text" },
+    error: { control: "text" },
+  },
+  render: (args) => {
+    const [uploadStatus, setUploadStatus] = useState<
+      FileUploadStatusProps | undefined
+    >();
+    const [error, setError] = useState<string | undefined>();
+    const onChange = (files: FileList) => {
+      action("onChange")(files);
+      if (files.length > 1) {
+        setError("Select only one file");
+        return;
+      }
+      const file = files[0];
+      if (!file) return;
+      setError(undefined);
+      setUploadStatus({
+        status: "completed",
+        filename: file.name,
+        onDelete: () => setUploadStatus(undefined),
+      });
+    };
 
-  return (
-    <FileInput
-      label="File input"
-      onChange={onChange}
-      uploadStatus={uploadStatus}
-      error={error}
-    />
-  );
+    return (
+      <FileInput
+        {...args}
+        onChange={onChange}
+        uploadStatus={args.uploadStatus ?? uploadStatus}
+        error={args.error === "" ? error : (args.error ?? error)}
+      />
+    );
+  },
 };
 Default.storyName = "Default";
 
@@ -321,13 +334,15 @@ export const SingleFile: Story = () => {
   const [customHeightUploadStatus, setCustomHeightUploadStatus] = useState<
     FileUploadStatusProps | undefined
   >();
-  const objectUrlRef = useRef<string>();
-  const customHeightObjectUrlRef = useRef<string>();
-  const existingUploadObjectUrlRef = useRef<string>();
+  const objectUrlRef = useRef<string | undefined>(undefined);
+  const customHeightObjectUrlRef = useRef<string | undefined>(undefined);
+  const existingUploadObjectUrlRef = useRef<string | undefined>(undefined);
   const [existingUpload, setExistingUpload] = useState<
     { filename: string; href: string } | undefined
   >();
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
     const previewFile = new File(
@@ -772,7 +787,7 @@ export const UploadStatusTracked: Story = () => {
     message: "Loaded 56%",
     onCancel: () => setUploadStatus(undefined),
   });
-  const reader = useRef<FileReader>();
+  const reader = useRef<FileReader | undefined>(undefined);
 
   const getReader = () => {
     if (!reader.current) {

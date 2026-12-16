@@ -70,12 +70,12 @@ export const Number = React.forwardRef(
         value={value}
         onChange={handleOnChange}
         onKeyDown={handleKeyDown}
-        ref={ref}
         align={align}
         labelWidth={labelWidth}
         size={size}
         validationOnLabel={validationOnLabel}
         {...tagComponent(rest["data-component"] ?? "number", rest)}
+        ref={ref}
       />
     );
   },

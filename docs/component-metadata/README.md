@@ -57,15 +57,21 @@ maintainers to author product guidance that cannot be inferred reliably.
 
 Supported fields:
 
-| Field          | Required | Purpose                                                               |
-| -------------- | -------- | --------------------------------------------------------------------- |
-| `component`    | Yes      | Exact generated component name, such as `Pill` or `ButtonNext`.       |
-| `summary`      | Yes      | One sentence explaining the component's distinct purpose.             |
-| `useWhen`      | No       | Situations not already obvious from the summary.                      |
-| `avoidWhen`    | No       | Important boundaries that are clearer without naming one alternative. |
-| `alternatives` | No       | A non-deprecated Carbon component and when to choose it instead.      |
-| `pitfalls`     | No       | Non-obvious accessibility, composition or implementation risks.       |
-| `examples`     | No       | Story export names and descriptions explaining why each is useful.    |
+| Field          | Required | Purpose                                                                |
+| -------------- | -------- | ---------------------------------------------------------------------- |
+| `component`    | Yes      | Exact generated component name, such as `Pill` or `ButtonNext`.        |
+| `summary`      | Yes      | One sentence explaining the component's distinct purpose.              |
+| `useWhen`      | No       | Situations not already obvious from the summary.                       |
+| `avoidWhen`    | No       | Important boundaries that are clearer without naming one alternative.  |
+| `alternatives` | No       | A non-deprecated Carbon component and when to choose it instead.       |
+| `pitfalls`     | No       | Non-obvious accessibility, composition or implementation risks.        |
+| `examples`     | No       | Story export names and descriptions explaining why each is useful.     |
+| `relatedTypes` | No       | Names of supporting types to include in the generated component skill. |
+
+Use `relatedTypes` for supporting API contracts that agents need alongside the
+component props, for example `"relatedTypes": ["DataGridColumn", "DataGridApi"]`.
+Names must resolve to type aliases or interfaces exported by the component's
+public module. The generator reads their declarations from source.
 
 Omit an optional field when there is no useful content. If supplied, list fields
 must be non-empty. The generator rejects unknown fields, invalid component or

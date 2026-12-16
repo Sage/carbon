@@ -66,18 +66,14 @@ const MenuFullscreenRoot = ({
 
   const flattenedChildren = React.Children.toArray(children);
   const childArray = React.Children.toArray(
-    flattenedChildren.map((child, index) => {
-      if (index < flattenedChildren.length - 1) {
-        return (
-          <>
-            {child}
-            <MenuDivider data-role="divider" />
-          </>
-        );
-      }
-
-      return child;
-    }),
+    flattenedChildren.map((child, index) => (
+      <React.Fragment key={React.isValidElement(child) ? child.key : index}>
+        {child}
+        {index < flattenedChildren.length - 1 && (
+          <MenuDivider data-role="divider" />
+        )}
+      </React.Fragment>
+    )),
   );
 
   const closeModal = useCallback(

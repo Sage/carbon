@@ -126,12 +126,12 @@ export const Dialog = forwardRef<DialogHandle, DialogProps>(
 
     return (
       <NextDialog
-        ref={ref}
         size={computedSize}
         gradientKeyLine={computedGradientKeyLine}
         disableContentPadding={disableContentPadding}
         pagesStyling={pagesStyling}
         {...rest}
+        ref={ref}
       />
     );
   },

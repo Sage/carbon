@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useContext } from "react";
 import InputContainer from "./input.style";
-import combineRefs from "../utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import SelectTextboxContext from "../../components/select/__internal__/select-textbox/__internal__/select-textbox.context";
 
 export interface InputProps
@@ -59,7 +59,9 @@ export interface InputProps
 }
 
 const selectTextOnFocus = (
-  input: React.RefObject<HTMLInputElement | HTMLTextAreaElement>,
+  input: Readonly<
+    React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>
+  >,
 ) => {
   // setTimeout is required so the dom has a chance to place the cursor in the input
   setTimeout(() => {
@@ -108,7 +110,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const localRef = useRef<HTMLInputElement>(null);
-    const combinedRef = combineRefs(ref, localRef);
+    const combinedRef = useCombinedRefs(ref, localRef);
     const { selectType } = useContext(SelectTextboxContext);
 
     useEffect(() => {
@@ -155,7 +157,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {leftChildren}
           {prefix && selectType !== "multi" && prefixElement}
           <input
-            ref={combinedRef}
             data-element="input"
             data-role="input"
             disabled={disabled}
@@ -168,6 +169,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             name={name}
             data-has-autofocus={autoFocus ? true : undefined}
             {...rest}
+            ref={combinedRef}
           />
           {inputIcon}
           {children}

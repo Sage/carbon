@@ -99,8 +99,7 @@ test.describe("Adaptive Sidebar", () => {
         <DefaultAdaptiveSidebar aria-label="Adaptive sidebar" open />,
       );
 
-      // axe incorrectly flags the disabled UI with black text as a colour-contrast violation
-      await checkAccessibility(page, undefined, "color-contrast");
+      await checkAccessibility(page);
     });
 
     (["standard", "alt", "inverse"] as const).forEach((variant) => {
@@ -122,8 +121,7 @@ test.describe("Adaptive Sidebar", () => {
         <DefaultAdaptiveSidebar renderAsModal aria-label="sidebar" open />,
       );
 
-      // axe incorrectly flags the disabled UI with black text as a colour-contrast violation
-      await checkAccessibility(page, undefined, "color-contrast");
+      await checkAccessibility(page);
     });
 
     test("passes accessibility checks when rendered as a modal with an `aria-labelledby`", async ({
@@ -138,8 +136,7 @@ test.describe("Adaptive Sidebar", () => {
         />,
       );
 
-      // axe incorrectly flags the disabled UI with black text as a colour-contrast violation
-      await checkAccessibility(page, undefined, "color-contrast");
+      await checkAccessibility(page);
     });
   });
 });

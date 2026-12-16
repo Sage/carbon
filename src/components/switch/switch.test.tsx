@@ -6,12 +6,17 @@ import useMediaQuery from "../../hooks/useMediaQuery";
 
 import { testStyledSystemMargin } from "../../__spec_helper__/__internal__/test-utils";
 
-jest.mock("../../__internal__/utils/helpers/guid", () => () => "guid-123");
-
 jest.mock("../../hooks/useMediaQuery", () => ({
   __esModule: true,
   default: jest.fn(),
 }));
+
+jest.mock("react", () => ({
+  ...jest.requireActual("react"),
+  useId: jest.fn(() => "mocked-use-id-123"),
+}));
+
+const mockedGuid = "mocked-use-id-123";
 
 const mockUseMediaQuery = useMediaQuery as jest.MockedFunction<
   typeof useMediaQuery
@@ -485,21 +490,30 @@ describe("Switch", () => {
       expect(screen.queryByTestId("hint-text")).not.toBeInTheDocument();
     });
 
-    it("sets the hint text id to inputHintId.current", () => {
-      // guid mock returns "guid-123" for every call;
-      // internalId = "guid-123", labelId = "guid-123-label", inputHintId = "guid-123-hint"
+    it.each(["inputHint", "labelHelp", "fieldHelp"] as const)(
+      "sets aria-disabled on %s when the switch is disabled",
+      (hintProp) => {
+        renderSwitch({ [hintProp]: "Some helpful hint", disabled: true });
+        expect(screen.getByTestId("hint-text")).toHaveAttribute(
+          "aria-disabled",
+          "true",
+        );
+      },
+    );
+
+    it("sets the hint text id to a generated value", () => {
       renderSwitch({ inputHint: "Hint" });
       expect(screen.getByTestId("hint-text")).toHaveAttribute(
         "id",
-        "guid-123-hint",
+        `${mockedGuid}-hint`,
       );
     });
 
-    it("sets aria-describedby on the input to inputHintId.current when inputHint is provided", () => {
+    it("sets aria-describedby on the input to the hint text id when inputHint is provided", () => {
       renderSwitch({ inputHint: "Hint" });
       expect(screen.getByRole("switch")).toHaveAttribute(
         "aria-describedby",
-        "guid-123-hint",
+        screen.getByTestId("hint-text").getAttribute("id"),
       );
     });
 
@@ -512,6 +526,30 @@ describe("Switch", () => {
   });
 
   describe("deprecated props", () => {
+    it.each([undefined, null])(
+      "uses labelHelp as the accessible description when inputHint is %s",
+      (inputHint) => {
+        renderSwitch({
+          label: "Notifications",
+          inputHint,
+          labelHelp: "Choose whether to receive notifications",
+        });
+
+        expect(
+          screen.getByRole("switch", { name: "Notifications" }),
+        ).toHaveAccessibleDescription(
+          "Choose whether to receive notifications",
+        );
+      },
+    );
+
+    it("does not fall back to labelHelp when inputHint is an empty string", () => {
+      renderSwitch({ inputHint: "", labelHelp: "Legacy hint" });
+
+      expect(screen.queryByText("Legacy hint")).not.toBeInTheDocument();
+      expect(screen.getByRole("switch")).not.toHaveAccessibleDescription();
+    });
+
     it("renders hint text from labelHelp when inputHint is not provided", () => {
       renderSwitch({ labelHelp: "Help from labelHelp" });
       expect(screen.getByTestId("hint-text")).toHaveTextContent(
@@ -537,6 +575,9 @@ describe("Switch", () => {
       expect(hintTexts).toHaveLength(2);
       expect(hintTexts[0]).toHaveTextContent("Input hint");
       expect(hintTexts[1]).toHaveTextContent("Field help");
+      expect(screen.getByRole("switch")).toHaveAccessibleDescription(
+        "Input hint",
+      );
     });
 
     it("prefers inputHint over labelHelp when both are provided", () => {

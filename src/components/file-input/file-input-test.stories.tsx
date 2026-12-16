@@ -276,7 +276,7 @@ const StatusesSection = ({
   </Box>
 );
 
-export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
+export const FileUploadStatuses = () => (
   <>
     <StatusesSection name="Single file - with thumbnail">
       {singleFileStatuses(true).map(({ name, status }) => (
@@ -288,7 +288,6 @@ export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
           inputHint={name}
           uploadStatus={status}
           onChange={() => {}}
-          {...args}
         />
       ))}
     </StatusesSection>
@@ -302,7 +301,6 @@ export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
           inputHint={name}
           uploadStatus={status}
           onChange={() => {}}
-          {...args}
         />
       ))}
     </StatusesSection>
@@ -316,7 +314,6 @@ export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
           uploadStatus={completedCustomSizeStatus}
           onChange={() => {}}
           {...dimensions}
-          {...args}
         />
       ))}
     </StatusesSection>
@@ -328,7 +325,6 @@ export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
         label="Files"
         uploadStatus={multiFileStatuses(true)}
         onChange={() => {}}
-        {...args}
       />
     </StatusesSection>
     <StatusesSection name="Multiple files - no thumbnail">
@@ -339,12 +335,14 @@ export const FileUploadStatuses = (args: Partial<FileInputProps>) => (
         label="Files"
         uploadStatus={multiFileStatuses(false)}
         onChange={() => {}}
-        {...args}
       />
     </StatusesSection>
   </>
 );
 FileUploadStatuses.storyName = "File Upload Statuses";
+FileUploadStatuses.parameters = {
+  themeProvider: { chromatic: { theme: "sage" } },
+};
 
 export const Validation = () => (
   <FileInput

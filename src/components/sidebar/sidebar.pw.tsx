@@ -528,3 +528,56 @@ test.describe("Accessibility tests for Sidebar component", () => {
     await checkAccessibility(page);
   });
 });
+
+test("registers modal semantics and restores trigger focus after Escape", async ({
+  mount,
+  page,
+}) => {
+  await mount(<ControlledSidebar open={false} />);
+  const trigger = page.getByRole("button", {
+    name: "Open sidebar",
+    exact: true,
+  });
+  await trigger.click();
+  const sidebar = page.getByRole("dialog", { name: "sidebar", exact: true });
+  await expect(sidebar).toHaveAttribute("aria-modal", "true");
+
+  await page.keyboard.press("Escape");
+
+  await expect(sidebar).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("Escape dismisses only the top nested Sidebar and restores the parent modal", async ({
+  mount,
+  page,
+}) => {
+  await mount(<NestedSidebars />);
+  const firstTrigger = page.getByRole("button", {
+    name: "Open First Sidebar",
+    exact: true,
+  });
+  await firstTrigger.click();
+  const firstSidebar = sidebarPreview(page).first();
+  await expect(firstSidebar).toHaveAttribute("aria-modal", "true");
+  const nestedTrigger = page.getByRole("button", {
+    name: "Open Nested Sidebar",
+    exact: true,
+  });
+  await nestedTrigger.click();
+  const nestedSidebar = sidebarPreview(page).nth(1);
+  await expect(nestedSidebar).toHaveAttribute("aria-modal", "true");
+  await expect(firstSidebar).toHaveAttribute("aria-modal", "false");
+
+  await page.keyboard.press("Escape");
+
+  await expect(nestedSidebar).toBeHidden();
+  await expect(firstSidebar).toBeVisible();
+  await expect(firstSidebar).toHaveAttribute("aria-modal", "true");
+  await expect(nestedTrigger).toBeFocused();
+
+  await page.keyboard.press("Escape");
+
+  await expect(firstSidebar).toBeHidden();
+  await expect(firstTrigger).toBeFocused();
+});

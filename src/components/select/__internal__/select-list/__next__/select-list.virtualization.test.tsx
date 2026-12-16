@@ -81,7 +81,7 @@ const list = (props: Partial<NextSelectListProps> = {}) => (
     onSelect={() => {}}
     onClose={() => {}}
     popoverControl={(ref, controlProps) => (
-      <input aria-label="Select" ref={ref} {...controlProps} />
+      <input aria-label="Select" {...controlProps} ref={ref} />
     )}
     {...props}
   >

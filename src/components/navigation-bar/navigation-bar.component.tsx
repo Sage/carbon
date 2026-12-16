@@ -46,7 +46,7 @@ export const NavigationBar = ({
   orientation,
   "data-component": dataComponent,
   ...props
-}: NavigationBarProps): JSX.Element => {
+}: NavigationBarProps): React.JSX.Element => {
   const navbarRef = useRef(null);
 
   const isBlackNavigationType =
@@ -60,8 +60,8 @@ export const NavigationBar = ({
       $offset={offset}
       $position={position}
       {...props}
-      ref={navbarRef}
       {...tagComponent(dataComponent || "navigation-bar", props)}
+      ref={navbarRef}
     >
       <FixedNavigationBarContextProvider
         orientation={orientation}

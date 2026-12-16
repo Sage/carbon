@@ -15,7 +15,7 @@ import {
   TableComponent,
   ZebraStripedTableComponent,
   TableMenuFocusComponent,
-} from "./components-test.pw";
+} from "./components.test-pw";
 
 for (const customTrigger of [false, true]) {
   test(`holding an open table ActionPopover trigger closes it once on release (custom trigger=${customTrigger})`, async ({

@@ -29,7 +29,7 @@ export const FlatTableHead = ({ children, ...rest }: FlatTableHeadProps) => {
   }, [children]);
 
   return (
-    <StyledFlatTableHead ref={ref} data-component="flat-table-head" {...rest}>
+    <StyledFlatTableHead data-component="flat-table-head" {...rest} ref={ref}>
       <FlatTableHeadContext.Provider value={{ stickyOffsets }}>
         {children}
       </FlatTableHeadContext.Provider>

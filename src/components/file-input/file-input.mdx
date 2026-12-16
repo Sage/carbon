@@ -1,7 +1,6 @@
 import { Meta, ArgTypes, Canvas } from "@storybook/addon-docs/blocks";
 import TranslationKeysTable from "../../../.storybook/utils/translation-keys-table";
 
-import * as FileUploadStatusStories from "./__internal__/file-upload-status/file-upload-status.stories";
 import * as FileInputStories from "./file-input.stories";
 
 <Meta of={FileInputStories} />
@@ -24,6 +23,8 @@ Allows one or more files to be selected or dropped and presents their controlled
 - [Quick Start](#quick-start)
 - [Examples](#examples)
 - [Validation states](#validation-states)
+- [Upload status properties](#upload-status-properties)
+- [Migrating status props](#migrating-status-props)
 - [Props](#props)
 - [Translation keys](#translation-keys)
 
@@ -272,25 +273,88 @@ This component supports input validation, see our [Validations](../?path=/docs/d
 
 By default, the input error message appears below the label set, after the hint text when provided, and before the drop zone. `validationMessagePositionTop={false}` is deprecated, but continues to render validation below the drop zone for existing consumers. Individual file upload errors remain with their file status.
 
-## Props
+## Upload status properties
 
-### File Input
+The properties you need depend on the file's `status`. Use `onCancel` for uploading, `onDelete` for completed files, and `onRemove` plus optional `onRetry` for failures. In single-file mode, a previously uploaded file shows Delete when given `onDelete`; previously uploaded files are read-only in multiple-file mode, where `onDelete` is ignored. `onAction` still works for now, but use the callback for that status instead. Completed and previous files accept optional `href`; filenames remain text. Every status accepts an optional decorative `thumbnailSrc`.
 
-<ArgTypes of={FileInputStories} />
 
-Props for `uploadStatus` are discriminated by `status`. Use `onCancel` for uploading, `onDelete` for completed files, and `onRemove` plus optional `onRetry` for failures. In single-file mode, a previously uploaded file shows Delete when given `onDelete`; previously uploaded files are read-only in multiple-file mode, where `onDelete` is ignored. The deprecated `onAction` remains a primary-action fallback. Completed and previous files accept optional `href`; filenames remain text. Every status accepts an optional decorative `thumbnailSrc`.
+Pass one item or an array of items to `uploadStatus`. Each item accepts the properties below according to its `status`.
 
-#### Migrating status props
+| Property | Applies to | Description |
+| --- | --- | --- |
+| `status` | All | Required. One of `"uploading"`, `"completed"`, `"error"`, or `"previously"`. |
+| `filename` | All | Required. The filename shown on the card and used in action labels and announcements. |
+| `id` | All | Optional stable, unique identifier. Use it when filenames can repeat so cards and completion announcements match the right file. |
+| `message` | All | Optional text replacing the default status message. Previously uploaded files have no default message. Include the file state in custom messages so screen reader users can identify it. |
+| `iconType` | All | Optional file icon. Defaults to an error icon for failed files and a generic file icon otherwise. Uploading files show a loader instead. |
+| `thumbnailSrc` | All | Optional image URL that adds a thumbnail column. Completed and previously uploaded files show the image or a fallback icon; uploading files show a loader and failed files show an icon. |
+| `progress` | `uploading` | Optional progress from 0 to 100, exposed to assistive technology. The spinner does not visually show the value. Omit when unknown. |
+| `onCancel` | `uploading` | Cancels the upload. Required unless the deprecated `onAction` is supplied. |
+| `onDelete` | `completed`, `previously` | Deletes the file. Required for `completed` unless `onAction` is supplied; optional for `previously` and ignored in multiple-file mode. |
+| `onRemove` | `error` | Removes the failed item. Required unless the deprecated `onAction` is supplied. |
+| `onRetry` | `error` | Optional callback that adds a Retry button. |
+| `href` | `completed`, `previously` | Optional file URL. A non-empty value adds a Preview link. |
+| `onAction` | All | Deprecated fallback for the status-specific primary action. Optional for `previously` and ignored in multiple-file mode for that status. |
+
+For `completed` and `previously` items, the type also accepts the props of the [Button](../?path=/docs/button--docs), except `aria-label`. When `href` is provided, these props are passed to the Preview link; for example, use `target` and `rel` to control how it opens. The status item's `id` identifies the item, rather than the Preview link. The Preview link's label, content, `size`, and `variantType` are set by FileInput.
+
+## Migrating status props
+
+Replace the deprecated `onAction` with `onCancel` for uploading files, `onDelete` for completed and previously uploaded files, and `onRemove` for failed files. `onAction` still works as a fallback:
+
+| `status` value | Preferred callback(s) | Legacy fallback |
+| -------------- | --------------------- | --------------- |
+| `uploading` | `onCancel` | `onAction` |
+| `completed` | `onDelete` (+ optional `href` for Preview) | `onAction` |
+| `error` | `onRemove` (+ optional `onRetry`) | `onAction` |
+| `previously` | optional `onDelete` (+ optional `href` for Preview) | `onAction` |
 
 - Use `href` to provide the Preview link for completed and previously uploaded files.
-- Replace the deprecated `onAction` with `onCancel` for uploading files, `onDelete` for completed and previously uploaded files, and `onRemove` for failed files.
-- Remove Link-only props from completed and previously uploaded statuses; the Preview action is now a button-styled link and no longer
-  accepts `download`, `icon`, `iconAlign`, `underline`, `tooltipMessage`, `tooltipPosition`, `ariaLabel`, `removeAriaLabelOnIcon`,
-  `isSkipLink`, `onMouseDown`, or ARIA attributes other than `aria-describedby` and `aria-labelledby`. Its accessible name is set
-  internally from the localized Preview text and the filename.
-- `message` is now displayed for `status: "previously"`, so remove any value you do not want shown.
+- Remove Link-only props from completed and previously uploaded statuses. Preview is a button-styled link and does not accept `download`, `icon`, `iconAlign`, `underline`, `tooltipMessage`, `tooltipPosition`, `ariaLabel`, `removeAriaLabelOnIcon`, `isSkipLink`, or `onMouseDown`. Its accessible name is set internally from the localized Preview text and filename. Use `aria-describedby` or `aria-labelledby` for additional accessible descriptions or labels.
+- For `status: "previously"`, `message` is now shown in the UI. If you do not want extra text under the filename, omit `message`.
+- `onDelete` for `status: "previously"` behaves differently by mode:
+  in single-file mode, Delete is shown so users can replace the current file;
+  in `multiple` mode, previously uploaded items are treated as historical read-only entries, so passing `onDelete` has no effect and no Delete action is shown.
+  Users can still delete current uploaded files in `multiple` mode via `status: "completed"` with `onDelete`.
 
-<ArgTypes of={FileUploadStatusStories} />
+Status-by-status examples:
+
+```tsx
+// uploading
+{ status: "uploading", filename: "invoice.pdf", onAction: cancelUpload }; // before
+{ status: "uploading", filename: "invoice.pdf", onCancel: cancelUpload }; // after
+
+// completed
+{ status: "completed", filename: "invoice.pdf", onAction: deleteUpload }; // before
+{
+  status: "completed",
+  filename: "invoice.pdf",
+  onDelete: deleteUpload,
+  href: "/invoices/invoice.pdf",
+}; // after
+
+// error
+{ status: "error", filename: "invoice.pdf", onAction: removeFailedUpload }; // before
+{
+  status: "error",
+  filename: "invoice.pdf",
+  onRemove: removeFailedUpload,
+  onRetry: retryUpload,
+}; // after
+
+// previously
+{ status: "previously", filename: "invoice.pdf", onAction: deleteUpload }; // before
+{
+  status: "previously",
+  filename: "invoice.pdf",
+  onDelete: deleteUpload,
+  href: "/invoices/invoice.pdf",
+}; // after
+```
+
+## Props
+
+<ArgTypes of={FileInputStories} />
 
 ## Translation keys
 

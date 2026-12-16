@@ -42,7 +42,7 @@ export interface BoxProps
     TagProps {
   /** Set the element rendered by the Box component. Only `div` and `span` will be supported in the future. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  as?: keyof JSX.IntrinsicElements | React.ComponentType<any>;
+  as?: keyof React.JSX.IntrinsicElements | React.ComponentType<any>;
   /** Set the ID attribute of the Box component */
   id?: string;
   /** Content to be rendered inside the Box component */
@@ -208,7 +208,6 @@ export const Box = React.forwardRef<HTMLDivElement, BoxProps>(
         columnGap={columnGap}
         rowGap={rowGap}
         className={className}
-        ref={ref}
         bg={bg}
         backgroundColor={backgroundColor}
         boxShadow={boxShadow}
@@ -223,6 +222,7 @@ export const Box = React.forwardRef<HTMLDivElement, BoxProps>(
         {...filterStyledSystemFlexboxProps(rest)}
         {...filterStyledSystemGridProps(rest)}
         {...filterStyledSystemLayoutProps(rest)}
+        ref={ref}
         cssProps={cssProps}
         tabIndex={tabIndex}
       >

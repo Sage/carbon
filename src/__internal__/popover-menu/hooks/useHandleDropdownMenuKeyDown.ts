@@ -1,5 +1,6 @@
 import { useCallback, MutableRefObject } from "react";
 import { itemQuerySelector, buttonMenuItemQuerySelector } from "../utils";
+import scrollOptionIntoView from "../utils/scroll-option-into-view";
 
 // Number of items PageUp/PageDown moves the focus by, so long lists can be
 // traversed more quickly than one item at a time without jumping to the ends.
@@ -18,10 +19,7 @@ export const setFocus = (
 
   highlightedItem?.setAttribute("data-has-focus", "false");
   el?.setAttribute("data-has-focus", "true");
-  el?.scrollIntoView?.({
-    block: "nearest",
-    inline: "nearest",
-  });
+  scrollOptionIntoView(el);
 };
 
 export interface TypeaheadHandler {

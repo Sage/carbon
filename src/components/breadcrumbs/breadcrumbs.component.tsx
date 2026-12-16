@@ -37,11 +37,11 @@ export const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(
     return (
       <BreadcrumbsProvider value={{ inverse: inverse ?? isDarkBackground }}>
         <StyledBreadcrumbs
-          ref={ref}
           role="navigation"
           aria-label={locale.breadcrumbs.ariaLabel()}
           {...rest}
           {...tagComponent("breadcrumbs", rest)}
+          ref={ref}
         >
           <ol>{children}</ol>
         </StyledBreadcrumbs>

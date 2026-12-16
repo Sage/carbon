@@ -197,7 +197,9 @@ const BaseMenu = forwardRef<
       }
 
       // If the content of children is a single React element, count it and check its children
-      if (React.isValidElement(currentChildren)) {
+      if (
+        React.isValidElement<React.PropsWithChildren<unknown>>(currentChildren)
+      ) {
         const nodeChildren: number = countChildren(
           currentChildren.props.children,
         );
@@ -212,7 +214,7 @@ const BaseMenu = forwardRef<
         const reducedChildren: number = childrenAsArray.reduce(
           (acc: number, child: React.ReactNode) => {
             /* istanbul ignore else */
-            if (React.isValidElement(child)) {
+            if (React.isValidElement<React.PropsWithChildren<unknown>>(child)) {
               const total = acc + 1;
               const childrenCount = countChildren(child.props.children);
               return total + childrenCount;
@@ -276,22 +278,22 @@ const BaseMenu = forwardRef<
           iconType="squares_nine"
           id="responsive-vertical-menu-launcher"
           onClick={handleButtonClick}
-          ref={buttonRef}
           {...tagComponent("responsive-vertical-menu-launcher", {
             "data-role": "responsive-vertical-menu-launcher",
             ...launcherButtonDataProps,
           })}
           {...buttonAriaProps()}
+          ref={buttonRef}
         />
         {responsiveMode && (
           <Modal open={active}>
             <FocusTrap wrapperRef={wrapperRef} isOpen={active}>
               <ModalContainer
-                ref={wrapperRef}
                 width={responsiveWidth}
                 tabIndex={-1}
                 id="responsive-vertical-menu-dialog"
                 {...modalAriaProps()}
+                ref={wrapperRef}
               >
                 <StyledCloseButtonWrapper>
                   <StyledCloseButton
@@ -361,7 +363,7 @@ export const ResponsiveVerticalMenu = forwardRef<
   return (
     <DepthProvider>
       <ResponsiveVerticalMenuProvider width={width} height={height}>
-        <BaseMenu ref={ref} width={width} height={height} {...props}>
+        <BaseMenu width={width} height={height} {...props} ref={ref}>
           {children}
         </BaseMenu>
       </ResponsiveVerticalMenuProvider>

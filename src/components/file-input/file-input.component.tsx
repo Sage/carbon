@@ -11,13 +11,15 @@ import { type ValidationProps } from "../../__internal__/validations";
 import { InputBehaviour } from "../../__internal__/input-behaviour";
 import FormField from "../../__internal__/form-field";
 import { type TagProps } from "../../__internal__/utils/helpers/tags";
-import combineRefs from "../../__internal__/utils/helpers/combine-refs";
+import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
 import useUniqueId from "../../hooks/__internal__/useUniqueId";
 import useInputAccessibility from "../../hooks/__internal__/useInputAccessibility/useInputAccessibility";
 import useIsFileDraggedOverDocument from "../../hooks/__internal__/useIsFileDraggedOverDocument";
 import useFileDropZone from "./__internal__/hooks/useFileDropZone";
 import {
   StyledFileStatusLists,
+  StyledFileUploadStatusListContainer,
+  StyledFileUploadStatusListLabel,
   StyledFileInputContainer,
   StyledFileInputLabelSet,
   StyledFileInputDropZone,
@@ -191,6 +193,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
     const requiredDescriptionId = required ? `${inputId}-required` : undefined;
 
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const combinedRef = useCombinedRefs(ref, inputRef);
     const buttonRef = useRef<HTMLButtonElement | null>(null);
 
     const isFileDraggedOverDocument = useIsFileDraggedOverDocument();
@@ -371,7 +374,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
             <Box position="relative" minWidth={minWidth} maxWidth={maxWidth}>
               {validationMessagePositionTop && validation}
               <StyledHiddenFileInput
-                ref={combineRefs(ref, inputRef)}
+                ref={combinedRef}
                 id={inputId}
                 name={inputName}
                 type="file"
@@ -436,7 +439,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
               )}
               {!validationMessagePositionTop && validation}
             </Box>
-            {hasFiles && (
+            {(hasFiles || multiple) && (
               <StyledFileStatusLists
                 ref={statusListRef}
                 data-role="file-status-lists"
@@ -444,6 +447,13 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
                 $maxWidth={maxWidth}
                 $multiple={multiple}
               >
+                {multiple && currentStatuses.length === 0 && (
+                  <StyledFileUploadStatusListContainer $multiple={multiple}>
+                    <StyledFileUploadStatusListLabel variant="p">
+                      {currentFiles(0)}
+                    </StyledFileUploadStatusListLabel>
+                  </StyledFileUploadStatusListContainer>
+                )}
                 {currentStatuses.length > 0 && (
                   <FileUploadStatusList
                     {...sharedStatusListProps}

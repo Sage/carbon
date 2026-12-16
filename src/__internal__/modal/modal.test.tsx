@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import styled from "styled-components";
 import { act, render, screen } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
@@ -63,6 +64,62 @@ test("unblocks scroll on close when enableBackgroundUI is false", () => {
   rerender(<Modal open={false} />);
 
   expect(allowScroll).toHaveBeenCalled();
+});
+
+test("sets data-state to open once the entry transition completes and to closed on exit", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(
+    <Modal open>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(
+    <Modal open={false}>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  jest.useRealTimers();
+});
+
+test("sets data-state from the background transition when there is no content", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(<Modal open />);
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(<Modal open={false} />);
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "closed");
+  jest.useRealTimers();
+});
+
+test("stays open when content is removed after the background has entered", () => {
+  jest.useFakeTimers();
+  const { rerender } = render(
+    <Modal open>
+      <button type="button">Content</button>
+    </Modal>,
+  );
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+
+  rerender(<Modal open />);
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+  expect(screen.getByTestId("modal")).toHaveAttribute("data-state", "open");
+  jest.useRealTimers();
 });
 
 test("does not render background overlay when enableBackgroundUI is true", () => {
@@ -219,4 +276,41 @@ test("should not restore focus to the call to action element when `restoreFocusO
   await user.click(closeButton);
 
   expect(button).not.toHaveFocus();
+});
+
+const StyledModalWrapper = styled(Modal)``;
+
+test("retains modal stack registration through a styled wrapper", async () => {
+  jest.useFakeTimers();
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  const onFirstCancel = jest.fn();
+  const onSecondCancel = jest.fn();
+  try {
+    const { rerender } = render(
+      <>
+        <StyledModalWrapper open onCancel={onFirstCancel} />
+        <StyledModalWrapper open onCancel={onSecondCancel} />
+      </>,
+    );
+
+    await user.keyboard("{Escape}");
+    expect(onSecondCancel).toHaveBeenCalledTimes(1);
+    expect(onFirstCancel).not.toHaveBeenCalled();
+
+    rerender(
+      <>
+        <StyledModalWrapper open onCancel={onFirstCancel} />
+        <StyledModalWrapper open={false} onCancel={onSecondCancel} />
+      </>,
+    );
+
+    await user.keyboard("{Escape}");
+    expect(onFirstCancel).toHaveBeenCalledTimes(1);
+    expect(onSecondCancel).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+  }
 });

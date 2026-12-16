@@ -1,7 +1,7 @@
 import React from "react";
 import { PaddingProps } from "styled-system";
 import { TagProps } from "../../../__internal__/utils/helpers/tags/tags";
-import { Tab as NextTab } from "../__next__/tabs.component";
+import { Tab as NextTab } from "../__next__";
 import type { TabProps as NextTabProps } from "../__next__";
 import Logger from "../../../__internal__/utils/logger";
 
@@ -12,6 +12,9 @@ export type TabsHandle = {
   focusTab: (tabId: string) => void;
 } | null;
 
+/**
+ * @deprecated This version of `Tab` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export interface TabProps
   extends PaddingProps,
     TagProps,
@@ -96,6 +99,9 @@ export interface TabProps
 
 let tabLegacyWarned = false;
 
+/**
+ * @deprecated This version of `Tab` is intended to help migration to the `next` version and will be removed in a future release.
+ */
 export const Tab = ({
   tabId,
   title,

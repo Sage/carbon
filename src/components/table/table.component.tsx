@@ -242,9 +242,9 @@ const Table = ({
             }
           >
             <StyledTable
-              ref={tableRef}
               data-role="table"
               {...props}
+              ref={tableRef}
               onFocusCapture={handleBodyFocusCapture}
               data-component="table"
               data-has-first-column={hasStickyFirstColumn}
