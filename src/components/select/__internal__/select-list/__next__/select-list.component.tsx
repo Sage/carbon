@@ -155,7 +155,9 @@ export interface NextSelectListProps {
     text?: string;
     value?: OptionProps["value"];
     disabled?: boolean;
+    order?: number;
   }) => void;
+  onOptionRemove?: (id: string) => void;
   /** A callback for when the list should be closed */
   onClose: (event?: Event, value?: string) => void;
   /** Set this prop to only render the currently-visible options into the DOM. If not used then all options
@@ -192,6 +194,7 @@ interface OptionRow extends SelectVirtualRow {
   customOption?: React.ReactElement;
   group?: React.ReactElement<OptionGroupHeaderProps>;
   groupIndex: number;
+  order: number;
 }
 
 interface OptionGroup {
@@ -206,6 +209,7 @@ const buildOptionGroups = (
   selectedValue: NextSelectListProps["selectedValue"],
 ) => {
   const groups: OptionGroup[] = [{ key: "ungrouped", rows: [] }];
+  let optionOrder = 0;
   const visit = (nodes: React.ReactNode, prefix = "", fallbackIndex = 0) => {
     if (Array.isArray(nodes)) {
       nodes.forEach((node, index) =>
@@ -230,6 +234,8 @@ const buildOptionGroups = (
         });
       } else if (isOptionElement(child)) {
         const group = groups[groups.length - 1];
+        const order = optionOrder;
+        optionOrder += 1;
         group.rows.push({
           key:
             child.props.id === undefined
@@ -239,16 +245,20 @@ const buildOptionGroups = (
           option: child,
           group: group.header,
           groupIndex: group.rows.length,
+          order,
           disabled: child.props.disabled,
           selected: isExpectedOption(child, selectedValue),
         });
       } else if (typeof child.type !== "string") {
         const group = groups[groups.length - 1];
+        const order = optionOrder;
+        optionOrder += 1;
         group.rows.push({
           key: `key:${key}`,
           customOption: child,
           group: group.header,
           groupIndex: group.rows.length,
+          order,
         });
       }
     });
@@ -272,6 +282,7 @@ const SelectList = ({
   listboxAriaLabel,
   onSelect,
   onOptionRender,
+  onOptionRemove,
   onClose,
   enableVirtualScroll = false,
   virtualScrollOverscan = 5,
@@ -351,12 +362,9 @@ const SelectList = ({
   // A custom component reveals its Option only when React renders it, so use
   // DOM navigation when one is present instead of incomplete virtual row data.
   const virtualScrollEnabled = enableVirtualScroll && !hasCustomOption;
-  // An opaque custom child may contain the selected label. Resolve it while
-  // closed only when no direct Option already provides that selection.
-  const keepSelectedCustomOptionsMounted =
-    hasCustomOption &&
-    !groups.some((group) => group.rows.some((row) => row.selected)) &&
-    isExpectedOption(<Option value={selectedValue} />, selectedValue);
+  // Keep custom children mounted while closed so their nested Option metadata
+  // is available for typeahead and the selected label.
+  const keepCustomOptionsMounted = hasCustomOption;
   const optionCount = groups.reduce(
     (count, group) => count + group.rows.length,
     0,
@@ -431,6 +439,10 @@ const SelectList = ({
               disabled: true,
               isLoader: true,
               groupIndex: 0,
+              order: groups.reduce(
+                (count, group) => count + group.rows.length,
+                0,
+              ),
             },
           ]
         : []),
@@ -458,7 +470,22 @@ const SelectList = ({
     },
   ) => {
     const { option, customOption, key } = row;
-    if (customOption) return React.cloneElement(customOption, { key });
+    if (customOption) {
+      return (
+        <SelectListContext.Provider
+          key={key}
+          value={{
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            renderOption: renderWrappedOption,
+            onOptionRender,
+            onOptionRemove,
+            optionOrder: row.order,
+          }}
+        >
+          {React.cloneElement(customOption, { key })}
+        </SelectListContext.Provider>
+      );
+    }
     if (!option) {
       return (
         <MenuOptionItem
@@ -545,13 +572,16 @@ const SelectList = ({
     return [menuItem, <MenuItemDivider key={`${row.key}-divider`} />];
   };
 
-  const renderWrappedOption = (props: OptionProps & { id: string }) => {
+  const renderWrappedOption = (
+    props: OptionProps & { id: string; order?: number },
+  ) => {
     const option = <Option {...props} />;
     return renderOption({
       key: props.id,
       id: props.id,
       option,
       groupIndex: 0,
+      order: Number(props.order),
       selected: isExpectedOption(option, selectedValue),
     });
   };
@@ -655,11 +685,15 @@ const SelectList = ({
 
   return (
     <SelectListContext.Provider
-      value={{ renderOption: renderWrappedOption, onOptionRender }}
+      value={{
+        renderOption: renderWrappedOption,
+        onOptionRender,
+        onOptionRemove,
+      }}
     >
       <StyledSelectPopoverMenu
         disablePortal={!renderInPortal}
-        keepMounted={keepSelectedCustomOptionsMounted}
+        keepMounted={keepCustomOptionsMounted}
         data-role="select-list-popover-menu"
         open={open}
         size={size}

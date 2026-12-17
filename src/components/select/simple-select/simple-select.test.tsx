@@ -17,6 +17,7 @@ import SimpleSelect, { CustomSelectChangeEvent, SimpleSelectProps } from ".";
 import StyledSelect from "../select.style";
 import ActionOption from "../action-option";
 import Option from "../option";
+import OptionGroupHeader from "../option-group-header";
 import { CHARACTERS } from "../../../../playwright/support/constants";
 import setupSelectMocks from "../setup-select-mocks";
 
@@ -377,6 +378,88 @@ test("uses a custom Option's resolved text for typeahead", async () => {
   await waitFor(() => expect(input).toHaveValue("Green"));
 });
 
+test("uses custom Option metadata for typeahead while the list is closed", async () => {
+  const user = userEvent.setup();
+  const WrappedOption = () => <Option text="Green" value="green" />;
+
+  render(
+    <InteractiveComponent label="Colour" onChange={() => {}}>
+      <WrappedOption />
+    </InteractiveComponent>,
+  );
+
+  const input = screen.getByRole("combobox");
+  expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  input.focus();
+  await user.keyboard("g");
+
+  await waitFor(() => expect(input).toHaveValue("Green"));
+  expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+});
+
+test("walks fragments and ignores non-option children during typeahead", async () => {
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  const WrappedOption = () => <Option text="Green" value="green" />;
+
+  render(
+    <InteractiveComponent label="Colour" onChange={onChange}>
+      {null}
+      text child
+      <span>Ignored child</span>
+      <React.Fragment>
+        <OptionGroupHeader label="Cool colours" />
+        <WrappedOption />
+      </React.Fragment>
+    </InteractiveComponent>,
+  );
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("g");
+
+  await waitFor(() => expect(input).toHaveValue("Green"));
+  expect(onChange).toHaveBeenCalledWith(
+    expect.objectContaining({ target: { value: "green" } }),
+  );
+});
+
+test("removes custom Option metadata when its value becomes undefined", async () => {
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  const WrappedOption = ({
+    text = "Delta",
+    value,
+  }: {
+    text?: string;
+    value?: string;
+  }) => <Option id="custom-delta" text={text} value={value as string} />;
+  const { rerender } = render(
+    <SimpleSelect label="Colour" onChange={onChange} value="delta">
+      <WrappedOption value="delta" />
+    </SimpleSelect>,
+  );
+  const input = screen.getByRole("combobox");
+  expect(input).toHaveValue("Delta");
+  await user.click(input);
+
+  rerender(
+    <SimpleSelect label="Colour" onChange={onChange} value="delta">
+      <WrappedOption />
+    </SimpleSelect>,
+  );
+  await waitFor(() => expect(input).not.toHaveValue("Delta"));
+  rerender(
+    <SimpleSelect label="Colour" onChange={onChange} value="delta">
+      <WrappedOption text="Missing" />
+    </SimpleSelect>,
+  );
+
+  input.focus();
+  await user.keyboard("d");
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 test("does not select a disabled custom Option through typeahead", async () => {
   const user = userEvent.setup();
   const WrappedOption = () => (
@@ -395,8 +478,28 @@ test("does not select a disabled custom Option through typeahead", async () => {
   expect(input).toHaveValue("");
 });
 
+test("skips resolved disabled custom Options in typeahead order", async () => {
+  const user = userEvent.setup();
+  const DisabledOption = () => <Option text="Dingo" value="dingo" disabled />;
+  const EnabledOption = () => <Option text="Dolphin" value="dolphin" />;
+
+  render(
+    <InteractiveComponent label="Animal" onChange={() => {}}>
+      <DisabledOption />
+      <EnabledOption />
+    </InteractiveComponent>,
+  );
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("d");
+
+  await waitFor(() => expect(input).toHaveValue("Dolphin"));
+});
+
 test("keeps resolved custom Option metadata stable across equivalent object values", async () => {
   const user = userEvent.setup();
+
   const WrappedOption = ({ value }: { value: { id: string } }) => (
     <Option id="custom-blue" text="Blue" value={value} />
   );
@@ -419,9 +522,13 @@ test("updates a custom Option when its rendered value changes", async () => {
   const WrappedOption = ({ text, value }: { text: string; value: string }) => (
     <Option id="custom-colour" text={text} value={value} />
   );
+  const OtherWrappedOption = () => (
+    <Option id="custom-amber" text="Amber" value="amber" />
+  );
   const { rerender } = render(
     <SimpleSelect label="Colour" onChange={() => {}} value="green">
       <WrappedOption text="Blue" value="blue" />
+      <OtherWrappedOption />
     </SimpleSelect>,
   );
   const input = screen.getByRole("combobox");
@@ -429,10 +536,35 @@ test("updates a custom Option when its rendered value changes", async () => {
   rerender(
     <SimpleSelect label="Colour" onChange={() => {}} value="green">
       <WrappedOption text="Green" value="green" />
+      <OtherWrappedOption />
     </SimpleSelect>,
   );
 
   await waitFor(() => expect(input).toHaveValue("Green"));
+});
+
+test("updates wrapped object payload metadata when an ID stays the same", async () => {
+  const WrappedOption = ({
+    text,
+    value,
+  }: {
+    text: string;
+    value: { id: string; colour: string };
+  }) => <Option id="custom-blue" text={text} value={value} />;
+  const renderSelect = (text: string, colour: string) => (
+    <SimpleSelect
+      label="Colour"
+      onChange={() => {}}
+      value={{ id: "blue", colour }}
+    >
+      <WrappedOption text={text} value={{ id: "blue", colour }} />
+    </SimpleSelect>
+  );
+  const { rerender } = render(renderSelect("Blue", "light"));
+
+  rerender(renderSelect("Navy", "dark"));
+
+  await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("Navy"));
 });
 
 test("keeps a selectable ActionOption displayed and selected in a controlled flow", async () => {
@@ -841,6 +973,25 @@ describe("typing into the input", () => {
         ignore: 'li, [data-element="menu-item-label"]',
       }),
     ).toBeVisible();
+  });
+
+  test("cycles typeahead across wrapped Options in their rendered order", async () => {
+    const user = userEvent.setup();
+    const BlueOption = () => <Option text="Blue" value="blue" />;
+    const BlackOption = () => <Option text="Black" value="black" />;
+
+    render(
+      <InteractiveComponent label="Colour" onChange={() => {}}>
+        <BlueOption />
+        <BlackOption />
+      </InteractiveComponent>,
+    );
+
+    const input = screen.getByRole("combobox");
+    input.focus();
+    await user.keyboard("bb");
+
+    await waitFor(() => expect(input).toHaveValue("Black"));
   });
 
   it("does not change the selected option when no option text starts with the typed printable character", async () => {
