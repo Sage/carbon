@@ -1,7 +1,7 @@
 import React from "react";
 import type { Locator } from "@playwright/test";
 import { test, expect } from "../../../playwright/helpers/base-test";
-import FloatingChildReplacement from "./components.test-pw";
+import FloatingChildReplacement, { PopoverInFlex } from "./components.test-pw";
 
 const getBox = async (locator: Locator) => {
   const box = await locator.boundingBox();
@@ -51,3 +51,17 @@ for (const override of [false, true]) {
     await expect.poll(alignmentError).toBeLessThanOrEqual(1);
   });
 }
+
+test("opening a popover does not change spacing in a flex container", async ({
+  mount,
+  page,
+}) => {
+  await mount(<PopoverInFlex />);
+  const adjacent = page.getByText("Adjacent content");
+  const before = await getBox(adjacent);
+
+  await page.getByRole("button", { name: "Toggle popover" }).click();
+  await expect(page.getByText("Popover content")).toBeVisible();
+  const after = await getBox(adjacent);
+  expect(after.x).toBeCloseTo(before.x, 1);
+});

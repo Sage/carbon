@@ -22,9 +22,13 @@ type StyledPopoverContentProps = {
 };
 
 export const StyledPopoverContent = styled.div<StyledPopoverContentProps>`
+  /* The wrapper must not take up space in its parent's layout. */
+  display: contents;
+
   ${({ $topLayer }) =>
     $topLayer &&
     `
+      display: block;
       position: fixed;
       inset: 0 auto auto 0;
       width: 0;
