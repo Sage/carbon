@@ -148,7 +148,7 @@ const DatePickerPopover = styled.div.attrs(applyBaseTheme)`
     transform: rotate(0deg);
 
     &:focus {
-      ${addFocusStyling(true)}
+      ${addFocusStyling(true, true)}
       border-radius: var(--global-radius-action-circle);
     }
   }
@@ -277,7 +277,8 @@ const DatePickerPopover = styled.div.attrs(applyBaseTheme)`
     pointer-events: none;
   }
 
-  .rdp-selected [data-role="date-picker-today-indicator"],
+  .rdp-selected:not(.rdp-range_middle)
+    [data-role="date-picker-today-indicator"],
   .rdp-range_start [data-role="date-picker-today-indicator"],
   .rdp-range_end [data-role="date-picker-today-indicator"] {
     background: var(--input-calendar-bg-hover);

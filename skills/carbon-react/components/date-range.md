@@ -428,29 +428,31 @@ description: Carbon DateRange component props and usage examples.
   const [submitted, setSubmitted] = useState<string[]>([]);
 
   return (
-    <form
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        const data = new FormData(ev.currentTarget);
-        setSubmitted([
-          `Standard: ${data.get("standard-start")} to ${data.get("standard-end")}`,
-          `Combined: ${data.get("combined-start")} to ${data.get("combined-end")}`,
-        ]);
-      }}
-    >
-      <Box display="flex" flexDirection="column" gap={2}>
-        <StandardDateRangeWithState name="standard" />
-        <Box>
+    <Box width="300px" minHeight="700px">
+      <Form
+        saveButton={<Button type="submit">Submit</Button>}
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          const data = new FormData(ev.currentTarget);
+          setSubmitted([
+            `Standard: ${data.get("standard-start")} to ${data.get("standard-end")}`,
+            `Combined: ${data.get("combined-start")} to ${data.get("combined-end")}`,
+          ]);
+        }}
+      >
+        <Box display="flex" flexDirection="column" gap={2}>
+          <StandardDateRangeWithState name="standard" />
           <CombinedDateRangeWithState label="Date range" name="combined" />
         </Box>
-        <Box>
-          <Button type="submit">Submit</Button>
+      </Form>
+      {submitted.length > 0 && (
+        <Box mt={4}>
+          {submitted.map((line) => (
+            <Box key={line}>{line}</Box>
+          ))}
         </Box>
-        {submitted.map((line) => (
-          <Box key={line}>{line}</Box>
-        ))}
-      </Box>
-    </form>
+      )}
+    </Box>
   );
 }
 ```

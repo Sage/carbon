@@ -30,6 +30,12 @@ const StyledDateInput = styled.div.attrs(applyBaseTheme)<StyledDateInputProps>`
       }
     `}
 
+  ${({ size }) => css`
+    [data-role="input-wrapper"] {
+      min-width: ${dateInputWidthBySize[size]};
+    }
+  `}
+
   ${({ inputWidth, maxWidth, size }) =>
     !inputWidth &&
     css`
