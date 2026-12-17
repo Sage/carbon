@@ -239,11 +239,43 @@ test.describe("Combined date range", () => {
     page.getByRole("combobox", { name: /^Date range/ });
   const day = (page: Page, name: RegExp) => page.getByRole("button", { name });
 
+  test("keeps its minimum width in a narrow container", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <div style={{ width: 100 }}>
+        <DateRangeCombined size="medium" />
+      </div>,
+    );
+    await expect(page.locator('[data-role="input-container"]')).toHaveCSS(
+      "width",
+      "240px",
+    );
+  });
+
+  test("shows the today indicator inside the selected range", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <DateRangeCombined initialValue={["05/07/2025", "15/07/2025"]} />,
+    );
+    await trigger(page).click();
+
+    const today = day(page, /10 July 2025/);
+    const indicator = today.locator(
+      '[data-role="date-picker-today-indicator"]',
+    );
+    await expect(today.locator("..")).toHaveClass(/rdp-range_middle/);
+    await expect(indicator).toBeVisible();
+  });
+
   (
     [
       ["small", 32, 224],
       ["medium", 40, 240],
-      ["large", 48, 281],
+      ["large", 48, 280],
     ] as const
   ).forEach(([size, height, minWidth]) => {
     test(`matches the DateInput height and keeps at least its minimum width when the value is cleared at ${size} size`, async ({

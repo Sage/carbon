@@ -12,6 +12,7 @@ import Box from "../box";
 import { Select, Option, OptionGroupHeader } from "../select";
 import Button from "../button/__next__";
 import Fieldset from "../fieldset";
+import Form from "../form";
 import Typography from "../typography";
 import I18nProvider from "../i18n-provider";
 import enGB from "../../locales/en-gb";
@@ -372,12 +373,20 @@ CombinedValidation.parameters = {
 
 const CUSTOM_RANGE = "custom";
 
+const presetPrefixes: Record<string, string> = {
+  fy26: "FY26: ",
+  fy25: "FY25: ",
+  q4: "Q4: ",
+  q3: "Q3: ",
+  [CUSTOM_RANGE]: "Custom range",
+};
+
 const presetOptions = [
   <OptionGroupHeader key="fy" label="Financial Years (FY)" />,
   <Option
     key="fy26"
     value="fy26"
-    text="FY26: 1 Oct 2025 to 30 Sep 2026"
+    text="1 Oct 2025 to 30 Sep 2026"
     prefix="FY26:"
   >
     1 Oct 2025 to 30 Sep 2026
@@ -385,19 +394,28 @@ const presetOptions = [
   <Option
     key="fy25"
     value="fy25"
-    text="FY25: 1 Oct 2024 to 30 Sep 2025"
+    text="1 Oct 2024 to 30 Sep 2025"
     prefix="FY25:"
+    divider
   >
     1 Oct 2024 to 30 Sep 2025
   </Option>,
   <OptionGroupHeader key="q" label="Quarters (Q)" />,
-  <Option key="q4" value="q4" text="Q4: 1 Jul 2026 to 30 Sep 2026" prefix="Q4:">
+  <Option key="q4" value="q4" text="1 Jul 2026 to 30 Sep 2026" prefix="Q4:">
     1 Jul 2026 to 30 Sep 2026
   </Option>,
-  <Option key="q3" value="q3" text="Q3: 1 Apr 2026 to 30 Jun 2026" prefix="Q3:">
+  <Option
+    key="q3"
+    value="q3"
+    text="1 Apr 2026 to 30 Jun 2026"
+    prefix="Q3:"
+    divider
+  >
     1 Apr 2026 to 30 Jun 2026
   </Option>,
-  <Option key={CUSTOM_RANGE} value={CUSTOM_RANGE} text="Custom range" />,
+  <Option key={CUSTOM_RANGE} value={CUSTOM_RANGE} text="" prefix="Custom range">
+    {""}
+  </Option>,
 ];
 
 type PresetFormProps = {
@@ -423,62 +441,74 @@ const PresetForm = ({
   const periodError = showErrors && !period ? "Select a date range" : undefined;
 
   return (
-    <form
-      noValidate
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        setShowErrors(true);
-        if (
-          !period ||
-          (period === CUSTOM_RANGE && (!customDates[0] || !customDates[1]))
-        ) {
-          setSubmitted("");
-          return;
-        }
-        const data = new FormData(ev.currentTarget);
-        setSubmitted(
-          ["period", "custom-start", "custom-end"]
-            .filter((key) => data.has(key))
-            .map((key) => `${key}=${data.get(key)}`)
-            .join(", "),
-        );
-      }}
-    >
-      <Box display="flex" flexDirection="column" gap={2} maxWidth="400px">
-        <Typography>
-          This example is a form. Submit validates the fields and shows the
-          submitted values below.
-        </Typography>
-        <Select
-          id={selectId}
-          label="Date range"
-          inputHint="Choose a financial year, a quarter, or your own dates"
-          required
-          size="medium"
-          value={period}
-          onChange={(ev) => {
-            setPeriod(ev.target.value);
-            setShowErrors(false);
+    <>
+      <Typography>
+        This example is a form. Submit validates the fields and shows the
+        submitted values below.
+      </Typography>
+      <Box
+        minHeight={period === CUSTOM_RANGE ? "700px" : undefined}
+        width="300px"
+      >
+        <Form
+          noValidate
+          saveButton={<Button type="submit">Submit</Button>}
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            setShowErrors(true);
+            if (
+              !period ||
+              (period === CUSTOM_RANGE && (!customDates[0] || !customDates[1]))
+            ) {
+              setSubmitted("");
+              return;
+            }
+            const data = new FormData(ev.currentTarget);
+            setSubmitted(
+              ["period", "custom-start", "custom-end"]
+                .filter((key) => data.has(key))
+                .map((key) => `${key}=${data.get(key)}`)
+                .join(", "),
+            );
           }}
-          error={periodError}
         >
-          {presetOptions}
-        </Select>
-        {/* Select submits the option's text, so a hidden input submits its value instead. */}
-        <input type="hidden" name="period" value={period} />
-        {/* Shown only while Custom range is chosen. The dates stay in state, so they come back. */}
-        {period === CUSTOM_RANGE &&
-          renderCustomRange({
-            customDates,
-            setCustomDates,
-            showErrors,
-          })}
-        <Box>
-          <Button type="submit">Submit</Button>
-        </Box>
-        {submitted && <Typography>Submitted: {submitted}</Typography>}
+          <Box display="flex" flexDirection="column" gap={2}>
+            <Select
+              id={selectId}
+              label="Date range"
+              inputHint="Choose a financial year, a quarter, or your own dates"
+              required
+              size="medium"
+              listMaxHeight={400}
+              value={period}
+              prefix={presetPrefixes[period]}
+              onChange={(ev) => {
+                setPeriod(ev.target.value);
+                setShowErrors(false);
+                setSubmitted("");
+              }}
+              error={periodError}
+            >
+              {presetOptions}
+            </Select>
+            {/* Select submits the option's text, so a hidden input submits its value instead. */}
+            <input type="hidden" name="period" value={period} />
+            {/* Shown only while Custom range is chosen. The dates stay in state, so they come back. */}
+            {period === CUSTOM_RANGE &&
+              renderCustomRange({
+                customDates,
+                setCustomDates,
+                showErrors,
+              })}
+          </Box>
+        </Form>
+        {submitted && (
+          <Box mt={4}>
+            <Typography>Submitted: {submitted}</Typography>
+          </Box>
+        )}
       </Box>
-    </form>
+    </>
   );
 };
 
@@ -563,29 +593,31 @@ export const InForm: Story = () => {
   const [submitted, setSubmitted] = useState<string[]>([]);
 
   return (
-    <form
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        const data = new FormData(ev.currentTarget);
-        setSubmitted([
-          `Standard: ${data.get("standard-start")} to ${data.get("standard-end")}`,
-          `Combined: ${data.get("combined-start")} to ${data.get("combined-end")}`,
-        ]);
-      }}
-    >
-      <Box display="flex" flexDirection="column" gap={2}>
-        <StandardDateRangeWithState name="standard" />
-        <Box>
+    <Box width="300px" minHeight="700px">
+      <Form
+        saveButton={<Button type="submit">Submit</Button>}
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          const data = new FormData(ev.currentTarget);
+          setSubmitted([
+            `Standard: ${data.get("standard-start")} to ${data.get("standard-end")}`,
+            `Combined: ${data.get("combined-start")} to ${data.get("combined-end")}`,
+          ]);
+        }}
+      >
+        <Box display="flex" flexDirection="column" gap={2}>
+          <StandardDateRangeWithState name="standard" />
           <CombinedDateRangeWithState label="Date range" name="combined" />
         </Box>
-        <Box>
-          <Button type="submit">Submit</Button>
+      </Form>
+      {submitted.length > 0 && (
+        <Box mt={4}>
+          {submitted.map((line) => (
+            <Box key={line}>{line}</Box>
+          ))}
         </Box>
-        {submitted.map((line) => (
-          <Box key={line}>{line}</Box>
-        ))}
-      </Box>
-    </form>
+      )}
+    </Box>
   );
 };
 InForm.storyName = "In a Form";

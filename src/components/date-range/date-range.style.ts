@@ -25,7 +25,7 @@ const rangeSizeConfig = {
     gap: "var(--global-space-comp-xl)",
     font: "var(--global-font-static-comp-regular-l)",
     padding: "var(--global-space-comp-l)",
-    inputMinWidth: "281px",
+    inputMinWidth: "280px",
   },
 };
 
@@ -89,7 +89,7 @@ export const StyledCombinedTrigger = styled.button`
 export const StyledTextInput = styled(StyledTextInputBase)`
   ${({ $size }) => css`
     width: fit-content;
-    min-width: min(${rangeSizeConfig[$size].inputMinWidth}, 100%);
+    min-width: ${rangeSizeConfig[$size].inputMinWidth};
     max-width: 100%;
   `}
 

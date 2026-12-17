@@ -129,6 +129,8 @@ below the inputs, as in the last example.
 
 ### Combined default
 
+The combined field has a minimum width of 224px at small size, 240px at medium size, and 280px at large size. It can grow to fit a longer date format. Allow enough space in the layout, as the field can overflow a container narrower than its minimum width.
+
 The button shows the start date followed by "to" once the first date is picked, then the whole range.
 Picking a date does not close the calendar. Clear empties the selection and keeps the calendar open.
 
@@ -160,8 +162,8 @@ with `rawValue: null` for an invalid date; show the problem with `error`.
 A preset date range is not a variant. Build it from a [Select](../?path=/docs/select--docs) of the ranges your
 product defines and a date range for Custom range:
 
-- Pass the ranges to `Select` as `Option` elements, optionally under `OptionGroupHeader` headings. To make a prefix
-  such as "FY26:" bold in the list, write it in the option's children; `text` is what the field shows.
+- Pass the ranges to `Select` as `Option` elements, optionally under `OptionGroupHeader` headings. Use the `prefix`
+  prop for a prefix such as "FY26:"; `text` is what the field shows.
 - Add a Custom range `Option` last, with a value of your choice, and render a date range below the `Select` only while
   it is selected. Use a Combined date range when the dates are close together, or a Standard one when they are far
   apart. Keep its dates in your state, so they are still there if Custom range is chosen again.

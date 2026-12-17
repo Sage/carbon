@@ -22,7 +22,7 @@ import useDatePickerMonthSync from "../hooks/useDatePickerMonthSync";
 import useDatePickerMonthYearSelection from "../hooks/useDatePickerMonthYearSelection";
 
 const pickerPopoverMiddleware = [
-  offset(3),
+  offset(4),
   flip({
     fallbackPlacements: ["bottom-end", "top-start", "top-end"],
   }),
@@ -231,7 +231,7 @@ export const DatePicker = ({
                 data-role="date-picker-clear"
                 data-element="clear"
                 variant="default"
-                variantType="secondary"
+                variantType="tertiary"
                 size="small"
                 onClick={onClear}
               >
