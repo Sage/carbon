@@ -52,7 +52,6 @@ test("renders localized weekday headers", () => {
       <DatePickerWithInput
         onRequestPickerClose={() => {}}
         open
-        disablePortal
         selectedDate={new Date(2019, 3, 4)}
       />
     </I18nProvider>,
@@ -60,6 +59,26 @@ test("renders localized weekday headers", () => {
 
   expect(screen.getByText("So", { selector: "span" })).toBeVisible();
   expect(screen.getByText("Sonntag")).toBeInTheDocument();
+});
+
+test("uses the active locale for range date button names", () => {
+  render(
+    <I18nProvider locale={deDE}>
+      <DatePickerWithInput
+        mode="range"
+        onRequestPickerClose={() => {}}
+        open
+        selectedRange={{
+          from: new Date(2019, 3, 4),
+          to: new Date(2019, 3, 4),
+        }}
+      />
+    </I18nProvider>,
+  );
+
+  expect(
+    screen.getByRole("button", { name: /Donnerstag, 4\. April 2019/ }),
+  ).toBeInTheDocument();
 });
 
 test("uses the active locale for single-date button names", () => {
@@ -124,6 +143,24 @@ test("uses a picker-provided locale for month options and weekday headers", () =
   expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
 });
 
+test("uses the en-GB provider locale for range day names by default", () => {
+  render(
+    <DatePickerWithInput
+      mode="range"
+      onRequestPickerClose={() => {}}
+      open
+      selectedRange={{
+        from: new Date(2019, 6, 4),
+        to: new Date(2019, 6, 4),
+      }}
+    />,
+  );
+
+  expect(
+    screen.getByRole("button", { name: /Thursday, 4 July 2019/ }),
+  ).toBeInTheDocument();
+});
+
 test("uses the en-GB provider locale for single-date names by default", () => {
   render(
     <DatePickerWithInput
@@ -145,9 +182,7 @@ test("does not render when closed", () => {
 });
 
 test("renders month and year selects instead of navigation buttons", () => {
-  render(
-    <DatePickerWithInput onRequestPickerClose={() => {}} open disablePortal />,
-  );
+  render(<DatePickerWithInput onRequestPickerClose={() => {}} open />);
 
   expect(
     screen.getByRole("combobox", { name: "Choose the month" }),
@@ -164,9 +199,7 @@ test("renders month and year selects instead of navigation buttons", () => {
 });
 
 test("renders the calendar dialog with a static aria-label from locale", () => {
-  render(
-    <DatePickerWithInput onRequestPickerClose={() => {}} open disablePortal />,
-  );
+  render(<DatePickerWithInput onRequestPickerClose={() => {}} open />);
 
   expect(screen.getByRole("dialog")).toHaveAttribute(
     "aria-label",
@@ -174,10 +207,24 @@ test("renders the calendar dialog with a static aria-label from locale", () => {
   );
 });
 
-test("describes the calendar dialog with keyboard instructions from locale", () => {
+test("names the calendar dialog by `ariaLabelledBy` instead of the locale in range mode", () => {
   render(
-    <DatePickerWithInput onRequestPickerClose={() => {}} open disablePortal />,
+    <>
+      <span id="field-label">Start date</span>
+      <DatePickerWithInput
+        onRequestPickerClose={() => {}}
+        open
+        ariaLabelledBy="field-label"
+      />
+    </>,
   );
+
+  const dialog = screen.getByRole("dialog", { name: "Start date" });
+  expect(dialog).not.toHaveAttribute("aria-label");
+});
+
+test("describes the calendar dialog with keyboard instructions from locale", () => {
+  render(<DatePickerWithInput onRequestPickerClose={() => {}} open />);
 
   const dialog = screen.getByRole("dialog");
   const description = screen.getByText(
@@ -208,7 +255,7 @@ test("describes the calendar dialog with a locale override", () => {
         },
       }}
     >
-      <DatePickerWithInput onRequestPickerClose={() => {}} open disablePortal />
+      <DatePickerWithInput onRequestPickerClose={() => {}} open />
     </I18nProvider>,
   );
 
@@ -221,11 +268,7 @@ test("renders a Close button that closes the picker and refocuses the input", as
   const user = userEvent.setup();
   const onRequestPickerClose = jest.fn();
   render(
-    <DatePickerWithInput
-      onRequestPickerClose={onRequestPickerClose}
-      open
-      disablePortal
-    />,
+    <DatePickerWithInput onRequestPickerClose={onRequestPickerClose} open />,
   );
 
   await user.click(screen.getByRole("button", { name: "Close" }));
@@ -239,7 +282,6 @@ test("disables dates outside the configured range", () => {
     <DatePickerWithInput
       onRequestPickerClose={() => {}}
       open
-      disablePortal
       selectedDate={new Date(2019, 3, 4)}
       minDate="2019-04-04"
       maxDate="2019-04-30"
@@ -262,7 +304,6 @@ test("allows navigating to, and viewing, a month outside minDate/maxDate via the
     <DatePickerWithInput
       onRequestPickerClose={() => {}}
       open
-      disablePortal
       selectedDate={new Date(2024, 5, 15)}
       minDate="2024-06-10"
       maxDate="2024-06-20"
@@ -287,7 +328,6 @@ test("supports a custom yearRangeOffset to narrow the year selector options", ()
     <DatePickerWithInput
       onRequestPickerClose={() => {}}
       open
-      disablePortal
       selectedDate={new Date(2025, 5, 15)}
       yearRangeOffset={1}
     />,

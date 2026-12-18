@@ -97,7 +97,7 @@ Use `pickerProps` for advanced calendar configuration. The calendar defaults to 
 
 ### With custom width
 
-You can use the `maxWidth` prop to set a custom width for the date input, with accepts any valid CSS string.
+Use the `maxWidth` prop to set a custom width for the date input; it accepts any valid CSS width string. The input has a minimum width of 128px at small size, 144px at medium size, and 176px at large size. These minimums also apply when using `inputWidth` or `maxWidth`, so a smaller requested width will not shrink the input below its minimum. Allow enough space in the layout: the input can overflow a narrower container.
 
 <Canvas of={DateStories.WithCustomWidth} />
 

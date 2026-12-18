@@ -4,7 +4,10 @@ import type { Day, Locale } from "date-fns";
 import useLocale from "../../../../hooks/__internal__/useLocale";
 
 /** Derives localized picker labels and weekday names. */
-const useDatePickerLocale = (localeOverride?: Partial<Locale>) => {
+const useDatePickerLocale = (
+  localeOverride?: Partial<Locale>,
+  mode: "single" | "range" = "single",
+) => {
   const locale = useLocale();
   const calendarLocale = { ...locale.date.dateFnsLocale(), ...localeOverride };
   const { localize, options } = calendarLocale;
@@ -26,10 +29,17 @@ const useDatePickerLocale = (localeOverride?: Partial<Locale>) => {
     };
   }, [localeLanguage, localize]);
 
+  const { ariaLabels } = locale.date;
+
   return {
-    datePickerDialogAriaLabel: locale.date.ariaLabels.chooseDate?.(),
-    datePickerDescription: locale.date.ariaLabels.openCalendarDescription?.(),
-    closeButtonLabel: locale.date.ariaLabels.closeButton?.(),
+    datePickerDialogAriaLabel: ariaLabels.chooseDate?.(),
+    datePickerDescription:
+      mode === "range"
+        ? ariaLabels.rangeCalendarDescription?.()
+        : ariaLabels.openCalendarDescription?.(),
+    closeButtonLabel: ariaLabels.closeButton?.(),
+    clearButtonLabel: ariaLabels.clearButton?.(),
+    applyButtonLabel: ariaLabels.applyButton?.(),
     // Always pass an explicit locale so DayPicker does not fall back to its en-US default.
     dayPickerLocale: calendarLocale,
     localize,
