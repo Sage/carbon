@@ -571,3 +571,31 @@ description: Carbon Menu component props and usage examples.
   }
 ```
 
+
+### AnimatedItems
+
+**Render**
+
+```tsx
+function AnimatedItemsStory() {
+    const [animationKey, setAnimationKey] = useState(0);
+
+    return (
+      <Box display="flex" gap={3} alignItems="flex-start">
+        <Menu key={animationKey}>
+          <MenuItem animateIn submenu="Menu" clickToOpen>
+            <MenuItem href="#home">Home</MenuItem>
+            <MenuItem href="#reports">Reports</MenuItem>
+          </MenuItem>
+          <MenuItem href="#settings" animateIn>
+            Settings
+          </MenuItem>
+        </Menu>
+        <Button onClick={() => setAnimationKey((key) => key + 1)}>
+          Replay entrance animation
+        </Button>
+      </Box>
+    );
+  }
+```
+

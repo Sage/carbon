@@ -85,14 +85,14 @@ describe("VerticalMenuItem", () => {
       );
       expect(screen.getByTestId("item-wrapper")).toHaveStyleRule(
         "background",
-        "var(--nav-secondary-bg-selected)",
+        "var(--nav-primary-bg-selected)",
         {
           modifier: ":before",
         },
       );
     });
 
-    it("should not override active state when mouseover detected", async () => {
+    it("should keep the active marker visible on hover and focus", async () => {
       const user = userEvent.setup();
       render(
         <VerticalMenu>
@@ -102,7 +102,7 @@ describe("VerticalMenuItem", () => {
 
       await user.hover(screen.getByRole("listitem"));
 
-      expect(screen.getByTestId("item-wrapper")).toHaveStyleRule(
+      expect(screen.getByTestId("item-wrapper")).not.toHaveStyleRule(
         "background",
         "transparent",
         {
@@ -110,7 +110,7 @@ describe("VerticalMenuItem", () => {
         },
       );
 
-      expect(screen.getByTestId("item-wrapper")).toHaveStyleRule(
+      expect(screen.getByTestId("item-wrapper")).not.toHaveStyleRule(
         "background",
         "transparent",
         {
@@ -475,6 +475,30 @@ describe("VerticalMenuItem", () => {
       );
     });
 
+    it.each([
+      ["iconType", { iconType: "home" as const }],
+      ["customIcon", { customIcon: <span>icon</span> }],
+    ])(
+      "should indent children to line up with the parent's title when the parent has an %s",
+      async (_, iconProps) => {
+        const user = userEvent.setup();
+
+        render(
+          <VerticalMenu>
+            <VerticalMenuItem title="Item1" {...iconProps}>
+              <VerticalMenuItem title="ChildItem1" />
+            </VerticalMenuItem>
+          </VerticalMenu>,
+        );
+
+        await user.click(screen.getByRole("button", { name: /Item1/ }));
+        expect(screen.getAllByRole("list")[1]).toHaveStyleRule(
+          "padding-left",
+          "calc(var(--global-size-2-xs) + var(--global-space-comp-m))",
+        );
+      },
+    );
+
     it("should render adornment passed as a render function", async () => {
       const user = userEvent.setup();
 
@@ -511,7 +535,7 @@ describe("VerticalMenuItem", () => {
 
       expect(screen.getByTestId("item")).toHaveStyleRule(
         "background",
-        "var(--nav-secondary-bg-selected)",
+        "var(--nav-primary-bg-selected)",
         {
           modifier: ":before",
         },
@@ -525,6 +549,53 @@ describe("VerticalMenuItem", () => {
           modifier: ":before",
         },
       );
+    });
+  });
+
+  describe("when collapsed", () => {
+    it("does not show a flyout arrow for a custom component that cannot toggle children", async () => {
+      const user = userEvent.setup();
+      render(
+        <VerticalMenu collapsed>
+          <VerticalMenuItem title="Parent" component="button">
+            <VerticalMenuItem title="Child" href="#child" />
+          </VerticalMenuItem>
+        </VerticalMenu>,
+      );
+
+      expect(IconMock).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: "caret_right" }),
+        expect.anything(),
+      );
+      await user.click(screen.getByRole("button", { name: "Parent" }));
+      await user.keyboard("{Enter}");
+      expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    });
+
+    it.each([
+      { description: "a default parent", props: {} },
+      {
+        description: "href taking precedence over a custom component",
+        props: { component: "button" as const, href: "#parent" },
+      },
+    ])("shows a working flyout arrow for $description", async ({ props }) => {
+      const user = userEvent.setup();
+      render(
+        <VerticalMenu collapsed>
+          <VerticalMenuItem title="Parent" {...props}>
+            <VerticalMenuItem title="Child" href="#child" />
+          </VerticalMenuItem>
+        </VerticalMenu>,
+      );
+
+      expect(IconMock).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "caret_right" }),
+        expect.anything(),
+      );
+      await user.click(
+        screen.getByRole(props.href ? "link" : "button", { name: "Parent" }),
+      );
+      expect(screen.getByRole("group", { name: "Parent" })).toBeVisible();
     });
   });
 

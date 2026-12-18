@@ -28,6 +28,7 @@ import SubmenuContext, {
   SubmenuContextProps,
 } from "../__internal__/submenu/submenu.context";
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
+import useStableCallback from "../../../hooks/__internal__/useStableCallback/useStableCallback";
 import Icon, { IconType } from "../../icon";
 import { TagProps } from "../../../__internal__/utils/helpers/tags";
 import MenuItemVariantContext from "../__internal__/menu-item-variant.context";
@@ -104,6 +105,8 @@ interface MenuItemBaseProps
    * This prop is only applicable if the item has a submenu.
    * */
   submenuMinWidth?: string;
+  /** Animates a top-level item's entrance on mount. Respects reduced motion. */
+  animateIn?: boolean;
 }
 
 export interface MenuWithChildren extends MenuItemBaseProps {
@@ -138,6 +141,7 @@ export const MenuItem = forwardRef<
       submenu,
       submenuMaxWidth,
       submenuMinWidth,
+      animateIn = false,
       children,
       href,
       onClick,
@@ -184,6 +188,17 @@ export const MenuItem = forwardRef<
     );
 
     const menuItemId = useIdPolyfill();
+    const [isSubmenuOpen, setIsSubmenuOpen] = useState(false);
+    
+    const handleSubmenuOpen = useStableCallback(() => {
+      setIsSubmenuOpen(true);
+      onSubmenuOpen?.();
+    });
+
+    const handleSubmenuClose = useStableCallback(() => {
+      setIsSubmenuOpen(false);
+      onSubmenuClose?.();
+    });
 
     const {
       inFullscreenView,
@@ -196,6 +211,7 @@ export const MenuItem = forwardRef<
 
     const submenuContext = useContext<SubmenuContextProps>(SubmenuContext);
     const isInSubmenu = Object.keys(submenuContext).length > 0;
+    const shouldAnimateIn = animateIn && !isInSubmenu && !inFullscreenView;
     const {
       submenuFocusId,
       updateFocusId: updateSubmenuFocusId,
@@ -334,19 +350,22 @@ export const MenuItem = forwardRef<
           $maxWidth={itemMaxWidth}
           {...rest}
           $inFullscreenView={inFullscreenView}
+          $menuVariant={menuVariant}
+          $isSubmenuOpen={isSubmenuOpen}
           id={menuItemId}
           as={as}
           onFocus={handleFocus}
         >
           <Submenu
+            animateIn={shouldAnimateIn}
             title={submenuTitle}
             submenuDirection={submenuDirection}
             clickToOpen={clickToOpen}
             maxWidth={maxWidth}
             asPassiveItem={asPassiveItem}
             aria-label={ariaLabel}
-            onSubmenuOpen={onSubmenuOpen}
-            onSubmenuClose={onSubmenuClose}
+            onSubmenuOpen={handleSubmenuOpen}
+            onSubmenuClose={handleSubmenuClose}
             submenuMaxWidth={submenuMaxWidth}
             submenuMinWidth={submenuMinWidth}
             selected={selected}
@@ -375,11 +394,13 @@ export const MenuItem = forwardRef<
         $maxWidth={itemMaxWidth}
         {...rest}
         $inFullscreenView={inFullscreenView}
+        $menuVariant={menuVariant}
         id={menuItemId}
         as={as}
         onFocus={handleFocus}
       >
         <StyledMenuItemWrapper
+          $animateIn={shouldAnimateIn}
           as={onClick && !href ? "button" : "a"}
           $menuVariant={menuVariant}
           data-element="menu-item-wrapper"

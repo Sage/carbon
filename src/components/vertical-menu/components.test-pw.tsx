@@ -13,6 +13,173 @@ import {
 import Confirm from "../confirm/confirm.component";
 import Box from "../box";
 import Pill from "../pill";
+import Dialog from "../dialog";
+
+const FlyoutChildWithDialog = () => {
+  const [open, setOpen] = useState(false);
+  const [activations, setActivations] = useState(0);
+  return (
+    <>
+      <VerticalMenuItem
+        title="Open child dialog"
+        onClick={() => setOpen(true)}
+      />
+      <Dialog title="Child dialog" open={open} onCancel={() => setOpen(false)}>
+        <a
+          href="#dialog-link"
+          onClick={(event) => {
+            event.preventDefault();
+            setActivations((count) => count + 1);
+          }}
+        >
+          Dialog link
+        </a>
+        <button type="button">Next dialog control</button>
+        <output aria-label="Dialog link activations">{activations}</output>
+      </Dialog>
+    </>
+  );
+};
+
+export const CollapsedMenuWithPortalledChildDialog = () => (
+  <VerticalMenu collapsed height="auto">
+    <VerticalMenuItem title="Actions" iconType="home">
+      <FlyoutChildWithDialog />
+    </VerticalMenuItem>
+  </VerticalMenu>
+);
+
+export const VerticalMenuWithOtherControl = () => {
+  const [escapeCount, setEscapeCount] = useState(0);
+  return (
+    <>
+      <VerticalMenu collapsed height="auto">
+        <VerticalMenuItem title="Home" iconType="home" href="#home" />
+        <li>
+          <button
+            type="button"
+            onKeyUp={(event) => {
+              if (event.key === "Escape") setEscapeCount((count) => count + 1);
+            }}
+          >
+            Other navigation control
+          </button>
+        </li>
+      </VerticalMenu>
+      <output aria-label="Escape events">{escapeCount}</output>
+    </>
+  );
+};
+
+export const VerticalMenuWithActionDialog = ({
+  nonModalDialog = false,
+}: {
+  nonModalDialog?: boolean;
+}) => {
+  const [open, setOpen] = useState(false);
+  const openerRef = React.useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={openerRef} type="button" onClick={() => setOpen(true)}>
+        Open separate dialog
+      </button>
+      <VerticalMenu collapsed height="auto">
+        <VerticalMenuItem title="Home" iconType="home" href="#home" />
+        <VerticalMenuItem title="Actions" iconType="bullet_list">
+          <VerticalMenuItem
+            title="Open action dialog"
+            onClick={() => setOpen(true)}
+          />
+        </VerticalMenuItem>
+      </VerticalMenu>
+      {nonModalDialog ? (
+        open && (
+          <div role="dialog" aria-label="Action dialog">
+            <button
+              type="button"
+              onKeyUp={(event) => {
+                if (event.key === "Escape") {
+                  setOpen(false);
+                  openerRef.current?.focus();
+                }
+              }}
+            >
+              Dialog action
+            </button>
+          </div>
+        )
+      ) : (
+        <Dialog
+          title="Action dialog"
+          open={open}
+          onCancel={() => setOpen(false)}
+        >
+          <button type="button">Dialog action</button>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
+const LegacyNavigationLink = ({
+  to,
+  children,
+  className,
+}: {
+  to: string;
+  children?: React.ReactNode;
+  className?: string;
+}) => (
+  <a
+    href={to}
+    className={className}
+    onClick={(event) => event.preventDefault()}
+  >
+    {children}
+  </a>
+);
+
+export const VerticalMenuReviewCases = () => {
+  const [destination, setDestination] = useState("None");
+  return (
+    <>
+      <VerticalMenu collapsed height="auto" aria-label="Review navigation">
+        <VerticalMenuItem
+          title="Custom link"
+          iconType="home"
+          component={LegacyNavigationLink}
+          to="#custom"
+        />
+        <VerticalMenuItem title="Transactions" iconType="bullet_list">
+          <VerticalMenuItem title="Section heading" />
+          <li>
+            <button type="button" disabled>
+              Disabled action
+            </button>
+          </li>
+          <li hidden>
+            <a href="#hidden">Hidden link</a>
+          </li>
+          <li>
+            <a href="#skipped" tabIndex={-1}>
+              Skipped link
+            </a>
+          </li>
+          <VerticalMenuItem
+            title="Draft"
+            href="#draft"
+            onClick={(event) => {
+              event.preventDefault();
+              setDestination("Draft");
+            }}
+          />
+          <VerticalMenuItem title="Completed" href="#completed" />
+        </VerticalMenuItem>
+      </VerticalMenu>
+      <output aria-label="Navigation result">{destination}</output>
+    </>
+  );
+};
 
 export const VerticalMenuDefaultComponent = (
   props: Partial<VerticalMenuProps>,
@@ -478,5 +645,56 @@ export const CustomItemHeight = () => {
     <VerticalMenu>
       <VerticalMenuItem height="100px" iconType="analysis" title="Item 1" />
     </VerticalMenu>
+  );
+};
+
+export const ActiveItem = () => {
+  return (
+    <VerticalMenu aria-label="Navigation">
+      <VerticalMenuItem iconType="home" title="Home" href="#home" active />
+    </VerticalMenu>
+  );
+};
+
+export const NestedItems = () => {
+  return (
+    <VerticalMenu aria-label="Navigation">
+      <VerticalMenuItem iconType="bullet_list" title="With icon" defaultOpen>
+        <VerticalMenuItem title="Icon child" href="#icon-child" />
+      </VerticalMenuItem>
+      <VerticalMenuItem title="Without icon" defaultOpen>
+        <VerticalMenuItem title="Plain child" href="#plain-child" />
+      </VerticalMenuItem>
+    </VerticalMenu>
+  );
+};
+
+export const CollapsedVerticalMenu = ({
+  withTallFlyout = false,
+}: {
+  withTallFlyout?: boolean;
+}) => {
+  return (
+    <Box height="100vh" display="flex">
+      <VerticalMenu aria-label="Navigation" collapsed>
+        <VerticalMenuItem iconType="home" title="Home" href="#home" />
+        <VerticalMenuItem iconType="bullet_list" title="Transactions">
+          <VerticalMenuItem title="Draft" href="#draft" />
+          <VerticalMenuItem
+            title="A long item title that wraps inside the flyout"
+            href="#long"
+          />
+          {withTallFlyout &&
+            Array.from({ length: 20 }, (_, index) => (
+              <VerticalMenuItem
+                key={index}
+                title={`Extra item ${index + 1}`}
+                href={`#extra-${index + 1}`}
+              />
+            ))}
+        </VerticalMenuItem>
+        <VerticalMenuItem iconType="bank" title="Banking" href="#banking" />
+      </VerticalMenu>
+    </Box>
   );
 };

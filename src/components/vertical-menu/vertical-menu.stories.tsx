@@ -7,6 +7,7 @@ import useMediaQuery from "../../hooks/useMediaQuery";
 
 import Box from "../box";
 import Pill from "../pill";
+import { IconType } from "../icon";
 import {
   VerticalMenu,
   VerticalMenuItem,
@@ -144,6 +145,84 @@ export const Default: Story = () => (
   </Box>
 );
 Default.storyName = "Default";
+
+export const WithoutIcons: Story = () => (
+  <Box height="100vh">
+    <VerticalMenu aria-label="Vertical menu without icons">
+      <VerticalMenuItem
+        adornment={(isOpen) =>
+          !isOpen && (
+            <Pill borderColor="#fff" fill size="S">
+              10
+            </Pill>
+          )
+        }
+        title="Item 1"
+      >
+        <VerticalMenuItem
+          title="ChildItem 1"
+          href="#"
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              10
+            </Pill>
+          }
+        />
+        <VerticalMenuItem href="#" title="ChildItem 2" />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem href="#" title="Item 2" />
+
+      <VerticalMenuItem
+        title="Item 3"
+        defaultOpen
+        active={(isOpen) => !isOpen}
+        adornment={(isOpen) =>
+          !isOpen && (
+            <Pill borderColor="#fff" fill size="S">
+              129
+            </Pill>
+          )
+        }
+      >
+        <VerticalMenuItem
+          title="Very long text that will be wrapped"
+          href="#"
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              100
+            </Pill>
+          }
+        />
+        <VerticalMenuItem
+          title="Active item"
+          href="#"
+          active
+          adornment={
+            <Pill borderColor="#fff" fill size="S">
+              29
+            </Pill>
+          }
+        />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem title="Item 4" href="#" />
+
+      <VerticalMenuItem title="Item 5">
+        <VerticalMenuItem title="ChildItem 1" href="#" />
+        <VerticalMenuItem title="ChildItem 2" href="#" />
+      </VerticalMenuItem>
+
+      <VerticalMenuItem title="Item 6" href="#" />
+
+      <VerticalMenuItem title="Item 7 - More text to wrap the whole title. More text to wrap the whole title. More text to wrap the whole title.">
+        <VerticalMenuItem title="ChildItem 1" href="#" />
+        <VerticalMenuItem title="ChildItem 2" href="#" />
+      </VerticalMenuItem>
+    </VerticalMenu>
+  </Box>
+);
+WithoutIcons.storyName = "Without Icons";
 
 export const ItemWithOnClickHandler: Story = () => {
   const handleClick = (e: VerticalMenuItemClickEvent) => {
@@ -363,3 +442,61 @@ export const FullScreen: Story = () => {
   );
 };
 FullScreen.storyName = "Full Screen";
+
+export const Collapsed: Story = () => {
+  const [collapsed, setCollapsed] = useState(true);
+  const [current, setCurrent] = useState("/completed");
+  const go =
+    (href: string) =>
+    (e: VerticalMenuItemClickEvent): void => {
+      e.preventDefault();
+      setCurrent(href);
+    };
+  const link = (title: string, href: string, iconType?: IconType) => (
+    <VerticalMenuItem
+      title={title}
+      href={href}
+      iconType={iconType}
+      active={current === href}
+      ariaCurrent={current === href ? "page" : undefined}
+      onClick={go(href)}
+    />
+  );
+
+  return (
+    <Box height="640px" display="flex">
+      <VerticalMenu
+        aria-label="Collapsible navigation"
+        collapsed={collapsed}
+        width="260px"
+      >
+        {link("Home", "/home", "home")}
+        <VerticalMenuItem
+          iconType="bullet_list"
+          title="Transactions"
+          defaultOpen
+        >
+          {link("Draft", "/draft")}
+          {link("Completed", "/completed")}
+        </VerticalMenuItem>
+        <VerticalMenuItem iconType="credit_card" title="Get paid">
+          {link("Payment links", "/payment-links")}
+          {link("Invoices", "/invoices")}
+        </VerticalMenuItem>
+        {link("Customers", "/customers", "individual")}
+        {link("Banking", "/banking", "bank")}
+        {link("Reports", "/reports", "graph")}
+        {link("Income tax", "/income-tax", "money_bag")}
+        {link("Settings", "/settings", "settings")}
+        <VerticalMenuItem
+          mt="auto"
+          iconType={collapsed ? "box_arrow_right" : "box_arrow_left"}
+          title={collapsed ? "Expand" : "Collapse"}
+          onClick={() => setCollapsed((state) => !state)}
+        />
+      </VerticalMenu>
+    </Box>
+  );
+};
+Collapsed.storyName = "Collapsed";
+Collapsed.parameters = { chromatic: { disableSnapshot: false } };

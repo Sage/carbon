@@ -28,6 +28,8 @@ import FixedNavigationBarContext from "../../../navigation-bar/__internal__/fixe
 import { defaultFocusableSelectors as focusableSelectors } from "../../../../__internal__/focus-trap/focus-trap-utils";
 
 export interface SubmenuProps {
+  /** Animates the top-level trigger's entrance. */
+  animateIn?: boolean;
   /** Children elements */
   children: React.ReactNode;
   /** Custom className */
@@ -74,6 +76,7 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
   (
     {
       children,
+      animateIn = false,
       className,
       title,
       submenuDirection = "right",
@@ -421,6 +424,7 @@ const Submenu = React.forwardRef<HTMLAnchorElement, SubmenuProps>(
       >
         <StyledMenuItemWrapper
           {...rest}
+          $animateIn={animateIn}
           as={href ? "a" : "button"}
           className={className}
           $menuVariant={menuVariant}

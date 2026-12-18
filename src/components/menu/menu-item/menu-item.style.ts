@@ -1,4 +1,4 @@
-import styled, { css } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 import { padding, layout, flexbox, MaxWidthProps } from "styled-system";
 
@@ -14,6 +14,8 @@ export interface StyledMenuItemProps {
   $inFullscreenView?: boolean;
   $inSubmenu?: boolean;
   $removeHeight?: boolean;
+  $menuVariant?: MenuVariantType;
+  $isSubmenuOpen?: boolean;
 }
 
 export const StyledMenuItem = styled.li.attrs(
@@ -27,7 +29,23 @@ export const StyledMenuItem = styled.li.attrs(
   ${layout}
   ${flexbox}
 
-  ${({ $inSubmenu, $removeHeight, $inFullscreenView, $maxWidth }) => css`
+  ${({
+    $inSubmenu,
+    $removeHeight,
+    $inFullscreenView,
+    $maxWidth,
+    $menuVariant,
+    $isSubmenuOpen,
+  }) => css`
+    ${$menuVariant &&
+    !$inSubmenu &&
+    css`
+      /* Hover backgrounds are translucent, so they layer over the item's own background. */
+      background-color: ${$isSubmenuOpen
+        ? menuConfigVariants[$menuVariant].submenuOpenedBackground
+        : menuConfigVariants[$menuVariant].background};
+    `}
+
     ${$inSubmenu &&
     css`
       display: list-item;
@@ -78,6 +96,7 @@ const popoverOpenButtonOverrides = css`
 `;
 
 export interface StyledMenuItemWrapperProps {
+  $animateIn?: boolean;
   $menuVariant: MenuVariantType;
   $selected?: boolean;
   $hasSubmenu?: boolean;
@@ -91,9 +110,29 @@ export interface StyledMenuItemWrapperProps {
   $maxWidth?: MaxWidthProps["maxWidth"];
 }
 
+const menuItemIn = keyframes`
+  from {
+    transform: translateX(calc(-1 * var(--global-space-comp-s)));
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(var(--global-space-none));
+    opacity: 1;
+  }
+`;
+
 export const StyledMenuItemWrapper = styled.a.attrs(
   applyBaseTheme,
 )<StyledMenuItemWrapperProps>`
+  ${({ $animateIn }) =>
+    $animateIn &&
+    css`
+      @media (prefers-reduced-motion: no-preference) {
+        animation: ${menuItemIn} 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+    `}
+
   ${({
     $menuVariant,
     $selected,

@@ -36,7 +36,130 @@ import {
   MenuDividerComponent,
   MenuSegmentTitleComponentWithAdditionalMenuItem,
   MenuWithSegmentTitle,
+  AnimatedMenuItems,
+  AnimatedMenuAction,
 } from "./component.test-pw";
+
+test.describe("MenuItem entrance animation", () => {
+  test("should animate opted-in top-level buttons and links using the prototype keyframes", async ({
+    mount,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await mount(<AnimatedMenuItems />);
+
+    const trigger = page.getByRole("button", { name: /^Menu/ });
+    const settings = page.getByRole("link", { name: "Settings" });
+
+    for (const item of [trigger, settings]) {
+      await expect(item).toHaveCSS("animation-duration", "0.4s");
+      await expect(item).toHaveCSS(
+        "animation-timing-function",
+        "cubic-bezier(0.22, 1, 0.36, 1)",
+      );
+      await expect(item).toHaveCSS("animation-fill-mode", "both");
+      const frames = await item.evaluate((element) =>
+        (element.getAnimations()[0].effect as KeyframeEffect)
+          .getKeyframes()
+          .map((frame) => ({
+            transform: frame.transform,
+            opacity: frame.opacity,
+          })),
+      );
+      expect(frames).toEqual([
+        { transform: "translateX(-8px)", opacity: "0" },
+        { transform: "translateX(0px)", opacity: "1" },
+      ]);
+      await item.evaluate((element) => element.getAnimations()[0].finish());
+      await expect(item).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+      await expect(item).toHaveCSS("opacity", "1");
+    }
+
+    await expect(page.getByRole("link", { name: "Static item" })).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+    await trigger.click();
+    await expect(page.getByRole("link", { name: "Home" })).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+  });
+
+  for (const key of ["Enter", "Space"]) {
+    test(`should activate an animated action with ${key} and keep focus on it`, async ({
+      mount,
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await mount(<AnimatedMenuAction />);
+
+      const action = page.getByRole("button", { name: "Toggle navigation" });
+      await page.keyboard.press("Tab");
+      await expect(action).toBeFocused();
+      await page.keyboard.press(key);
+
+      await expect(
+        page.getByRole("status", { name: "Activation count" }),
+      ).toHaveText("1");
+      await expect(action).toBeFocused();
+    });
+  }
+
+  test("should preserve the entrance animation on rerender and replay it on remount", async ({
+    mount,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await mount(<AnimatedMenuAction />);
+
+    const action = page.getByRole("button", { name: "Toggle navigation" });
+    await action.evaluate((element) => {
+      const animation = element.getAnimations()[0];
+      animation.id = "initial-entrance";
+      animation.finish();
+    });
+
+    await action.press("Enter");
+    await expect(
+      page.getByRole("status", { name: "Activation count" }),
+    ).toHaveText("1");
+    expect(
+      await action.evaluate((element) => {
+        const animation = element.getAnimations()[0];
+        return { id: animation.id, playState: animation.playState };
+      }),
+    ).toEqual({ id: "initial-entrance", playState: "finished" });
+
+    await page.getByRole("button", { name: "Remount item" }).click();
+    expect(
+      await action.evaluate((element) => {
+        const animation = element.getAnimations()[0];
+        return {
+          id: animation.id,
+          duration: animation.effect?.getTiming().duration,
+        };
+      }),
+    ).toEqual({ id: "", duration: 400 });
+  });
+
+  test("should respect reduced motion for opted-in items", async ({
+    mount,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mount(<AnimatedMenuItems />);
+
+    for (const item of [
+      page.getByRole("button", { name: /^Menu/ }),
+      page.getByRole("link", { name: "Settings" }),
+    ]) {
+      await expect(item).toHaveCSS("animation-name", "none");
+      await expect(item).toHaveCSS("opacity", "1");
+      await expect(item).toHaveCSS("transform", "none");
+    }
+  });
+});
 
 test.describe("Prop tests for Menu component", () => {
   test("should verify the Search component is focusable by pressing the 'ArrowDown' and 'ArrowUp' keys", async ({

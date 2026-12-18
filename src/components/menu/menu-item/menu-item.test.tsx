@@ -23,6 +23,92 @@ import {
 import Logger from "../../../__internal__/utils/logger";
 import Search from "../../search";
 
+describe("MenuItem entrance animation", () => {
+  const media = "(prefers-reduced-motion: no-preference)";
+
+  it.each([undefined, false])(
+    "does not animate when animateIn is %s",
+    (animateIn) => {
+      render(
+        <Menu>
+          <MenuItem href="#home" animateIn={animateIn}>
+            Home
+          </MenuItem>
+        </Menu>,
+      );
+
+      const item = screen.getByRole("link", { name: "Home" });
+      expect(item).not.toHaveStyleRule("animation", expect.anything(), {
+        media,
+      });
+      expect(item).not.toHaveAttribute("animateIn");
+    },
+  );
+
+  it("animates an opted-in top-level item using the prototype timing", () => {
+    render(
+      <Menu>
+        <MenuItem href="#home" animateIn>
+          Home
+        </MenuItem>
+      </Menu>,
+    );
+
+    const item = screen.getByRole("link", { name: "Home" });
+    expect(item).toHaveStyleRule(
+      "animation",
+      expect.stringMatching(/^\S+ 400ms cubic-bezier\(0\.22,1,0\.36,1\) both$/),
+      { media },
+    );
+    expect(item).not.toHaveAttribute("animateIn");
+  });
+
+  it("animates a submenu trigger but does not animate nested items", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu>
+        <MenuItem submenu="Menu" animateIn clickToOpen>
+          <MenuItem href="#child" animateIn>
+            Child
+          </MenuItem>
+        </MenuItem>
+      </Menu>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Menu" });
+    expect(trigger).toHaveStyleRule(
+      "animation",
+      expect.stringContaining("400ms"),
+      { media },
+    );
+    expect(trigger).not.toHaveAttribute("animateIn");
+    await user.click(trigger);
+    expect(screen.getByRole("link", { name: "Child" })).not.toHaveStyleRule(
+      "animation",
+      expect.anything(),
+      { media },
+    );
+  });
+
+  it("does not animate items inside MenuFullscreen", () => {
+    render(
+      <Menu>
+        <MenuFullscreen isOpen onClose={() => {}}>
+          <MenuItem href="#home" animateIn>
+            Home
+          </MenuItem>
+        </MenuFullscreen>
+      </Menu>,
+    );
+
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveStyleRule(
+      "animation",
+      expect.anything(),
+      { media },
+    );
+  });
+});
+
 test("logs error if not used within Menu", () => {
   const loggerErrorSpy = jest
     .spyOn(Logger, "error")
@@ -1489,6 +1575,85 @@ describe("when MenuItem has a submenu", () => {
     await user.hover(screen.getByRole("link", { name: "Other Item" }));
 
     expect(onSubmenuCloseSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe("item background", () => {
+    const getItem = (name: string) =>
+      screen
+        .getAllByRole("listitem")
+        .find((item) => item.textContent?.startsWith(name)) as HTMLElement;
+
+    it.each([
+      ["black", "var(--nav-primary-bg-default)"],
+      ["white", "var(--nav-tertiary-bg-default)"],
+    ] as const)(
+      "gives a %s item's list item its background, so translucent hover colours layer over it",
+      (variant, background) => {
+        render(
+          <Menu variant={variant}>
+            <MenuItem href="#">Item</MenuItem>
+          </Menu>,
+        );
+
+        expect(getItem("Item")).toHaveStyleRule("background-color", background);
+      },
+    );
+
+    it.each([
+      ["black", "var(--nav-primary-bg-default)", "var(--nav-primary-bg-child)"],
+      [
+        "white",
+        "var(--nav-tertiary-bg-default)",
+        "var(--nav-tertiary-bg-child)",
+      ],
+    ] as const)(
+      "gives a %s parent's list item the child background while its submenu is open",
+      async (variant, background, childBackground) => {
+        const user = userEvent.setup();
+        render(
+          <Menu variant={variant}>
+            <MenuItem submenu="Parent">
+              <MenuItem href="#">Child</MenuItem>
+            </MenuItem>
+            <MenuItem href="#">Other</MenuItem>
+          </Menu>,
+        );
+
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          background,
+        );
+
+        await user.hover(screen.getByRole("button", { name: "Parent" }));
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          childBackground,
+        );
+
+        await user.hover(screen.getByRole("link", { name: "Other" }));
+        expect(getItem("Parent")).toHaveStyleRule(
+          "background-color",
+          background,
+        );
+      },
+    );
+
+    it("leaves submenu items to the submenu's background", async () => {
+      const user = userEvent.setup();
+      render(
+        <Menu variant="black">
+          <MenuItem submenu="Parent">
+            <MenuItem href="#">Child</MenuItem>
+          </MenuItem>
+        </Menu>,
+      );
+
+      await user.hover(screen.getByRole("button", { name: "Parent" }));
+      expect(getItem("Child")).not.toHaveStyleRule(
+        "background-color",
+        expect.anything(),
+      );
+    });
   });
 
   it("should render with `icon`", () => {
