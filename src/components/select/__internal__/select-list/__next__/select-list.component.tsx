@@ -33,11 +33,15 @@ import SelectPortalContext from "../../select-portal.context";
 import useModalManager from "../../../../../hooks/__internal__/useModalManager";
 import isExpectedOption from "../../utils/is-expected-option";
 import useIdPolyfill from "../../../../../hooks/__internal__/useIdPolyfill";
+import createSelectedValueMatcher from "../../utils/create-selected-value-matcher";
+import useSelectListFilterNavigation from "./use-select-list-filter-navigation";
+import highlightMatchingText from "../../../../../__internal__/highlight-matching-text/highlight-matching-text.component";
 import useSelectListVirtualization, {
   type SelectVirtualRow,
 } from "./use-select-list-virtualization";
 
 const OPEN_LOADING_ANNOUNCEMENT_DELAY = 1000;
+const NO_RESULTS_ANNOUNCEMENT_DELAY = 500;
 
 const SelectPopoverMenu = (props: PopoverMenuProps<HTMLInputElement>) => (
   <PopoverMenu<HTMLInputElement> {...props} />
@@ -73,6 +77,15 @@ const StyledSelectPopoverMenu = styled(SelectPopoverMenu)`
       `var(--global-space-comp-${size === "small" ? "2-xs" : "xs"})`};
   }
 
+  [data-element="select-no-results"] {
+    padding-inline: var(--global-space-comp-m);
+    cursor: default;
+
+    [data-element="menu-item-label"] {
+      color: var(--input-dropdown-label-alt);
+    }
+  }
+
   [data-component="popover-menu-divider"] {
     margin: 0;
     padding: ${({ size }) =>
@@ -93,6 +106,8 @@ const StyledOptionLeading = styled.span<{
 }>`
   display: flex;
   align-items: center;
+  gap: ${({ $size }) =>
+    `var(--global-space-comp-${$size === "small" ? "xs" : "s"})`};
   padding-right: ${({ $size }) =>
     `var(--global-space-comp-${$size === "small" ? "xs" : "s"})`};
 `;
@@ -115,7 +130,7 @@ export interface SelectListOnSelectData {
   /** The visible text of the selected option */
   text?: string;
   /** The internal value of the selected option */
-  value?: string | Record<string, unknown>;
+  value: string | Record<string, unknown>;
 }
 
 export interface NextSelectListProps {
@@ -135,6 +150,12 @@ export interface NextSelectListProps {
   placement?: React.ComponentProps<typeof PopoverMenu>["placement"];
   /** The currently selected value, used to render the selected tick */
   selectedValue?: string | Record<string, unknown>;
+  /** Selected values in a multi-select. Options remain open after selection. */
+  selectedValues?: (string | Record<string, unknown>)[];
+  /** Filter options by their visible text. */
+  filterText?: string;
+  /** Message shown when filtering leaves no options. */
+  noResultsMessage?: string;
   /** Renders the control (e.g. the Select textbox) that the list is anchored to */
   popoverControl: (
     ref: Readonly<React.RefObject<HTMLInputElement | null>>,
@@ -249,6 +270,9 @@ const SelectList = ({
   maxHeight,
   placement = "bottom",
   selectedValue,
+  selectedValues,
+  filterText,
+  noResultsMessage,
   popoverControl,
   controlElement,
   controlWrapperStyle,
@@ -323,10 +347,33 @@ const SelectList = ({
 
   const generatedListId = useIdPolyfill();
   const listId = id ?? `select-list-${generatedListId}`;
-  const groups = useMemo(
-    () => buildOptionGroups(children, selectedValue),
-    [children, selectedValue],
+  const matchesSelectedValue = useMemo(
+    () =>
+      selectedValues ? createSelectedValueMatcher(selectedValues) : undefined,
+    [selectedValues],
   );
+  const groups = useMemo(() => {
+    const result = buildOptionGroups(children, selectedValue);
+    for (const group of result) {
+      group.rows = group.rows
+        .filter((row) =>
+          !filterText
+            ? true
+            : row.option?.props.text
+                ?.toLowerCase()
+                .includes(filterText.toLowerCase()),
+        )
+        .map((row, groupIndex) => ({
+          ...row,
+          groupIndex,
+          selected: matchesSelectedValue
+            ? row.option?.props.value !== undefined &&
+              matchesSelectedValue(row.option.props.value)
+            : row.selected,
+        }));
+    }
+    return result;
+  }, [children, selectedValue, matchesSelectedValue, filterText]);
   const optionCount = groups.reduce(
     (count, group) => count + group.rows.length,
     0,
@@ -334,18 +381,23 @@ const SelectList = ({
   const previousOptionCount = useRef(optionCount);
   const previousIsLoading = useRef(false);
   const previousOpen = useRef(open);
+  const previousNoResults = useRef(false);
   // TO-DO: Once remaining strings are provided by localisation team remove potential undefined state and optional chaining below.
   const [announcement, setAnnouncement] = useState<string | undefined>("");
 
   const loadingAnnouncement = locale.select.loadingOptions?.();
   const loadingMoreAnnouncement = locale.select.loadingMoreOptions?.();
   const { newOptions } = locale.select;
-
+  const noResultsAnnouncement =
+    filterText && !isLoading && optionCount === 0
+      ? (noResultsMessage ?? locale.select.noResultsForTerm(filterText))
+      : undefined;
   useEffect(() => {
     if (!open) {
       previousOpen.current = false;
       previousOptionCount.current = optionCount;
       previousIsLoading.current = false;
+      previousNoResults.current = false;
       setAnnouncement("");
       return;
     }
@@ -369,6 +421,14 @@ const SelectList = ({
       } else {
         setAnnouncement(message);
       }
+    } else if (noResultsAnnouncement) {
+      // Announce only after the user pauses typing so rapid updates are not interrupted.
+      announcementTimer = setTimeout(
+        () => setAnnouncement(noResultsAnnouncement),
+        NO_RESULTS_ANNOUNCEMENT_DELAY,
+      );
+    } else if (previousNoResults.current) {
+      setAnnouncement("");
     } else if (!isLoading && previousIsLoading.current) {
       // Clear the loading message if no options were added.
       setAnnouncement((current) =>
@@ -381,6 +441,7 @@ const SelectList = ({
     // Save these values to compare with the next update.
     previousOptionCount.current = optionCount;
     previousIsLoading.current = !!isLoading;
+    previousNoResults.current = !!noResultsAnnouncement;
     return () => clearTimeout(announcementTimer);
   }, [
     open,
@@ -389,6 +450,7 @@ const SelectList = ({
     loadingAnnouncement,
     loadingMoreAnnouncement,
     newOptions,
+    noResultsAnnouncement,
   ]);
 
   const rows = useMemo<OptionRow[]>(
@@ -407,15 +469,33 @@ const SelectList = ({
     ],
     [groups, isLoading],
   );
+  const virtualizationEnabled = enableVirtualScroll && rows.length > 0;
   const virtualization = useSelectListVirtualization({
     rows,
     open,
-    enabled: enableVirtualScroll,
+    enabled: virtualizationEnabled,
+    filterText,
     overscan: virtualScrollOverscan,
     listRef,
     listId,
     selectOnSpaceAndTab,
     onClose,
+    multiselect: !!selectedValues,
+  });
+
+  const filterNavigationEnabled =
+    !virtualizationEnabled &&
+    (filterText !== undefined || selectedValues !== undefined);
+  const filterNavigation = useSelectListFilterNavigation({
+    enabled: filterNavigationEnabled,
+    open,
+    filterText,
+    rows,
+    listRef,
+    listElement,
+    multiselect: !!selectedValues,
+    selectOnSpaceAndTab,
+    onClose: handlePopoverClose,
   });
 
   const renderOption = (
@@ -472,6 +552,10 @@ const SelectList = ({
 
     const { selected } = row;
     const label = optionChildren ?? text;
+    const renderedLabel =
+      filterText && typeof label === "string"
+        ? highlightMatchingText(label, filterText, size)
+        : label;
 
     const Item = isAction ? MenuActionItem : MenuOptionItem;
     const menuItem = (
@@ -494,7 +578,9 @@ const SelectList = ({
           }
 
           onSelect({ id: optionId, text, value });
-          onClose(undefined, typeof value === "string" ? value : undefined);
+          if (!selectedValues) {
+            onClose(undefined, typeof value === "string" ? value : undefined);
+          }
         }}
       >
         <MenuItemLeading selectedIcon={selected}>
@@ -502,7 +588,7 @@ const SelectList = ({
             <StyledOptionLeading $size={size}>{leading}</StyledOptionLeading>
           )}
         </MenuItemLeading>
-        <MenuItemLabel prefix={prefix}>{label}</MenuItemLabel>
+        <MenuItemLabel prefix={prefix}>{renderedLabel}</MenuItemLabel>
         {subtext && <MenuItemSubtext>{subtext}</MenuItemSubtext>}
       </Item>
     );
@@ -547,7 +633,7 @@ const SelectList = ({
     );
   };
 
-  const listContent = enableVirtualScroll
+  const listContent = virtualizationEnabled
     ? [
         ...virtualization.virtualItems.map((item) => {
           const row = rows[item.index];
@@ -609,6 +695,17 @@ const SelectList = ({
             : options;
         }),
         ...(isLoading ? [renderOption(rows[rows.length - 1])] : []),
+        ...(noResultsAnnouncement
+          ? [
+              <MenuOptionItem
+                key="no-results"
+                data-element="select-no-results"
+                disabled
+              >
+                <MenuItemLabel>{noResultsAnnouncement}</MenuItemLabel>
+              </MenuOptionItem>,
+            ]
+          : []),
       ];
 
   return (
@@ -625,6 +722,7 @@ const SelectList = ({
       controlWrapperStyle={controlWrapperStyle}
       listboxAriaLabelledBy={labelId}
       listboxAriaLabel={listboxAriaLabel}
+      listboxAriaMultiselectable={!!selectedValues}
       listRef={setListRef}
       onClose={handlePopoverClose}
       popoverControl={(ref, controlProps) => (
@@ -632,20 +730,28 @@ const SelectList = ({
           {popoverControl(ref, controlProps)}
           <ResultsAnnouncement
             announcement={announcement}
-            announcementKey={optionCount}
+            announcementKey={noResultsAnnouncement ? filterText : optionCount}
             delay={0}
           />
         </>
       )}
       wrapItems={false}
       onListKeyDown={
-        enableVirtualScroll ? virtualization.handleVirtualKeyDown : undefined
+        virtualizationEnabled
+          ? virtualization.handleVirtualKeyDown
+          : filterNavigationEnabled
+            ? filterNavigation.handleKeyDown
+            : undefined
       }
       activeDescendant={
-        enableVirtualScroll ? virtualization.activeDescendant : undefined
+        virtualizationEnabled
+          ? virtualization.activeDescendant
+          : filterNavigationEnabled
+            ? filterNavigation.activeDescendant
+            : undefined
       }
       listStyle={
-        enableVirtualScroll
+        virtualizationEnabled
           ? {
               display: "block",
               position: "relative",

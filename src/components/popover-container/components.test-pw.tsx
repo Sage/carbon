@@ -1,13 +1,36 @@
 import React, { useState } from "react";
 import Box from "../box";
 import Dialog from "../dialog";
-import { Select, Option } from "../select";
+import { Select, MultiSelect, Option } from "../select";
 import AdaptiveSidebar from "../adaptive-sidebar";
 import { GlobalHeaderProvider } from "../global-header/__internal__/global-header.context";
 import PopoverContainer from "./popover-container.component";
 import Button from "../button";
 import CarbonProvider from "../carbon-provider";
 import TokensWrapper from "../tokens-wrapper";
+
+export const PopoverContainerWithMultiSelect = ({
+  initialValues,
+}: {
+  initialValues: string[];
+}) => {
+  const [value, setValue] = useState(initialValues);
+
+  return (
+    <PopoverContainer title="multiSelect example">
+      <MultiSelect
+        label="my multiselect"
+        value={value}
+        onChange={(event) =>
+          setValue(event.target.value as unknown as string[])
+        }
+      >
+        <Option value="red" text="red" />
+        <Option value="green" text="green" />
+      </MultiSelect>
+    </PopoverContainer>
+  );
+};
 
 export const PopoverContainerInDialogWithStrictMode = ({
   controlled,
