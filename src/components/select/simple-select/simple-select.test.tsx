@@ -304,6 +304,23 @@ test("displays a selected value supplied by a custom Option component", async ()
   expect(screen.getByRole("combobox")).toHaveValue("Blue");
 });
 
+test("clears the selected label when a wrapper stops rendering its Option", async () => {
+  const WrappedOption = ({ renderOption }: { renderOption: boolean }) =>
+    renderOption ? <Option text="Blue" value="blue" /> : null;
+  const renderSelect = (renderOption: boolean) => (
+    <SimpleSelect label="Colour" onChange={() => {}} value="blue">
+      <WrappedOption renderOption={renderOption} />
+    </SimpleSelect>
+  );
+  const { rerender } = render(renderSelect(true));
+  const input = screen.getByRole("combobox");
+
+  expect(input).toHaveValue("Blue");
+  rerender(renderSelect(false));
+
+  await waitFor(() => expect(input).toHaveValue(""));
+});
+
 test("does not treat an empty custom Option value as a selection", () => {
   const WrappedOption = ({ value }: { value: string }) => (
     <Option text="Empty" value={value} />

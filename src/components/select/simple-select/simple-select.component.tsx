@@ -500,21 +500,11 @@ export const SimpleSelect = React.forwardRef<
       if (matchingOption) {
         newText = matchingOption.props.text;
       } else if (selectedValue !== undefined) {
-        newText =
-          wrappedOptions.find(
-            (option) =>
-              option.value !== undefined &&
-              isExpectedOption(<Option value={option.value} />, selectedValue),
-          )?.text ??
-          childOptions.find(
-            (child) =>
-              React.isValidElement<SelectOptionProps>(child) &&
-              child.props.value !== undefined &&
-              isExpectedOption(
-                <Option value={child.props.value} />,
-                selectedValue,
-              ),
-          )?.props.text;
+        newText = wrappedOptions.find(
+          (option) =>
+            option.value !== undefined &&
+            isExpectedOption(<Option value={option.value} />, selectedValue),
+        )?.text;
       }
 
       setTextValue(newText);
