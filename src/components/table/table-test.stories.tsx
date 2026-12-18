@@ -23,7 +23,8 @@ import {
 } from "../..";
 
 export default {
-  title: "Table/Test",
+  id: "table-test",
+  title: "Components/Table/Test",
   includeStories: [
     "ExtraSmall",
     "Small",

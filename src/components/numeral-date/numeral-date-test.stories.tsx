@@ -10,7 +10,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof NumeralDate> = {
-  title: "Numeral Date/Test",
+  id: "numeral-date-test",
+  title: "Components/Numeral Date/Test",
   component: NumeralDate,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

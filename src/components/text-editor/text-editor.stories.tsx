@@ -42,7 +42,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof TextEditor> = {
-  title: "Text Editor",
+  id: "text-editor",
+  title: "Components/Text Editor",
   component: TextEditor,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
@@ -177,7 +178,7 @@ export const HeaderAndFooter: Story = () => {
           <Typography>
             Lorem Ipsum is simply dummy text of the printing and typesetting
             industry. Lorem Ipsum has been the industry's standard dummy text{" "}
-            <Link href="https://carbon.sage.com/?path=/story/welcome--welcome-page">
+            <Link href="https://carbon.sage.com/?path=/docs/welcome--docs">
               ever since the 1500s
             </Link>
           </Typography>
@@ -394,7 +395,7 @@ export const SettingInitialValues: Story = () => {
 SettingInitialValues.storyName = "Setting Initial Values";
 
 export const Links: Story = () => {
-  const defaultHTML = `<a href="https://carbon.sage.com/?path=/story/welcome--welcome-page" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a>`;
+  const defaultHTML = `<a href="https://carbon.sage.com/?path=/docs/welcome--docs" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a>`;
   const value = createFromHTML(defaultHTML);
   return (
     <Box mx={2} my={0}>
@@ -545,7 +546,7 @@ export const Translations: Story = () => {
 Translations.storyName = "Translations";
 
 export const ReadOnly: Story = () => {
-  const initialValue = `<p><span style="white-space: pre-wrap;">This is an HTML example.</span><br><a href="https://carbon.sage.com/?path=/story/welcome--welcome-page" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a></p>`;
+  const initialValue = `<p><span style="white-space: pre-wrap;">This is an HTML example.</span><br><a href="https://carbon.sage.com/?path=/docs/welcome--docs" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a></p>`;
   const value = createFromHTML(initialValue);
   return (
     <Box mx={2} my={0}>

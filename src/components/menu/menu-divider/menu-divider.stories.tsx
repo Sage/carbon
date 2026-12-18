@@ -8,7 +8,8 @@ import MenuDivider from "./menu-divider.component";
  */
 
 const meta: Meta<typeof MenuDivider> = {
-  title: "Menu Divider",
+  id: "menu-divider",
+  title: "Components/Menu Divider",
   component: MenuDivider,
   tags: ["!dev"],
   parameters: {

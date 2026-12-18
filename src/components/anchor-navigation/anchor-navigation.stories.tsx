@@ -11,8 +11,9 @@ import {
 } from ".";
 
 const meta: Meta<typeof AnchorNavigation> = {
+  id: "anchor-navigation",
   component: AnchorNavigation,
-  title: "Anchor Navigation",
+  title: "Components/Anchor Navigation",
   parameters: {
     chromatic: { disableSnapshot: true },
   },

@@ -13,7 +13,8 @@ import {
 } from "../textbox/utils";
 
 export default {
-  title: "Decimal Input/Test",
+  id: "decimal-input-test",
+  title: "Components/Decimal Input/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

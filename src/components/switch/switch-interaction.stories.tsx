@@ -10,7 +10,8 @@ import DefaultDecorator from "../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof Switch>;
 
 export default {
-  title: "Switch/Interactions",
+  id: "switch-interactions",
+  title: "Components/Switch/Interactions",
   component: Switch,
   argTypes: {},
   parameters: {

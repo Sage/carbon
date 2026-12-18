@@ -58,14 +58,12 @@ export const DefaultStory = (props: ButtonMinorProps) => (
     Example Button
   </ButtonMinor>
 );
-DefaultStory.story = {
-  name: "default",
-  args: {
-    ...commonArgsButtonMinor,
-  },
-  argTypes: {
-    ...commonArgTypesButtonMinor,
-  },
+DefaultStory.storyName = "default";
+DefaultStory.args = {
+  ...commonArgsButtonMinor,
+};
+DefaultStory.argTypes = {
+  ...commonArgTypesButtonMinor,
 };
 
 export const WithExternalLabels = () => (

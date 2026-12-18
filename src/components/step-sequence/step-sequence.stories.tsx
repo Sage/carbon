@@ -8,7 +8,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof StepSequence> = {
-  title: "Step Sequence",
+  id: "step-sequence",
+  title: "Components/Step Sequence",
   component: StepSequence,
   subcomponents: { StepSequenceItem },
   parameters: {

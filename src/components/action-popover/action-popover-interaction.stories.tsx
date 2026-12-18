@@ -26,7 +26,8 @@ const submenu = (
 );
 
 export default {
-  title: "Action Popover/Interactions",
+  id: "action-popover-interactions",
+  title: "Components/Action Popover/Interactions",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
   },

@@ -14,7 +14,8 @@ import {
 import Dialog from "../dialog";
 
 export default {
-  title: "Multi Action Button/Test",
+  id: "multi-action-button-test",
+  title: "Components/Multi Action Button/Test",
   parameters: {
     info: { disable: true },
     chromatic: {
@@ -77,16 +78,14 @@ export const MultiActionButtonStory = ({
   </Box>
 );
 
-MultiActionButtonStory.story = {
-  name: "default",
-  args: {
-    align: "left",
-    buttonType: "primary",
-    size: "medium",
-    subtext: "",
-    text: "Multi Action Button",
-    position: "left",
-  },
+MultiActionButtonStory.storyName = "default";
+MultiActionButtonStory.args = {
+  align: "left",
+  buttonType: "primary",
+  size: "medium",
+  subtext: "",
+  text: "Multi Action Button",
+  position: "left",
 };
 
 export const WithinDialog = {

@@ -45,7 +45,8 @@ const tallScrollContent: React.CSSProperties = {
 };
 
 export default {
-  title: "Box/Test",
+  id: "box-test",
+  title: "Components/Box/Test",
   includeStories: ["Default", "DeprecatedProps"],
   parameters: {
     info: { disable: true },

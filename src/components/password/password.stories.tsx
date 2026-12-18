@@ -9,7 +9,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Password> = {
-  title: "Password",
+  id: "password",
+  title: "Components/Password",
   component: Password,
   argTypes: {
     ...styledSystemProps,

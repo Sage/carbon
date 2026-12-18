@@ -13,7 +13,8 @@ import DefaultDecorator from "../../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof FilterableSelect>;
 
 export default {
-  title: "Select/Filterable/Interactions",
+  id: "select-filterable-interactions",
+  title: "Components/Select/Filterable/Interactions",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
   },

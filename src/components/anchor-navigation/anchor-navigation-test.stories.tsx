@@ -12,9 +12,10 @@ import {
 } from ".";
 
 const meta: Meta<typeof AnchorNavigation> = {
+  id: "anchor-navigation-test",
   component: AnchorNavigation,
   includeStories: ["InFullScreenDialogStory"],
-  title: "Anchor Navigation/Test",
+  title: "Components/Anchor Navigation/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

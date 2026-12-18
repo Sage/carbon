@@ -7,7 +7,8 @@ import AnchorNavigationItem from "./anchor-navigation-item.component";
  */
 
 const meta: Meta<typeof AnchorNavigationItem> = {
-  title: "AnchorNavigationItem",
+  id: "anchornavigationitem",
+  title: "Components/AnchorNavigationItem",
   component: AnchorNavigationItem,
   tags: ["!dev"],
   parameters: {

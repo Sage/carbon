@@ -7,7 +7,8 @@ import Typography from "../typography";
 import Skeleton, { SkeletonRow } from ".";
 
 const meta: Meta<typeof Skeleton> = {
-  title: "Skeleton/Test",
+  id: "skeleton-test",
+  title: "Components/Skeleton/Test",
   component: Skeleton,
   parameters: {
     chromatic: { disableSnapshot: false, viewports: [1200] },

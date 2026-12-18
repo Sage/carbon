@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof FlatTableCell> = {
-  title: "Flat Table Cell",
+  id: "flat-table-cell",
+  title: "Components/Flat Table Cell",
   component: FlatTableCell,
   tags: ["!dev"],
   argTypes: {

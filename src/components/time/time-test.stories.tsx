@@ -11,8 +11,9 @@ import Textbox from "../textbox";
 import Button from "../button";
 
 const meta: Meta<typeof Time> = {
+  id: "time-test",
   component: Time,
-  title: "Time/Test",
+  title: "Components/Time/Test",
   parameters: {
     chromatic: { disableSnapshot: true },
     themeProvider: { chromatic: { theme: "sage" } },

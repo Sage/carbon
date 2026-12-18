@@ -6,7 +6,8 @@ import CarbonProvider from ".";
 import { sageTheme } from "../../style/themes";
 
 const meta: Meta<typeof CarbonProvider> = {
-  title: "Carbon Provider",
+  id: "carbon-provider",
+  title: "Components/Carbon Provider",
   component: CarbonProvider,
   parameters: { chromatic: { disableSnapshot: true } },
 };

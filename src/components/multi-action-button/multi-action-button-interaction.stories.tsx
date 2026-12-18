@@ -13,7 +13,8 @@ import DefaultDecorator from "../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof MultiActionButton>;
 
 export default {
-  title: "Multi Action Button/Interactions",
+  id: "multi-action-button-interactions",
+  title: "Components/Multi Action Button/Interactions",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
   },

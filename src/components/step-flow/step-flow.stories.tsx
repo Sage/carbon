@@ -17,7 +17,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof StepFlow> = {
-  title: "Step Flow",
+  id: "step-flow",
+  title: "Components/Step Flow",
   component: StepFlow,
   argTypes: {
     ...styledSystemProps,

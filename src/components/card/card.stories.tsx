@@ -21,7 +21,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Card> = {
-  title: "Card",
+  id: "card",
+  title: "Components/Card",
   component: Card,
   argTypes: {
     ...styledSystemProps,

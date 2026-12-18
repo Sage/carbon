@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof AccordionGroup> = {
-  title: "AccordionGroup",
+  id: "accordiongroup",
+  title: "Components/AccordionGroup",
   component: AccordionGroup,
   tags: ["!dev"],
   argTypes: {

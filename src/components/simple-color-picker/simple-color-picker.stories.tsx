@@ -10,7 +10,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof SimpleColorPicker> = {
-  title: "Simple Color Picker",
+  id: "simple-color-picker",
+  title: "Components/Simple Color Picker",
   component: SimpleColorPicker,
   argTypes: {
     ...styledSystemProps,

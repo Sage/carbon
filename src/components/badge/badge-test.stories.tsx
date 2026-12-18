@@ -17,7 +17,8 @@ const lightGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Badge> = {
-  title: "Badge/Test",
+  id: "badge-test",
+  title: "Components/Badge/Test",
   component: Badge,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

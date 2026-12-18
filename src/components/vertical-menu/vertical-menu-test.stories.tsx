@@ -11,7 +11,8 @@ import Pill from "../pill";
 import Confirm from "../confirm";
 
 export default {
-  title: "Vertical Menu/Test",
+  id: "vertical-menu-test",
+  title: "Components/Vertical Menu/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

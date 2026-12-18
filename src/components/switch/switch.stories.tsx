@@ -8,7 +8,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Switch> = {
-  title: "Switch",
+  id: "switch",
+  title: "Components/Switch",
   component: Switch,
   argTypes: {
     ...styledSystemProps,

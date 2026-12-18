@@ -19,7 +19,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof MultiActionButton> = {
-  title: "Multi Action Button",
+  id: "multi-action-button",
+  title: "Components/Multi Action Button",
   component: MultiActionButton,
   argTypes: {
     ...styledSystemProps,

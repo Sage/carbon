@@ -56,7 +56,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Typography> = {
-  title: "Typography",
+  id: "typography",
+  title: "Components/Typography",
   component: Typography,
   argTypes: {
     ...styledSystemProps,

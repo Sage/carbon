@@ -9,7 +9,8 @@ import Button from "../button/__next__";
 import isChromatic from "../../../.storybook/isChromatic";
 
 const meta = {
-  title: "Textarea/Test",
+  id: "textarea-test",
+  title: "Components/Textarea/Test",
   component: Textarea,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

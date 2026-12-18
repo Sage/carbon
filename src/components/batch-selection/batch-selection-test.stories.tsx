@@ -8,7 +8,8 @@ import Icon from "../icon";
 import Divider from "../divider";
 
 const meta: Meta<typeof BatchSelection> = {
-  title: "Batch Selection/Test",
+  id: "batch-selection-test",
+  title: "Components/Batch Selection/Test",
   component: BatchSelection,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

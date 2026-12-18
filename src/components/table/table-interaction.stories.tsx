@@ -14,7 +14,8 @@ import {
 import { Checkbox } from "../..";
 
 const meta = {
-  title: "Table/Interactions",
+  id: "table-interactions",
+  title: "Components/Table/Interactions",
   component: Table,
   decorators: [
     (Story) => (
