@@ -48,3 +48,22 @@ const FloatingChildReplacement = ({
   );
 };
 export default FloatingChildReplacement;
+
+export const PopoverInFlex = () => {
+  const [reference, setReference] = useState<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div style={{ display: "flex", gap: 20 }}>
+      <button ref={setReference} onClick={() => setOpen(!open)}>
+        Toggle popover
+      </button>
+      {open && (
+        <Popover reference={reference} disablePortal>
+          <div>Popover content</div>
+        </Popover>
+      )}
+      <span>Adjacent content</span>
+    </div>
+  );
+};
