@@ -8,7 +8,7 @@ export const PagerDefaultExample = () => {
   const args = {
     totalRecords: "1000",
     currentPage: "2",
-  };
+  } as const;
   const [currentPage, setCurrentPage] = useState<number | string>(
     args.currentPage ?? 1,
   );

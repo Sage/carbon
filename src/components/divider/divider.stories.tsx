@@ -299,11 +299,7 @@ export const InsideForm: Story = () => {
   const [email, setEmail] = useState("");
 
   return (
-    <Form
-      leftSideButtons={<Button variantType="secondary">Cancel</Button>}
-      saveButton={<Button type="submit">Save</Button>}
-      stickyFooter={false}
-    >
+    <Form>
       <Textbox
         label="First name"
         value={firstName}
@@ -320,6 +316,10 @@ export const InsideForm: Story = () => {
         value={email}
         onChange={(ev) => setEmail(ev.target.value)}
       />
+      <Box mt={3} display="flex" justifyContent="flex-end" gap={2}>
+        <Button variantType="secondary">Cancel</Button>
+        <Button type="submit">Save</Button>
+      </Box>
     </Form>
   );
 };

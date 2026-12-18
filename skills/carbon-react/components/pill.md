@@ -22,6 +22,10 @@ A compact visual indicator that highlights information or status.
 - Keep the Pill itself out of the tab order; only its removal button should receive keyboard focus.
 - Add visually hidden context when the pill's meaning is not clear from its visible label and surroundings.
 
+## Playground
+
+Documented component controls: `children`, `variant`, `size`, `fill`, `inverse`, `icon`, `onDelete`, `ariaLabelOfRemoveButton`, `wrapText`, `maxWidth`.
+
 ## Import
 `import Pill from "carbon-react/lib/components/pill";`
 

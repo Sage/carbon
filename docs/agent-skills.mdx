@@ -1,0 +1,64 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Getting Started/Agent Skills" />
+
+# Agent skills
+
+A skill is a set of instructions and reference files for your AI coding
+assistant. The `carbon-react` skill helps your assistant choose Sage Carbon
+components, find imports and props, and check how to replace older APIs.
+
+## Set up the skill
+
+After [installing Carbon](?path=/docs/getting-started-installation--docs), open
+a terminal in your project folder. Run this command and choose your coding
+assistant when prompted:
+
+```shell
+npx skills add Sage/carbon
+```
+
+### Match your project's Carbon version
+
+To check which version your project uses, run `npm ls carbon-react --depth=0`.
+Then use the matching release tag in the install command. For example, if the
+command shows `carbon-react@164.7.1`, use `v164.7.1` in the URL:
+
+```shell
+npx skills add https://github.com/Sage/carbon/tree/v164.7.1/skills/carbon-react
+```
+
+Ask your assistant to use the `carbon-react` skill. If it cannot find the
+skill, check that you chose the right assistant during installation and that
+it has the same project folder open. Check the skill version again when you
+upgrade Carbon.
+
+## Ask your assistant to use the skill
+
+Describe what users need to do and point to the files you want changed.
+Mention any requirements, such as using the keyboard to fix errors.
+
+> Use the `carbon-react` skill to compare Table and Data Grid for the invoice
+> lines in this project. Users need to edit quantities and correct validation
+> errors with the keyboard. Check our installed Carbon version and explain
+> which component fits and why before editing code.
+
+> Use the `carbon-react` skill to review the Carbon imports and props in this
+> form. Tell me which props are deprecated and which replacements work with
+> our Carbon version. Keep the existing labels and validation behaviour.
+
+If your assistant reads project instructions from a file such as `AGENTS.md`,
+you can add a note for your team:
+
+> When changing Carbon code, use the `carbon-react` skill. Check that the
+> imports and props work with the version installed in this project.
+
+## Review the result
+
+Ask your assistant which Carbon docs it used and which checks it ran. Try the
+change in your app and use Storybook to check how the component is meant to
+work. For example, try completing the form with the keyboard and check where
+focus moves when you select an error message.
+
+If the skill has no example for your task, share the relevant Storybook page
+or point your assistant to a working example in your project.

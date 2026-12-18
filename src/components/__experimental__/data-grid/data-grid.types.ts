@@ -98,7 +98,10 @@ export type DataGridDropdownColumn<T extends object> = {
         options: (Omit<DataGridOption, "value"> & {
           value: Extract<T[TField], string | number>;
         })[];
-        /** Uses Carbon FilterableSelect as the cell editor. Experimental. */
+        /**
+         * Uses Carbon FilterableSelect as the cell editor. Experimental.
+         * @skillHidden
+         */
         filterable?: boolean;
       }
     : never;
@@ -221,7 +224,12 @@ export type DataGridRowChange<T extends object> =
     };
 
 export interface DataGridHandle<T extends object> extends DataGridApi<T> {
+  /** Moves focus to the cell without opening its editor. */
   focusCell: (rowId: DataGridRowId, field: string) => void;
+  /**
+   * Opens the editor and moves focus to it for an editable text or dropdown cell.
+   * Use this from an error summary link when the user needs to correct the value.
+   */
   editCell: (rowId: DataGridRowId, field: string) => void;
 }
 

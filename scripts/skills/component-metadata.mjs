@@ -14,6 +14,7 @@ import fg from "fast-glob";
  * @property {Array<{component: string, when: string}>} [alternatives]
  * @property {string[]} [pitfalls]
  * @property {string[]} [relatedTypes]
+ * @property {{story?: string, highlights: string[]}} [playground]
  * @property {Array<{story: string, description: string}>} [examples]
  */
 
@@ -77,6 +78,7 @@ export function validateComponentMetadata(
     "alternatives",
     "pitfalls",
     "relatedTypes",
+    "playground",
     "examples",
   ]);
   for (const key of Object.keys(value)) {
@@ -90,6 +92,25 @@ export function validateComponentMetadata(
   requireTextArray(value.avoidWhen, filePath, "avoidWhen");
   requireTextArray(value.pitfalls, filePath, "pitfalls");
   requireUniqueTextArray(value.relatedTypes, filePath, "relatedTypes");
+  if (value.playground !== undefined) {
+    if (!isRecord(value.playground))
+      fail(filePath, "playground must be an object");
+    rejectUnknownKeys(
+      value.playground,
+      new Set(["story", "highlights"]),
+      filePath,
+      "playground",
+    );
+    if (value.playground.story !== undefined) {
+      requireText(value.playground.story, filePath, "playground.story");
+    }
+    requireTextArray(
+      value.playground.highlights,
+      filePath,
+      "playground.highlights",
+      true,
+    );
+  }
 
   if (value.alternatives !== undefined) {
     if (!Array.isArray(value.alternatives) || value.alternatives.length === 0) {
