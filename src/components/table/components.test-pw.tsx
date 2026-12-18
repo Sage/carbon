@@ -516,11 +516,9 @@ export const StickySelectableTableComponent = () => (
         {Array.from({ length: 12 }, (_, index) => (
           <TableRow key={index} id={`sticky-selectable-row-${index + 1}`}>
             <TableCell id={`sticky-selectable-checkbox-${index + 1}`}>
-              {index === 5 ? (
-                <input aria-label="Edit product 6" />
-              ) : index === 6 ? (
-                <button type="button">Edit product 7</button>
-              ) : (
+              {index === 5 && <input aria-label="Edit product 6" />}
+              {index === 6 && <button type="button">Edit product 7</button>}
+              {index !== 5 && index !== 6 && (
                 <Checkbox
                   checked={false}
                   onChange={() => {}}

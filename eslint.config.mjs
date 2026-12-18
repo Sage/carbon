@@ -99,6 +99,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
     "max-params": ["error", 5],
     "no-eval": "error",
     "no-implied-eval": "error",
+    "no-nested-ternary": "error",
     "no-console": "error",
     "no-new-func": "error",
     "no-param-reassign": [

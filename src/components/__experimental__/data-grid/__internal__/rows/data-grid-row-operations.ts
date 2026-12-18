@@ -1,5 +1,6 @@
 import {
   DataGridCellCommitParams,
+  DataGridColumn,
   DataGridRowChange,
   DataGridRowId,
   DataGridRowInsertion,
@@ -11,6 +12,14 @@ export interface DataGridRowsChangeResult<T extends object> {
 }
 
 type GetRowId<T> = (row: T) => DataGridRowId;
+
+const getCellChangeType = (
+  cellType?: DataGridColumn<Record<string, string>>["type"],
+) => {
+  if (cellType === "dropdown") return "dropdown-select";
+  if (cellType === "checkbox") return "checkbox-toggle";
+  return "cell-edit";
+};
 
 const clamp = (value: number, minimum: number, maximum: number) =>
   Math.min(Math.max(value, minimum), maximum);
@@ -49,17 +58,11 @@ export const updateDataGridCell = <T extends object>(
   const row = { ...previousRow, [params.field]: params.value } as T;
   const nextRows = [...rows];
   nextRows[index] = row;
-  const cellType = params.column.type ?? "text";
 
   return {
     rows: nextRows,
     change: {
-      type:
-        cellType === "dropdown"
-          ? "dropdown-select"
-          : cellType === "checkbox"
-            ? "checkbox-toggle"
-            : "cell-edit",
+      type: getCellChangeType(params.column.type),
       rowId: params.rowId,
       field: params.field,
       previousValue,

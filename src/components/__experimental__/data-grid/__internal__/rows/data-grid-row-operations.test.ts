@@ -1,4 +1,8 @@
-import { DataGridApi, DataGridCellCommitParams } from "../../data-grid.types";
+import {
+  DataGridApi,
+  DataGridCellCommitParams,
+  DataGridColumn,
+} from "../../data-grid.types";
 import {
   addDataGridRow,
   deleteDataGridRow,
@@ -21,22 +25,25 @@ const rows: Row[] = [
 ];
 const getRowId = (row: Row) => row.id;
 
+type CellType = "text" | "dropdown" | "checkbox";
+
+const cellColumns: Record<CellType, DataGridColumn<Row>> = {
+  dropdown: {
+    field: "name",
+    headerName: "Name",
+    type: "dropdown",
+    options: [{ label: "Updated", value: "Updated" }],
+  },
+  checkbox: { field: "selected", headerName: "Selected", type: "checkbox" },
+  text: { field: "name", headerName: "Name", type: "text" },
+};
+
 const cellChange = (
   value: unknown,
-  type: "text" | "dropdown" | "checkbox" = "text",
+  type: CellType = "text",
 ): DataGridCellCommitParams<Row> => ({
   api: {} as DataGridApi<Row>,
-  column:
-    type === "dropdown"
-      ? {
-          field: "name",
-          headerName: "Name",
-          type,
-          options: [{ label: "Updated", value: "Updated" }],
-        }
-      : type === "checkbox"
-        ? { field: "selected", headerName: "Selected", type }
-        : { field: "name", headerName: "Name", type },
+  column: cellColumns[type],
   field: type === "checkbox" ? "selected" : "name",
   row: rows[0],
   rowId: "a",

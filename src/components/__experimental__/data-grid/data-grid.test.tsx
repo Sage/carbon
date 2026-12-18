@@ -275,12 +275,14 @@ test.each(["rejected", "unrelated", "accepted", "missing-column"])(
     const outside = screen.getByRole("button", { name: "Outside" });
     outside.focus();
     act(() => ref.current?.deleteRow(rows[0].id));
-    const nextRows =
-      outcome === "accepted" || outcome === "missing-column"
-        ? onRowsChange.mock.calls[0][0].map((row: Row) => ({ ...row }))
-        : outcome === "unrelated"
-          ? [{ ...rows[1], id: 99 }, rows[1]]
-          : rows.map((row) => ({ ...row }));
+    let nextRows: Row[];
+    if (outcome === "accepted" || outcome === "missing-column") {
+      nextRows = onRowsChange.mock.calls[0][0].map((row: Row) => ({ ...row }));
+    } else if (outcome === "unrelated") {
+      nextRows = [{ ...rows[1], id: 99 }, rows[1]];
+    } else {
+      nextRows = rows.map((row) => ({ ...row }));
+    }
     rerender(
       <>
         <button type="button">Outside</button>

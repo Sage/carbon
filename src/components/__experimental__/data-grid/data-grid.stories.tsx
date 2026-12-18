@@ -382,21 +382,37 @@ const createInvoiceColumns = (
   },
 ];
 
+const getPlaygroundPinned = (
+  column: { pinned?: string },
+  index: number,
+  lastIndex: number,
+  pinnedColumns: PlaygroundPinnedColumns,
+) => {
+  if (column.pinned === "right") return "right";
+  if (index === 0 && (pinnedColumns === "left" || pinnedColumns === "both")) {
+    return "left";
+  }
+  if (
+    index === lastIndex &&
+    (pinnedColumns === "right" || pinnedColumns === "both")
+  ) {
+    return "right";
+  }
+  return undefined;
+};
+
 const getPlaygroundColumns = <T extends object>(
   columns: DataGridColumn<T>[],
   pinnedColumns: PlaygroundPinnedColumns,
 ): DataGridColumn<T>[] =>
   columns.map((column, index) => ({
     ...column,
-    pinned:
-      column.pinned === "right"
-        ? "right"
-        : index === 0 && (pinnedColumns === "left" || pinnedColumns === "both")
-          ? "left"
-          : index === columns.length - 1 &&
-              (pinnedColumns === "right" || pinnedColumns === "both")
-            ? "right"
-            : undefined,
+    pinned: getPlaygroundPinned(
+      column,
+      index,
+      columns.length - 1,
+      pinnedColumns,
+    ),
   })) as DataGridColumn<T>[];
 
 const usePlaygroundColumns = (
