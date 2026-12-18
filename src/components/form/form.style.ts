@@ -12,6 +12,7 @@ interface StyledFormContentProps {
   $stickyFooter?: boolean;
   $isInModal?: boolean;
   $fieldSpacing?: string;
+  $disableStickyOnSmallScreen?: boolean;
 }
 
 export const StyledFormContent = styled.div<StyledFormContentProps>`
@@ -40,6 +41,21 @@ export const StyledFormContent = styled.div<StyledFormContentProps>`
       ${StyledInlineInputs} ${StyledSelect},
       ${StyledInlineInputs} ${StyledSelectMultiSelect} {
         margin-bottom: var(--global-space-none);
+      }
+    `}
+
+  ${({ $stickyFooter, $disableStickyOnSmallScreen }) =>
+    $stickyFooter &&
+    $disableStickyOnSmallScreen &&
+    css`
+      @media screen and (max-width: 600px) {
+        > *:last-child:not(${StyledFormField}) {
+          padding-bottom: var(--global-space-none);
+        }
+
+        > *:last-child ${StyledFormField}:last-child {
+          margin-bottom: var(--global-space-none);
+        }
       }
     `}
 `;
@@ -108,6 +124,7 @@ export const StyledFormFooter = styled.div.attrs(
       @media screen and (max-width: 600px) {
         position: static;
         box-shadow: none;
+        padding-top: var(--global-space-none);
       }
     `}
 `;
