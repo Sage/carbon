@@ -507,6 +507,34 @@ test("does not select a disabled custom Option through typeahead", async () => {
   expect(input).toHaveValue("");
 });
 
+test("skips callback-backed ActionOptions inside custom wrappers during typeahead", async () => {
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  const onAction = jest.fn();
+  const WrappedOptions = () => (
+    <>
+      <ActionOption text="Add animal" value="add-animal" onClick={onAction} />
+      <Option text="Alpaca" value="alpaca" />
+    </>
+  );
+
+  render(
+    <InteractiveComponent label="Animal" onChange={onChange}>
+      <WrappedOptions />
+    </InteractiveComponent>,
+  );
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("a");
+
+  await waitFor(() => expect(input).toHaveValue("Alpaca"));
+  expect(onAction).not.toHaveBeenCalled();
+  expect(onChange).toHaveBeenCalledWith(
+    expect.objectContaining({ target: { value: "alpaca" } }),
+  );
+});
+
 test("skips resolved disabled custom Options in typeahead order", async () => {
   const user = userEvent.setup();
   const DisabledOption = () => <Option text="Dingo" value="dingo" disabled />;

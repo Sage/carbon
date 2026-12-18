@@ -93,6 +93,7 @@ const Option = React.forwardRef(
       onOptionRemove,
       optionOrder,
       getNestedOptionOrder,
+      isActionOption,
     } = selectListContext;
     const nestedOrder = getNestedOptionOrder?.();
     useEffect(() => {
@@ -104,6 +105,7 @@ const Option = React.forwardRef(
           disabled,
           order: optionOrder,
           nestedOrder,
+          action: isActionOption && onClick !== undefined,
         });
       } else {
         onOptionRemove?.(internalIdRef);
@@ -117,6 +119,8 @@ const Option = React.forwardRef(
       disabled,
       optionOrder,
       nestedOrder,
+      isActionOption,
+      onClick,
     ]);
     useEffect(
       () => () => onOptionRemove?.(internalIdRef),

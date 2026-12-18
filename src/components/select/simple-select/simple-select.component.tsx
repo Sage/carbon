@@ -241,6 +241,7 @@ export const SimpleSelect = React.forwardRef<
         disabled?: boolean;
         order?: number;
         nestedOrder: number;
+        action?: boolean;
       })[]
     >([]);
     const [selectedValue, setSelectedValue] = useState<
@@ -270,6 +271,7 @@ export const SimpleSelect = React.forwardRef<
           disabled?: boolean;
           order?: number;
           nestedOrder?: number;
+          action?: boolean;
         },
       ) => {
         const wrappedOption = {
@@ -287,7 +289,8 @@ export const SimpleSelect = React.forwardRef<
             isEqual(previous.value, wrappedOption.value) &&
             previous.disabled === wrappedOption.disabled &&
             previous.order === wrappedOption.order &&
-            previous.nestedOrder === wrappedOption.nestedOrder
+            previous.nestedOrder === wrappedOption.nestedOrder &&
+            previous.action === wrappedOption.action
           ) {
             if (
               previous.value !== wrappedOption.value &&
@@ -354,6 +357,7 @@ export const SimpleSelect = React.forwardRef<
               (option) =>
                 option.order === childOrder &&
                 !option.disabled &&
+                !option.action &&
                 option.value !== undefined,
             )
             .sort((first, second) => first.nestedOrder - second.nestedOrder)

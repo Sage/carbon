@@ -157,6 +157,7 @@ export interface NextSelectListProps {
     disabled?: boolean;
     order?: number;
     nestedOrder?: number;
+    action?: boolean;
   }) => void;
   onOptionRemove?: (id: string) => void;
   /** A callback for when the list should be closed */
