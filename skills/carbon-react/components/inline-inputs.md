@@ -147,6 +147,7 @@ description: Carbon InlineInputs component props and usage examples.
     <Box>
       {(["right", "left"] as const).map((alignment) => (
         <InlineInputs
+          key={alignment}
           label="My Inline Inputs"
           labelAlign={alignment}
           labelId="inline-inputs-align"

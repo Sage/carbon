@@ -121,6 +121,12 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         message:
           "Spread props before the explicit ref so the ref cannot be overwritten.",
       },
+      {
+        selector:
+          "JSXOpeningElement > JSXSpreadAttribute ~ JSXAttribute[name.name='key']",
+        message:
+          "Place `key` before any props spread to avoid the createElement fallback.",
+      },
     ],
     "no-underscore-dangle": "off",
     "no-use-before-define": [
@@ -314,6 +320,7 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
       },
     ],
     "react/prop-types": "off",
+    "react/jsx-key": ["error", { checkKeyMustBeforeSpread: true }],
   },
 }, {
   files: ["**/*.stories.tsx"],
@@ -325,7 +332,6 @@ export default defineConfig([includeIgnoreFile(gitIgnorePath), {
         unnamedComponents: "arrow-function",
       },
     ],
-    "react/jsx-key": "off",
   },
 }, {
   files: ["**/*.test.*"],
