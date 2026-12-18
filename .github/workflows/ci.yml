@@ -8,6 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The Fusion token check below needs it to read this pull request's commit messages
+          fetch-depth: 0
+          # Skip old file contents to keep checkout fast. Git downloads them only when needed.
+          filter: blob:none
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
@@ -24,6 +29,12 @@ jobs:
 
       - name: Test the Carbon skill metadata validation
         run: npm run test:skills
+
+      - name: Require a fix or feat commit prefix when Fusion tokens change
+        run: node ./scripts/check-fusion-token-release/check-fusion-token-release.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
   test:
     name: Test with Node ${{ matrix.node }} (${{ matrix.shard }}, 4)
