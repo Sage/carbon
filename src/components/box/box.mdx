@@ -27,6 +27,30 @@ import Box from "carbon-react/lib/components/box";
 
 ### Spacing
 
+For numeric spacing without a theme or with an empty theme, Box uses global
+space tokens with the corresponding legacy `--spacing` variables as fallbacks.
+For example, `p={2}` uses
+`var(--global-space-layout-2-xs, var(--spacing200))`: the global token takes
+precedence when both are defined. Numeric gaps use the same fallback. A supplied
+theme space scale still takes precedence for margin and padding; a non-empty
+theme without a space scale uses the styled-system numeric fallback. Named token
+aliases require the global tokens to be defined.
+
+Margin and padding props accept spacing values as numbers or CSS strings. Negative
+numbers are silently ignored, including individual values in responsive arrays
+and objects. Use a CSS string for a negative margin, for example:
+
+```jsx
+<Box m={-2} />       // ignored
+<Box m="-16px" />    // applies a negative margin
+<Box p={-2} />       // ignored
+<Box p="-16px" />    // passed through, but rejected by the browser
+```
+
+CSS does not allow negative padding, so a negative padding string will not
+change the rendered padding. The same rules apply to the spacing aliases and
+directional props, such as `mx`, `marginTop`, `px`, and `paddingBottom`.
+
 <Canvas of={BoxStories.Spacing} />
 
 ### Position

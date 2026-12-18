@@ -1,4 +1,6 @@
 import React from "react";
+import { ThemeProvider } from "styled-components";
+import baseTheme from "../../../style/themes/base";
 import { render, screen } from "@testing-library/react";
 import TileContent from "./tile-content.component";
 import Tile from "../tile.component";
@@ -10,14 +12,33 @@ import {
 
 testStyledSystemSpacing(
   (props) => (
-    <Tile>
-      <TileContent data-role="tile-content" {...props}>
-        Test
-      </TileContent>
-    </Tile>
+    <ThemeProvider theme={baseTheme}>
+      <Tile>
+        <TileContent data-role="tile-content" {...props}>
+          Test
+        </TileContent>
+      </Tile>
+    </ThemeProvider>
   ),
   () => screen.getByTestId("tile-content"),
 );
+test("uses new spacing tokens without a theme", () => {
+  render(
+    <Tile>
+      <TileContent p={2} m={2}>
+        Test
+      </TileContent>
+    </Tile>,
+  );
+  expect(screen.getByText("Test")).toHaveStyleRule(
+    "padding",
+    "var(--global-space-layout-2-xs,var(--spacing200))",
+  );
+  expect(screen.getByText("Test")).toHaveStyleRule(
+    "margin",
+    "var(--global-space-layout-2-xs,var(--spacing200))",
+  );
+});
 testStyledSystemWidth(
   (props) => (
     <Tile>
