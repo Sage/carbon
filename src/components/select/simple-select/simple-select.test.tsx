@@ -546,6 +546,69 @@ test("keeps resolved custom Option metadata stable across equivalent object valu
   await waitFor(() => expect(input).toHaveValue("Blue"));
 });
 
+test("updates an equivalent selected object reference in wrapped Option metadata", async () => {
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  const WrappedOption = ({ value }: { value: { code: string } }) => (
+    <Option id="custom-blue" text="Blue" value={value} />
+  );
+  const OtherOption = () => (
+    <Option id="custom-green" text="Green" value={{ code: "green" }} />
+  );
+  const renderSelect = (selectedValue: { code: string }) => (
+    <SimpleSelect label="Colour" onChange={onChange} value={selectedValue}>
+      <WrappedOption value={selectedValue} />
+      <OtherOption />
+    </SimpleSelect>
+  );
+  const initialValue = { code: "blue" };
+  const updatedValue = { code: "blue" };
+  const { rerender } = render(renderSelect(initialValue));
+  rerender(renderSelect(updatedValue));
+
+  const input = screen.getByRole("combobox");
+  await waitFor(() => expect(input).toHaveValue("Blue"));
+  input.focus();
+  await user.keyboard("b");
+
+  await waitFor(() => expect(onChange).toHaveBeenCalled());
+  expect(onChange.mock.calls.at(-1)?.[0].target.value).toBe(updatedValue);
+});
+
+test("keeps equivalent unselected wrapped Option metadata stable", async () => {
+  const WrappedOption = ({ value }: { value: { code: string } }) => (
+    <Option id="custom-blue" text="Blue" value={value} />
+  );
+  const renderSelect = () => (
+    <SimpleSelect label="Colour" onChange={() => {}} value={{ code: "red" }}>
+      <WrappedOption value={{ code: "blue" }} />
+    </SimpleSelect>
+  );
+  const { rerender } = render(renderSelect());
+  rerender(renderSelect());
+
+  await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue(""));
+});
+
+test("keeps equivalent wrapped Option metadata stable without a selection", async () => {
+  const WrappedOption = ({ value }: { value: { code: string } }) => (
+    <Option id="custom-blue" text="Blue" value={value} />
+  );
+  const props = {
+    label: "Colour",
+    onChange: () => {},
+  } as unknown as SimpleSelectProps;
+  const renderSelect = () => (
+    <SimpleSelect {...props}>
+      <WrappedOption value={{ code: "blue" }} />
+    </SimpleSelect>
+  );
+  const { rerender } = render(renderSelect());
+  rerender(renderSelect());
+
+  await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue(""));
+});
+
 test("updates a custom Option when its rendered value changes", async () => {
   const user = userEvent.setup();
   const WrappedOption = ({ text, value }: { text: string; value: string }) => (

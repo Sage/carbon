@@ -33,6 +33,7 @@ import RefComposer from "../../../__internal__/ref-composer/ref-composer.compone
 import useIdPolyfill from "../../../hooks/__internal__/useIdPolyfill";
 import getNextChildByText from "../__internal__/utils/get-next-child-by-text";
 import isExpectedOption from "../__internal__/utils/is-expected-option";
+import isExpectedValue from "../__internal__/utils/is-expected-value";
 import isNavigationKey from "../__internal__/utils/is-navigation-key";
 import ActionOption from "../action-option";
 import Option from "../option";
@@ -239,12 +240,16 @@ export const SimpleSelect = React.forwardRef<
       (SelectListOnSelectData & {
         disabled?: boolean;
         order?: number;
-        nestedOrder?: number;
+        nestedOrder: number;
       })[]
     >([]);
     const [selectedValue, setSelectedValue] = useState<
       string | Record<string, unknown> | undefined
     >(value);
+    const selectedValueRef = useRef<
+      string | Record<string, unknown> | undefined
+    >(value);
+    selectedValueRef.current = value !== undefined ? value : selectedValue;
     const generatedInputId = useIdPolyfill();
     const inputId = id || generatedInputId;
     const { labelId } = useInputAccessibility({
@@ -267,24 +272,37 @@ export const SimpleSelect = React.forwardRef<
           nestedOrder?: number;
         },
       ) => {
+        const wrappedOption = {
+          ...option,
+          nestedOrder: Number(option.nestedOrder),
+        };
         setWrappedOptions((current) => {
           const previousIndex = current.findIndex(
-            (entry) => entry.id === option.id,
+            (entry) => entry.id === wrappedOption.id,
           );
           const previous = current[previousIndex];
           if (
             previous &&
-            previous.text === option.text &&
-            isEqual(previous.value, option.value) &&
-            previous.disabled === option.disabled &&
-            previous.order === option.order &&
-            previous.nestedOrder === option.nestedOrder
+            previous.text === wrappedOption.text &&
+            isEqual(previous.value, wrappedOption.value) &&
+            previous.disabled === wrappedOption.disabled &&
+            previous.order === wrappedOption.order &&
+            previous.nestedOrder === wrappedOption.nestedOrder
           ) {
+            if (
+              previous.value !== wrappedOption.value &&
+              selectedValueRef.current !== undefined &&
+              isExpectedValue(wrappedOption.value, selectedValueRef.current)
+            ) {
+              return current.map((entry, index) =>
+                index === previousIndex ? wrappedOption : entry,
+              );
+            }
             return current;
           }
-          if (previousIndex === -1) return [...current, option];
+          if (previousIndex === -1) return [...current, wrappedOption];
           return current.map((entry, index) =>
-            index === previousIndex ? option : entry,
+            index === previousIndex ? wrappedOption : entry,
           );
         });
       },
@@ -338,10 +356,7 @@ export const SimpleSelect = React.forwardRef<
                 !option.disabled &&
                 option.value !== undefined,
             )
-            .sort(
-              (first, second) =>
-                (first.nestedOrder ?? 0) - (second.nestedOrder ?? 0),
-            )
+            .sort((first, second) => first.nestedOrder - second.nestedOrder)
             .forEach((option) =>
               options.push(
                 <Option
