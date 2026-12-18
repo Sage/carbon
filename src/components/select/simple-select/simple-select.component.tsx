@@ -236,7 +236,11 @@ export const SimpleSelect = React.forwardRef<
     const [isOpen, setOpenState] = useState(false);
     const [textValue, setTextValue] = useState<string | undefined>("");
     const [wrappedOptions, setWrappedOptions] = useState<
-      (SelectListOnSelectData & { disabled?: boolean; order?: number })[]
+      (SelectListOnSelectData & {
+        disabled?: boolean;
+        order?: number;
+        nestedOrder?: number;
+      })[]
     >([]);
     const [selectedValue, setSelectedValue] = useState<
       string | Record<string, unknown> | undefined
@@ -260,6 +264,7 @@ export const SimpleSelect = React.forwardRef<
         option: SelectListOnSelectData & {
           disabled?: boolean;
           order?: number;
+          nestedOrder?: number;
         },
       ) => {
         setWrappedOptions((current) => {
@@ -272,7 +277,8 @@ export const SimpleSelect = React.forwardRef<
             previous.text === option.text &&
             isEqual(previous.value, option.value) &&
             previous.disabled === option.disabled &&
-            previous.order === option.order
+            previous.order === option.order &&
+            previous.nestedOrder === option.nestedOrder
           ) {
             return current;
           }
@@ -331,6 +337,10 @@ export const SimpleSelect = React.forwardRef<
                 option.order === childOrder &&
                 !option.disabled &&
                 option.value !== undefined,
+            )
+            .sort(
+              (first, second) =>
+                (first.nestedOrder ?? 0) - (second.nestedOrder ?? 0),
             )
             .forEach((option) =>
               options.push(

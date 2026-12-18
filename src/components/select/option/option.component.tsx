@@ -88,7 +88,13 @@ const Option = React.forwardRef(
     const selectListContext = useContext(SelectListContext);
     const generatedInternalIdRef = useIdPolyfill();
     const internalIdRef = id || generatedInternalIdRef;
-    const { onOptionRender, onOptionRemove, optionOrder } = selectListContext;
+    const {
+      onOptionRender,
+      onOptionRemove,
+      optionOrder,
+      getNestedOptionOrder,
+    } = selectListContext;
+    const nestedOrder = getNestedOptionOrder?.();
     useEffect(() => {
       if (value !== undefined) {
         onOptionRender?.({
@@ -97,6 +103,7 @@ const Option = React.forwardRef(
           value,
           disabled,
           order: optionOrder,
+          nestedOrder,
         });
       } else {
         onOptionRemove?.(internalIdRef);
@@ -109,6 +116,7 @@ const Option = React.forwardRef(
       value,
       disabled,
       optionOrder,
+      nestedOrder,
     ]);
     useEffect(
       () => () => onOptionRemove?.(internalIdRef),

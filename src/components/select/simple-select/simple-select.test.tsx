@@ -424,6 +424,35 @@ test("walks fragments and ignores non-option children during typeahead", async (
   );
 });
 
+test("cycles wrapped Options in their current rendered order", async () => {
+  const user = userEvent.setup();
+  const WrappedOptions = ({ reverse }: { reverse: boolean }) =>
+    reverse ? (
+      <>
+        <Option id="black" text="Black" value="black" />
+        <Option id="blue" text="Blue" value="blue" />
+      </>
+    ) : (
+      <>
+        <Option id="blue" text="Blue" value="blue" />
+        <Option id="black" text="Black" value="black" />
+      </>
+    );
+  const renderSelect = (reverse: boolean) => (
+    <InteractiveComponent label="Colour" onChange={() => {}}>
+      <WrappedOptions reverse={reverse} />
+    </InteractiveComponent>
+  );
+  const { rerender } = render(renderSelect(false));
+  rerender(renderSelect(true));
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("bb");
+
+  await waitFor(() => expect(input).toHaveValue("Blue"));
+});
+
 test("removes custom Option metadata when its value becomes undefined", async () => {
   const user = userEvent.setup();
   const onChange = jest.fn();

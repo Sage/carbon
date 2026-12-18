@@ -156,6 +156,7 @@ export interface NextSelectListProps {
     value?: OptionProps["value"];
     disabled?: boolean;
     order?: number;
+    nestedOrder?: number;
   }) => void;
   onOptionRemove?: (id: string) => void;
   /** A callback for when the list should be closed */
@@ -471,6 +472,7 @@ const SelectList = ({
   ) => {
     const { option, customOption, key } = row;
     if (customOption) {
+      let nestedOptionOrder = 0;
       return (
         <SelectListContext.Provider
           key={key}
@@ -480,6 +482,11 @@ const SelectList = ({
             onOptionRender,
             onOptionRemove,
             optionOrder: row.order,
+            getNestedOptionOrder: () => {
+              const currentOrder = nestedOptionOrder;
+              nestedOptionOrder += 1;
+              return currentOrder;
+            },
           }}
         >
           {React.cloneElement(customOption, { key })}

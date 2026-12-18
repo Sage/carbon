@@ -13,9 +13,11 @@ type SelectListContextProps = {
     value?: OptionProps["value"];
     disabled?: boolean;
     order?: number;
+    nestedOrder?: number;
   }) => void;
   onOptionRemove?: (id: string) => void;
   optionOrder?: number;
+  getNestedOptionOrder?: () => number;
 };
 
 const SelectListContext = React.createContext<SelectListContextProps>({});
