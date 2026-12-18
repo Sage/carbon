@@ -113,6 +113,19 @@ the Select's forwarded input ref to restore focus when the dialog closes. The fl
 
 <Canvas of={SimpleSelectStories.AddOptionFromDialog} />
 
+### Associate data without a table layout
+
+A Select can act as a compact way to choose a record while showing useful context alongside each option. Keep each option's
+`value` as a stable record ID and use `text` for the selected display value and typeahead. Add related details with `subtext`;
+when the value changes, look up the selected record to show its associated information elsewhere in the form.
+
+<Canvas of={SimpleSelectStories.AssociatedData} />
+
+Use `OptionGroupHeader` to organise related choices by category. Here, habitats are grouped by land and water. The selected ID can
+drive a lookup or filter another list without rendering the choices as a table.
+
+<Canvas of={SimpleSelectStories.GroupedAssociatedData} />
+
 ## Keyboard interaction
 
 - Enter, Space, Arrow Up, Arrow Down, Home and End open a closed Select.

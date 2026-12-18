@@ -215,6 +215,10 @@ ChromaticSnapshotDropdownClosed.parameters = {
   chromatic: { disableSnapshot: false },
 };
 
+const WrappedInformationalOption = () => (
+  <Option>Wrapped informational option</Option>
+);
+
 export const ChromaticSnapshotDropdownOpen = () => {
   const [value, setValue] = useState("1");
 
@@ -231,6 +235,7 @@ export const ChromaticSnapshotDropdownOpen = () => {
         onChange={(event) => setValue(event.target.value)}
       >
         <OptionGroupHeader label="Basic options" icon="settings" />
+        <WrappedInformationalOption />
         <Option
           text="A really really really really really really really really really really long option text which causes some very very very good truncation within the input and causes an really significant multi-line overflow in the dropdown. You can clearly see this multi-line overflow by looking very closely at the open dropdown."
           value="1"
@@ -295,6 +300,62 @@ export const ChromaticSnapshotDropdownOpen = () => {
 };
 ChromaticSnapshotDropdownOpen.storyName = "Chromatic Snapshot - Dropdown Open";
 ChromaticSnapshotDropdownOpen.parameters = {
+  chromatic: { disableSnapshot: false },
+};
+
+const CustomSnapshotOption = (props: React.ComponentProps<typeof Option>) => (
+  <Option {...props} />
+);
+
+const HardcodedSnapshotOption = () => (
+  <Option text="Hardcoded custom option" value="7" />
+);
+const WrappedSnapshotEmptyOption = () => <Option>No results found</Option>;
+
+export const ChromaticSnapshotCustomOptionsOpen = () => {
+  const [value, setValue] = useState("2");
+
+  return (
+    <Box height={720} width={800} p={4}>
+      <Select
+        autoFocus
+        openOnFocus
+        name="snapshot-custom-options"
+        id="snapshot-custom-options"
+        label="Custom option components — dropdown open"
+        listMaxHeight={700}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      >
+        <OptionGroupHeader label="Custom options" icon="settings" />
+        <WrappedSnapshotEmptyOption />
+        <CustomSnapshotOption text="Amber" value="1" />
+        <CustomSnapshotOption
+          text="Black"
+          value="2"
+          leading={<Icon type="favourite" />}
+        />
+        <CustomSnapshotOption
+          text="Blue"
+          value="3"
+          prefix="New "
+          subtext="A custom option with subtext"
+        />
+        <CustomSnapshotOption text="Disabled" value="4" disabled />
+        <CustomSnapshotOption text="Green" value="5" divider />
+        <CustomSnapshotOption
+          text="Portrait"
+          value="6"
+          leading={<Portrait initials="JD" size="XS" />}
+        />
+        <HardcodedSnapshotOption />
+      </Select>
+    </Box>
+  );
+};
+ChromaticSnapshotCustomOptionsOpen.storyName =
+  "Chromatic Snapshot - Custom Options Dropdown Open";
+ChromaticSnapshotCustomOptionsOpen.parameters = {
   chromatic: { disableSnapshot: false },
 };
 

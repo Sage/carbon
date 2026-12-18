@@ -464,3 +464,77 @@ No props metadata found.
 }
 ```
 
+
+### Associated Data Without a Table
+
+**Render**
+
+```tsx
+() => {
+  const [animalId, setAnimalId] = useState("red-panda");
+
+  return (
+    <Box height={300}>
+      <Select
+        name="associatedAnimal"
+        id="associatedAnimal"
+        label="Animal"
+        value={animalId}
+        onChange={(event) => setAnimalId(event.target.value)}
+      >
+        {animals.map((animal) => (
+          <Option
+            key={animal.id}
+            value={animal.id}
+            text={animal.name}
+            subtext={`${animal.habitat} · Diet: ${animal.diet}`}
+          />
+        ))}
+      </Select>
+    </Box>
+  );
+}
+```
+
+
+### Grouped Associated Data
+
+**Render**
+
+```tsx
+() => {
+  const [value, setValue] = useState("forest");
+
+  return (
+    <Box height={300}>
+      <Select
+        name="associatedHabitat"
+        id="associatedHabitat"
+        label="Habitat"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      >
+        <OptionGroupHeader label="Land" />
+        <Option
+          value="forest"
+          text="Forest"
+          subtext="Woodland and tree cover"
+        />
+        <Option
+          value="grassland"
+          text="Grassland"
+          subtext="Open plains and meadows"
+        />
+        <OptionGroupHeader label="Water" />
+        <Option value="ocean" text="Ocean" subtext="Saltwater habitats" />
+        <Option
+          value="wetland"
+          text="Wetland"
+          subtext="Marshes and shallow water"
+        />
+      </Select>
+    </Box>
+  );
+}
+```
+
