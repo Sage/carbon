@@ -1,3 +1,9 @@
+## [164.8.2](https://github.com/Sage/carbon/compare/v164.8.1...v164.8.2) (2026-12-18)
+
+### Bug Fixes
+
+* **split-button:** incorrect token used on parent/trigger ([985dc45](https://github.com/Sage/carbon/commit/985dc45b244ec0b9d271b01ee401795d2462ca3e)), closes [#8338](https://github.com/Sage/carbon/issues/8338)
+
 ## [164.8.1](https://github.com/Sage/carbon/compare/v164.8.0...v164.8.1) (2026-12-14)
 
 ### Bug Fixes
