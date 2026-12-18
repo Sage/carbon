@@ -69,6 +69,35 @@ test.describe("Functional tests", () => {
     ).toBeFocused();
     await expect(buttonList).toBeHidden();
   });
+
+  test("renders the dropdown icon in the secondary label active colour when a secondary toggle is open", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SplitButtonList variantType="secondary" />);
+
+    const toggle = splitToggleButton(page);
+    await toggle.click();
+
+    await expect(
+      toggle.locator('[data-component="icon"][data-element="dropdown"]'),
+    ).toHaveCSS("color", "rgb(0, 0, 0)");
+    await expect(toggle).toHaveCSS("background-color", "rgba(0, 129, 31, 0.3)");
+  });
+
+  test("renders the dropdown icon in the primary label active colour when a primary toggle is open", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SplitButtonList variantType="primary" />);
+
+    const toggle = splitToggleButton(page);
+    await toggle.click();
+
+    await expect(
+      toggle.locator('[data-component="icon"][data-element="dropdown"]'),
+    ).toHaveCSS("color", "rgb(255, 255, 255)");
+  });
 });
 
 test.describe("when SplitButton is nested inside of a Dialog component", () => {
