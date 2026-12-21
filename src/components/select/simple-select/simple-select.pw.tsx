@@ -452,6 +452,27 @@ test.describe("Check virtual scrolling", () => {
           `${optionPrefix} ${optionNumber}`,
         );
         await expect(active).toBeInViewport({ ratio: 1 });
+
+        const { optionRight, listboxRight } = await active.evaluate(
+          (option) => {
+            const listboxElement = option.closest('[role="listbox"]');
+
+            if (!listboxElement) {
+              throw new Error("Listbox element not found");
+            }
+
+            return {
+              optionRight: option.getBoundingClientRect().right,
+              listboxRight:
+                listboxElement.getBoundingClientRect().left +
+                listboxElement.clientLeft +
+                listboxElement.clientWidth,
+            };
+          },
+        );
+
+        expect(optionRight).toBeLessThanOrEqual(listboxRight);
+
         await expect(input).toHaveAttribute(
           "aria-activedescendant",
           (await active.getAttribute("id")) as string,

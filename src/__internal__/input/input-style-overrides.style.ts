@@ -233,6 +233,8 @@ const mulitiSelectInputStyles = ($size?: string) => css`
 const simpleSelectStyles = ($size?: string, $isSimpleSelect?: boolean) =>
   $isSimpleSelect &&
   css`
+    box-sizing: border-box;
+
     --simple-select-prefix-color: var(--input-typical-txt-default);
     --simple-select-text-color: var(--input-typical-txt-default);
     --simple-select-caret-color: var(--input-typical-icon-default);

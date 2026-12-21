@@ -2408,19 +2408,19 @@ test("renders the list container with the expected max-height when size is large
 });
 
 test.each([
-  ["small", "xs", "xs"],
-  ["medium", "s", "s"],
-  ["large", "m", "s"],
+  ["small", "xs"],
+  ["medium", "s"],
+  ["large", "m"],
 ] as const)(
   "renders the menu wrapper with the expected padding when size is %s",
-  (size, verticalPadding, horizontalPadding) => {
+  (size, verticalPadding) => {
     renderPopoverMenu({ open: true, size });
     const menuWrapper = screen.getByTestId("menu-wrapper");
 
     expect(menuWrapper).toHaveStyleRule("box-sizing", "border-box");
     expect(menuWrapper).toHaveStyleRule(
       "padding",
-      `var(--global-space-comp-${verticalPadding}) var(--global-space-comp-${horizontalPadding})`,
+      `var(--global-space-comp-${verticalPadding}) 0`,
     );
   },
 );

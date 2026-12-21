@@ -11,6 +11,16 @@ export const menuItemLayout = css<MenuItemLayoutProps>`
   position: relative;
   box-sizing: border-box;
   border-radius: var(--global-radius-action-m);
+
+  ${({ $size, $isButtonMenu }) =>
+    !$isButtonMenu &&
+    css`
+      width: auto;
+      margin-inline: ${$size === "small"
+        ? "var(--global-space-comp-xs)"
+        : "var(--global-space-comp-s)"};
+    `}
+
   ${({ $size, $isButtonMenu }) => css`
     ${$size === "small" &&
     `
