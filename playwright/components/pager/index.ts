@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import {
   PAGER_SUMMARY,
   PAGE_SELECT,
-  MAX_PAGES,
   PAGER_NEXT_ARROW,
   PAGER_PREVIOUS_ARROW,
   COMMON_PART_OF_PAGER_LINK,
@@ -11,7 +10,6 @@ import {
   SHOW_LABEL_BEFORE,
   PAGE_SIZE_LABEL_AFTER,
   CURRENT_PAGE,
-  CURRENT_PAGE_LABEL,
   SELECT_LIST_WRAPPER,
   INPUT_ICON_TOGGLE,
   CURRENT_PAGE_INPUT,
@@ -29,10 +27,7 @@ export const pagerSummary = (page: Page) =>
 export const pageSelect = (page: Page) =>
   page.locator(PAGE_SELECT).locator(COMMMON_DATA_ELEMENT_INPUT);
 export const pageSelectElement = (page: Page) => page.locator(PAGE_SELECT);
-export const maxPages = (page: Page) => page.locator(MAX_PAGES);
 export const currentPageWrapper = (page: Page) => page.locator(CURRENT_PAGE);
-export const currentPageLabelWrapper = (page: Page) =>
-  page.locator(CURRENT_PAGE_LABEL);
 export const currentPageInput = (page: Page) =>
   page.locator(CURRENT_PAGE_INPUT);
 export const previousArrow = (page: Page) =>

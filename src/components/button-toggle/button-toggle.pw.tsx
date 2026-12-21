@@ -6,7 +6,7 @@ import {
   ControlledButtonToggleGroup,
 } from "./components.test-pw";
 import { ButtonToggle } from ".";
-import { buttonTogglePreview } from "../../../playwright/components/button-toggle";
+import buttonTogglePreview from "../../../playwright/components/button-toggle";
 import { checkAccessibility } from "../../../playwright/support/helper";
 
 test.describe("Accessibility tests", () => {

@@ -7,8 +7,6 @@ import {
   FLAT_TABLE_SUBROW,
   FLAT_TABLE_PAGE_SIZE_SELECT,
   FLAT_TABLE_PAGE_SELECT_LIST,
-  FLAT_TABLE_PAGE_SELECT_NEXT,
-  FLAT_TABLE_PAGE_SELECT_PREVIOUS,
   FLAT_TABLE_CURRENT_PAGE,
   PAGE_SELECT,
   PAGE_SELECT_INPUT,
@@ -64,10 +62,6 @@ export const flatTablePageSelectListPosition = (page: Page) =>
 export const pageSelectElement = (page: Page) => page.locator(PAGE_SELECT);
 export const pageSelectInput = (page: Page) => page.locator(PAGE_SELECT_INPUT);
 export const flatTablePager = (page: Page) => page.locator(FLAT_TABLE_PAGER);
-export const flatTablePageSelectNext = (page: Page) =>
-  page.locator(FLAT_TABLE_PAGE_SELECT_NEXT);
-export const flatTablePageSelectPrevious = (page: Page) =>
-  page.locator(FLAT_TABLE_PAGE_SELECT_PREVIOUS);
 export const flatTableCurrentPageInput = (page: Page) =>
   page.locator(FLAT_TABLE_CURRENT_PAGE).locator("input");
 
