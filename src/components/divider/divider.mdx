@@ -7,15 +7,15 @@ import * as DividerStories from "./divider.stories";
 # Divider
 
 <a
-	target="_blank"
-	href="https://designsystem.sage.com/fusion/latest/pages/components/divider-hr/"
-	style={{ color: "#007E45", fontWeight: "bold", textDecoration: "underline" }}
-	rel="noreferrer"
+  target="_blank"
+  href="https://designsystem.sage.com/fusion/latest/pages/components/divider-hr/"
+  style={{ color: "#007E45", fontWeight: "bold", textDecoration: "underline" }}
+  rel="noreferrer"
 >
-	Product Design System component
+  Product Design System component
 </a>
 
-Provides a vertical or horizontal dividing line to make the adjacent components feel distinctly separate from one another. 
+Provides a vertical or horizontal dividing line to make the adjacent components feel distinctly separate from one another.
 
 ## Contents
 
@@ -34,9 +34,16 @@ import Divider from "carbon-react/lib/components/divider";
 ## Examples
 
 ### Default
+
 The `Divider` component defaults to the `vertical` type, which spans the full height (`100%`) and includes `24px` of padding. When set to `horizontal`, it spans the full width (`100%`) and applies `24px` margins to the top and bottom.
 
 <Canvas of={DividerStories.Default} />
+
+### Thematic break
+
+Horizontal dividers expose a separator role by default, making them suitable for thematic breaks. Set `aria-hidden` to hide a decorative divider from assistive technologies. Vertical dividers and dividers inside a Menu are hidden by default; the Menu behaviour cannot be overridden.
+
+<Canvas of={DividerStories.ThematicBreak} />
 
 ### Variants
 

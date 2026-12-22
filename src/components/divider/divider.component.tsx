@@ -31,7 +31,7 @@ export interface DividerProps extends SpaceProps, TagProps {
    */
   displayInline?: boolean;
   /**
-   * Set the divider to be hidden from screen readers.
+   * Set whether the divider is hidden from screen readers. Defaults to true for vertical dividers.
    * Please note that this cannot be overridden when inside a Menu.
    * */
   "aria-hidden"?: boolean;
@@ -71,7 +71,7 @@ export const Divider = ({
     return (
       <StyledHorizontalDivider
         data-role="divider"
-        aria-hidden={ariaHidden}
+        aria-hidden={inMenu || ariaHidden}
         variant={variant}
         inverse={inverse}
         ml={marginLeft}
@@ -94,7 +94,7 @@ export const Divider = ({
       mr={mr}
       {...rest}
       as={as || (inMenu ? "li" : undefined)}
-      aria-hidden={inMenu || ariaHidden}
+      aria-hidden={inMenu || (ariaHidden ?? true)}
       {...tagComponent("divider", { ...rest })}
     >
       <StyledVerticalDivider

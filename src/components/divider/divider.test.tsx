@@ -19,6 +19,37 @@ testStyledSystemMargin(
   () => screen.getByTestId("divider"),
 );
 
+test("vertical divider is hidden by default and can be exposed explicitly", () => {
+  const { rerender } = render(<Divider />);
+  expect(screen.getByTestId("divider")).toHaveAttribute("aria-hidden", "true");
+
+  rerender(<Divider aria-hidden={false} />);
+  expect(screen.getByTestId("divider")).toHaveAttribute("aria-hidden", "false");
+});
+
+test("horizontal divider exposes its separator role by default and can be hidden", () => {
+  const { rerender } = render(<Divider type="horizontal" />);
+  expect(screen.getByRole("separator")).toBeInTheDocument();
+
+  rerender(<Divider type="horizontal" aria-hidden />);
+  expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+});
+
+test("keeps a horizontal divider hidden inside a Menu when aria-hidden is false", () => {
+  render(
+    <Menu>
+      <Divider type="horizontal" aria-hidden={false} />
+    </Menu>,
+  );
+  expect(screen.getByTestId("divider")).toHaveAttribute("aria-hidden", "true");
+  expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+});
+
+test("exposes the horizontal separator when aria-hidden is false", () => {
+  render(<Divider type="horizontal" aria-hidden={false} />);
+  expect(screen.getByRole("separator")).toBeInTheDocument();
+});
+
 describe("When type is set to 'vertical'", () => {
   test("should render with the default padding when no padding props are passed", () => {
     render(<Divider />);
@@ -155,21 +186,25 @@ describe("When type is set to 'horizontal'", () => {
     expect(hr).toHaveStyleRule("margin-bottom", "var(--spacing300)");
   });
 
-  test("should render with the correct background-color when the 'inverse' prop is set", () => {
+  test("should render with the correct border color when the 'inverse' prop is set", () => {
     render(<Divider type="horizontal" inverse />);
     const hr = screen.getByTestId("divider");
 
     expect(hr).toHaveStyleRule(
-      "background-color",
-      "var(--container-standard-inverse-border-default)",
+      "border-bottom",
+      "var(--global-borderwidth-xs) solid var(--container-standard-inverse-border-default)",
     );
   });
 
-  test("should render with the correct height token", () => {
+  test("should render with a border instead of an explicit height", () => {
     render(<Divider type="horizontal" />);
     const hr = screen.getByTestId("divider");
 
-    expect(hr).toHaveStyleRule("height", "var(--global-borderwidth-xs)");
+    expect(hr).toHaveStyleRule(
+      "border-bottom",
+      "var(--global-borderwidth-xs) solid var(--container-standard-border-default)",
+    );
+    expect(hr).not.toHaveStyleRule("height");
   });
 
   test("should apply the expected margin top", () => {

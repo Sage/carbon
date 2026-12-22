@@ -16,7 +16,7 @@ A vertical or horizontal line that visually separates adjacent content.
 
 - Divider is vertical by default; set type to horizontal for a full-width line between stacked content.
 - Divider adds spacing by default: horizontal dividers have mt and mb of 3 (24px), and vertical dividers have p of 3 (24px) on every side.
-- Only horizontal dividers have separator semantics, because they render an hr; vertical dividers are purely visual, and inside a Menu they render as list items that are always hidden from assistive technology.
+- Horizontal dividers expose separator semantics by default; set aria-hidden to true for decorative dividers. Vertical dividers are hidden by default, and dividers inside a Menu are always hidden.
 
 ## Import
 `import Divider from "carbon-react/lib/components/divider";`
@@ -65,7 +65,7 @@ A vertical or horizontal line that visually separates adjacent content.
 | variant | "typical" \| "prominent" \| undefined | No | typical \| prominent | Sets Divider variant | "typical" |
 | data-element | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | data-role | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
-| aria-hidden | boolean \| undefined | No |  | Set the divider to be hidden from screen readers. Please note that this cannot be overridden when inside a Menu. |  |
+| aria-hidden | boolean \| undefined | No |  | Set whether the divider is hidden from screen readers. Defaults to true for vertical dividers. Please note that this cannot be overridden when inside a Menu. |  |
 
 ## Examples
 Load only the example needed for the current task; playground stories are intentionally omitted.

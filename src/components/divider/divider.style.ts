@@ -50,8 +50,8 @@ const StyledHorizontalDivider = styled.hr.attrs(applyBaseTheme)<DividerProps>`
   ${margin}
   width: 100%;
   border-width: var(--global-borderwidth-none);
-  height: var(--global-borderwidth-xs);
-  background-color: ${({ variant, inverse }) => colorMap({ variant, inverse })};
+  border-bottom: var(--global-borderwidth-xs) solid
+    ${({ variant, inverse }) => colorMap({ variant, inverse })};
 `;
 
 export {
