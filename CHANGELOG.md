@@ -1,3 +1,9 @@
+## [164.9.0](https://github.com/Sage/carbon/compare/v164.8.2...v164.9.0) (2026-12-22)
+
+### Features
+
+* **table:** add border to subtle variant headers ([26bc644](https://github.com/Sage/carbon/commit/26bc644247ca49a340640526abecc2f3475e6832))
+
 ## [164.8.2](https://github.com/Sage/carbon/compare/v164.8.1...v164.8.2) (2026-12-18)
 
 ### Bug Fixes
