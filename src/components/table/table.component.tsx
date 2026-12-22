@@ -8,6 +8,7 @@ import React, {
   useMemo,
 } from "react";
 import { TableContext, TableContextProps } from "./__internal__/contexts";
+import markHeaderEdges from "./__internal__/utils/mark-header-edges";
 import {
   StyledTableWrapper,
   StyledTable,
@@ -171,6 +172,42 @@ const Table = ({
 
     return () => observer.disconnect();
   }, [checkIsScrollable]);
+
+  useIsomorphicEffect(() => {
+    const table = tableRef.current;
+    if (!table || variant === "prominent" || !showOuterBorder) return;
+
+    if (table.tHead) markHeaderEdges(table.tHead);
+    const observer = new MutationObserver((mutations) => {
+      const header = table.tHead;
+      if (
+        header &&
+        mutations.some(
+          (mutation) =>
+            mutation.target === table || header.contains(mutation.target),
+        )
+      ) {
+        markHeaderEdges(header);
+      }
+    });
+    observer.observe(table, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["rowspan", "colspan"],
+    });
+    return () => {
+      observer.disconnect();
+      table.tHead
+        ?.querySelectorAll(
+          "[data-table-header-edge-start], [data-table-header-edge-end]",
+        )
+        .forEach((cell) => {
+          cell.removeAttribute("data-table-header-edge-start");
+          cell.removeAttribute("data-table-header-edge-end");
+        });
+    };
+  }, [children, showOuterBorder, variant]);
 
   useIsomorphicEffect(() => {
     const table = tableRef.current;
