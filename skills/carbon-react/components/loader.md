@@ -40,53 +40,32 @@ description: Carbon Loader component props and usage examples.
 | data-role | string \| undefined | No |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 
 ## Examples
-### Default
+### Playground
+
+**Args**
+
+```tsx
+{
+    loaderType: "standalone",
+    size: "medium",
+    variant: "typical",
+    loaderLabel: "Loading...",
+    showLabel: true,
+    hasMotion: true,
+    isTracked: false,
+    animationTime: undefined,
+    inverse: false,
+    isSuccess: false,
+    isError: false,
+  }
+```
 
 **Render**
 
 ```tsx
-(args: LoaderProps) => (
+(args) => (
     <Box>
       <Loader {...args} />
-    </Box>
-  )
-```
-
-
-### Standalone
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="standalone" />
-    </Box>
-  )
-```
-
-
-### Ring
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" />
-    </Box>
-  )
-```
-
-
-### Star
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="star" />
     </Box>
   )
 ```
@@ -137,19 +116,6 @@ description: Carbon Loader component props and usage examples.
 ```
 
 
-### Standalone Typical Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="standalone" variant="typical" />
-    </Box>
-  )
-```
-
-
 ### Standalone Typical Variant Inversed
 
 **Render**
@@ -159,19 +125,6 @@ description: Carbon Loader component props and usage examples.
     <div style={darkGreyBackground}>
       <Loader loaderType="standalone" variant="typical" inverse />
     </div>
-  )
-```
-
-
-### Standalone AI Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="standalone" variant="ai" />
-    </Box>
   )
 ```
 
@@ -189,19 +142,6 @@ description: Carbon Loader component props and usage examples.
 ```
 
 
-### Ring Stacked Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" variant="stacked" />
-    </Box>
-  )
-```
-
-
 ### Ring Stacked Variant Inversed
 
 **Render**
@@ -211,19 +151,6 @@ description: Carbon Loader component props and usage examples.
     <div style={darkGreyBackground}>
       <Loader loaderType="ring" variant="stacked" inverse />
     </div>
-  )
-```
-
-
-### Ring Inline Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" variant="inline" />
-    </Box>
   )
 ```
 
@@ -241,32 +168,6 @@ description: Carbon Loader component props and usage examples.
 ```
 
 
-### Ring AI Stacked Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" variant="ai-stacked" />
-    </Box>
-  )
-```
-
-
-### Ring AI Inline Variant
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" variant="ai-inline" />
-    </Box>
-  )
-```
-
-
 ### Ring AI Inline Variant Inversed
 
 **Render**
@@ -276,81 +177,6 @@ description: Carbon Loader component props and usage examples.
     <div style={darkGreyBackground}>
       <Loader loaderType="ring" variant="ai-inline" inverse />
     </div>
-  )
-```
-
-
-### Is Tracked
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" isTracked />
-    </Box>
-  )
-```
-
-
-### Tracked Error State
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" isTracked isError />
-    </Box>
-  )
-```
-
-
-### Tracked Success State
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" isTracked isSuccess />
-    </Box>
-  )
-```
-
-
-### Animation Time
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" animationTime={3} mb={4} />
-      <Loader loaderType="ring" animationTime={3} isTracked mb={4} />
-      <Loader animationTime={3} />
-    </Box>
-  )
-```
-
-
-### Disabled Motion
-
-**Render**
-
-```tsx
-() => (
-    <Box>
-      <Loader loaderType="ring" animationTime={3} mb={4} hasMotion={false} />
-      <Loader
-        loaderType="ring"
-        animationTime={3}
-        isTracked
-        mb={4}
-        hasMotion={false}
-      />
-      <Loader animationTime={3} hasMotion={false} />
-    </Box>
   )
 ```
 

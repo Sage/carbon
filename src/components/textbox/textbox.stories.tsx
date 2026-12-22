@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Meta, StoryObj } from "@storybook/react-vite";
 
 import I18nProvider from "../i18n-provider";
@@ -28,39 +28,39 @@ const meta: Meta<typeof Textbox> = {
 export default meta;
 type Story = StoryObj<typeof Textbox>;
 
-export const Default: Story = () => {
-  const [state, setState] = useState("");
+export const Playground: Story = {
+  render: (args) => {
+    const [value, setValue] = useState(args.value);
 
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      label="Textbox"
-      value={state}
-      onChange={setValue}
-      placeholder="Textbox"
-    />
-  );
-};
-Default.storyName = "Default";
+    useEffect(() => {
+      setValue(args.value);
+    }, [args.value]);
 
-export const CharacterCounter: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      label="Textbox"
-      inputHint="Hint text (optional)."
-      value={state}
-      onChange={setValue}
-      characterLimit={10}
-    />
-  );
+    return (
+      <Textbox
+        {...args}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    );
+  },
+  args: {
+    label: "Textbox",
+    value: "",
+    placeholder: "Textbox",
+    inputHint: "Hint text (optional).",
+    prefix: undefined,
+    characterLimit: undefined,
+    size: "medium",
+    disabled: false,
+    readOnly: false,
+    required: false,
+    labelInline: false,
+    inputWidth: undefined,
+    maxWidth: undefined,
+  },
 };
-CharacterCounter.storyName = "Character Counter";
+Playground.storyName = "Playground";
 
 export const CharacterCounterTranslations: Story = () => {
   const [state, setState] = useState("Textbox");
@@ -96,22 +96,6 @@ export const CharacterCounterTranslations: Story = () => {
   );
 };
 CharacterCounterTranslations.storyName = "Character Counter Translations";
-
-export const Prefix: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      label="Textbox"
-      value={state}
-      onChange={setValue}
-      prefix="prefix"
-    />
-  );
-};
-Prefix.storyName = "Prefix";
 
 export const Sizes: Story = () => {
   const [smallState, setSmallState] = useState("");
@@ -160,147 +144,3 @@ export const Sizes: Story = () => {
   );
 };
 Sizes.storyName = "Sizes";
-
-export const Margins: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return <Textbox label="Textbox" value={state} onChange={setValue} m={4} />;
-};
-Margins.storyName = "Margins";
-
-export const Disabled: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      inputIcon="calendar"
-      label="Textbox"
-      disabled
-      value={state}
-      onChange={setValue}
-    />
-  );
-};
-Disabled.storyName = "Disabled";
-
-export const ReadOnly: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      label="Textbox"
-      readOnly
-      value={state}
-      onChange={setValue}
-      placeholder="Textbox"
-    />
-  );
-};
-ReadOnly.storyName = "Read Only";
-
-export const WithLabelInline: Story = () => {
-  const [state, setState] = useState("");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return (
-    <Textbox
-      label="Textbox"
-      labelInline
-      value={state}
-      onChange={setValue}
-      placeholder="Textbox"
-    />
-  );
-};
-WithLabelInline.storyName = "With Label Inline";
-
-export const WithCustomLabelWidthAndInputWidth: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-
-  return (
-    <Textbox
-      label="Textbox"
-      value={state}
-      onChange={setValue}
-      labelInline
-      labelWidth={50}
-      inputWidth={50}
-    />
-  );
-};
-WithCustomLabelWidthAndInputWidth.storyName =
-  "With Custom Label Width And Input Width";
-
-export const WithCustomMaxWidth: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-
-  return (
-    <Textbox label="Textbox" value={state} onChange={setValue} maxWidth="50%" />
-  );
-};
-WithCustomMaxWidth.storyName = "With Custom Max Width";
-
-export const WithFieldHelp: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-
-  return (
-    <Textbox
-      label="Textbox"
-      value={state}
-      onChange={setValue}
-      fieldHelp="Help"
-    />
-  );
-};
-WithFieldHelp.storyName = "With Field Help";
-
-export const WithInputHint: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-
-  return (
-    <Textbox
-      label="Textbox"
-      value={state}
-      onChange={setValue}
-      inputHint="Hint text (optional)."
-    />
-  );
-};
-WithInputHint.storyName = "With Input Hint";
-
-export const Required: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return <Textbox label="Textbox" value={state} onChange={setValue} required />;
-};
-Required.storyName = "Required";
-
-export const IsOptional: Story = () => {
-  const [state, setState] = useState("Textbox");
-  const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
-    setState(target.value);
-  };
-  return <Textbox label="Textbox" value={state} onChange={setValue} />;
-};
-IsOptional.storyName = "IsOptional";
