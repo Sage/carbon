@@ -3,9 +3,6 @@ import {
   ACTION_POPOVER_BUTTON,
   ACTION_POPOVER_DATA_COMPONENT,
   ACTION_POPOVER_SUBMENU,
-  ACTION_POPOVER_MENU_ITEM_ICON,
-  ACTION_POPOVER_MENU_ITEM_INNER_TEXT,
-  ACTION_POPOVER_MENU_ITEM_CHEVRON,
   ACTION_POPOVER_WRAPPER,
 } from "./locators";
 
@@ -33,15 +30,6 @@ export const actionPopoverSubmenu = (page: Page, index: number) =>
     .nth(1)
     .locator(`> li:nth-child(${index + 1})`)
     .locator("button");
-
-export const actionPopoverMenuItemIcon = (page: Page) =>
-  page.locator(ACTION_POPOVER_MENU_ITEM_ICON);
-
-export const actionPopoverMenuItemInnerText = (page: Page) =>
-  page.locator(ACTION_POPOVER_MENU_ITEM_INNER_TEXT);
-
-export const actionPopoverMenuItemChevron = (page: Page) =>
-  page.locator(ACTION_POPOVER_MENU_ITEM_CHEVRON);
 
 export const actionPopoverWrapper = (page: Page) =>
   page.locator(ACTION_POPOVER_WRAPPER);

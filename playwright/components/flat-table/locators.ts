@@ -15,8 +15,5 @@ export const FLAT_TABLE_PAGE_SELECT_LIST =
 export const PAGE_SELECT = '[data-component="simple-select"]';
 export const PAGE_SELECT_INPUT = '[data-element="simple-select-input"] input';
 export const FLAT_TABLE_PAGER = '[data-component="pager"]';
-export const FLAT_TABLE_PAGE_SELECT_NEXT = '[data-element="pager-link-next"]';
-export const FLAT_TABLE_PAGE_SELECT_PREVIOUS =
-  '[data-element="pager-link-previous"]';
 export const FLAT_TABLE_CURRENT_PAGE = '[data-element="current-page"]';
 export const FLAT_TABLE_ICON = '[data-component="icon"]';
