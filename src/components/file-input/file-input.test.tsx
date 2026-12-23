@@ -10,6 +10,8 @@ import {
 import userEvent from "@testing-library/user-event";
 import I18nProvider from "../i18n-provider";
 import enGB from "../../locales/en-gb";
+import { testStyledSystemMargin } from "../../__spec_helper__/__internal__/test-utils";
+import { TabsContext } from "../tabs/__next__/__internal__/contexts/tabs.context";
 import FileInput, { FileUploadStatusProps } from ".";
 
 afterEach(() => {
@@ -1117,4 +1119,54 @@ test("moves focus from Retry to the file's remaining action without a removal re
 
   expect(screen.getByRole("button", { name: "Cancel a.pdf" })).toHaveFocus();
   expect(screen.queryByText("File removed: a.pdf.")).not.toBeInTheDocument();
+});
+
+testStyledSystemMargin(
+  (props) => (
+    <FileInput data-role="file-input" onChange={() => {}} {...props} />
+  ),
+  () => screen.getByTestId("file-input"),
+);
+
+test("registers its error with the parent Tabs", () => {
+  const setErrors = jest.fn();
+  const setWarnings = jest.fn();
+
+  render(
+    <TabsContext.Provider
+      value={{
+        activeTab: "tab-1",
+        focusIndex: "tab-1",
+        isInTab: false,
+        labelledBy: "",
+        orientation: "horizontal",
+        setActiveTab: () => {},
+        setFocusIndex: () => {},
+        setErrors,
+        setWarnings,
+        size: "medium",
+        errors: {},
+        warnings: {},
+      }}
+    >
+      <FileInput id="files" label="Files" error onChange={() => {}} />
+    </TabsContext.Provider>,
+  );
+
+  expect(setErrors).toHaveBeenCalledWith("files", "", true);
+  expect(setWarnings).toHaveBeenCalledWith("files", "", false);
+});
+
+test("renders an error while disabled", () => {
+  render(
+    <FileInput
+      label="Files"
+      error="Choose a file"
+      disabled
+      onChange={() => {}}
+    />,
+  );
+
+  expect(screen.getByRole("status")).toHaveTextContent("Choose a file");
+  expect(screen.getByRole("button", { name: /Select file$/ })).toBeDisabled();
 });
