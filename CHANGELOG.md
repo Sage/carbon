@@ -1,3 +1,9 @@
+## [164.9.2](https://github.com/Sage/carbon/compare/v164.9.1...v164.9.2) (2026-12-23)
+
+### Bug Fixes
+
+* use correct token for inverse inset focus style ([8bb8cd3](https://github.com/Sage/carbon/commit/8bb8cd30ea786bf000bee9f300fbeb5db98fae62))
+
 ## [164.9.1](https://github.com/Sage/carbon/compare/v164.9.0...v164.9.1) (2026-12-23)
 
 ### Bug Fixes
