@@ -18,6 +18,7 @@ import {
   getLiteralUnionValues,
 } from "./prop-extraction.mjs";
 import { extractRelatedTypeDeclarations } from "./related-types.mjs";
+import discoverPropVariants from "./prop-variants.mjs";
 
 /**
  * @typedef {Object} ComponentCandidate
@@ -55,6 +56,7 @@ import { extractRelatedTypeDeclarations } from "./related-types.mjs";
  * @property {PropInfo[]} props
  * @property {boolean} missingPropsInterface
  * @property {string | null} propsInterfaceName
+ * @property {Array<{name: string, propsInterfaceName: string, props: PropInfo[]}>} [propVariants]
  * @property {"default" | "named"} importStyle
  * @property {boolean} supportsDefaultImport
  * @property {boolean} supportsNamedImport
@@ -86,6 +88,9 @@ const packageName = "carbon-react";
 
 const checkMode = process.argv.includes("--check");
 const metadataStatusMode = process.argv.includes("--metadata-status");
+const previewComponent = process.argv
+  .find((arg) => arg.startsWith("--preview-component="))
+  ?.slice("--preview-component=".length);
 const buildOutputFolder = "lib";
 const indexFilePath = path.join(repoRoot, "src", "index.ts");
 const skillsRoot = path.join(repoRoot, "skills", "carbon-react");
@@ -306,6 +311,27 @@ for (const candidate of uniqueComponentCandidates) {
   });
 }
 
+// Resolve variants after the regular props so existing tables retain their type order.
+for (const component of componentData) {
+  const source = componentSourceByName.get(component.name);
+  if (!source) continue;
+  const variants = discoverPropVariants(
+    project.getSourceFileOrThrow(source.modulePath),
+    component.importName,
+  );
+  if (variants.length) {
+    component.propVariants = variants.map((variant) => ({
+      name: variant.name,
+      propsInterfaceName: variant.propsDefinition.name,
+      props: extractPropsFromDefinition(
+        variant.propsDefinition,
+        variant.defaults,
+        true,
+      ),
+    }));
+  }
+}
+
 const storyDataByComponent = await extractStoryData(project, repoRoot);
 const componentMetadata = await loadComponentMetadata(componentMetadataDir);
 for (const component of componentData) {
@@ -357,16 +383,17 @@ if (metadataStatusMode) {
 const wouldWrite = [];
 
 /** @type {Map<string, "lf" | "crlf">} */
-const lineEndingPreferences = !checkMode
-  ? await collectLineEndingPreferences([
-      componentsOutDir,
-      examplesOutDir,
-      referencesDir,
-      skillsRoot,
-    ])
-  : new Map();
+const lineEndingPreferences =
+  !checkMode && !previewComponent
+    ? await collectLineEndingPreferences([
+        componentsOutDir,
+        examplesOutDir,
+        referencesDir,
+        skillsRoot,
+      ])
+    : new Map();
 
-if (!checkMode) {
+if (!checkMode && !previewComponent) {
   await fs.rm(componentsOutDir, { recursive: true, force: true });
   await fs.rm(examplesOutDir, { recursive: true, force: true });
   await fs.rm(referencesDir, { recursive: true, force: true });
@@ -453,6 +480,17 @@ wouldWrite.push({
   path: path.join(skillsRoot, "index.md"),
   content: indexContent,
 });
+
+if (previewComponent) {
+  const target = path.join(
+    componentsOutDir,
+    `${toKebabCase(previewComponent)}.md`,
+  );
+  const preview = wouldWrite.find((entry) => entry.path === target);
+  if (!preview) throw new Error(`Unknown component: ${previewComponent}`);
+  process.stdout.write(preview.content);
+  process.exit(0);
+}
 
 if (checkMode) {
   const { hasDiff, diffSummary } = await checkWouldWrite(wouldWrite, {
@@ -817,7 +855,11 @@ function moduleDefaultMatchesNamedExport(
  * @param {Map<string, string>} defaultsMap
  * @returns {PropInfo[]}
  */
-function extractPropsFromDefinition(propsDefinition, defaultsMap) {
+function extractPropsFromDefinition(
+  propsDefinition,
+  defaultsMap,
+  variantUnion = false,
+) {
   const type = propsDefinition.node.getType();
   return type
     .getProperties()
@@ -830,14 +872,25 @@ function extractPropsFromDefinition(propsDefinition, defaultsMap) {
             decl.isKind(SyntaxKind.PropertySignature) ||
             decl.isKind(SyntaxKind.PropertyDeclaration),
         );
-      const propType = declaration
-        ? declaration.getType()
-        : symbol.getTypeAtLocation(propsDefinition.node);
+      const propType =
+        variantUnion && symbol.getDeclarations().length > 1
+          ? symbol.getTypeAtLocation(propsDefinition.node)
+          : declaration
+            ? declaration.getType()
+            : symbol.getTypeAtLocation(propsDefinition.node);
       const literals = getLiteralUnionValues(propType);
       const jsDocs = declaration?.getJsDocs?.() ?? [];
-      const description = jsDocs
+      const description = (
+        variantUnion
+          ? symbol.getDeclarations()
+          : declaration
+            ? [declaration]
+            : []
+      )
+        .flatMap((item) => item.getJsDocs?.() ?? [])
         .map((doc) => doc.getDescription().trim())
         .filter(Boolean)
+        .filter((text, index, entries) => entries.indexOf(text) === index)
         .join(" ");
       const deprecationInfo = getDeprecationFromJsDocs(jsDocs);
       const required = declaration?.isKind(SyntaxKind.PropertySignature)
@@ -1777,7 +1830,11 @@ function renderComponentMarkdown(
 
   lines.push("## Source");
   lines.push(`- Export: \`${component.moduleSpecifier}\``);
-  if (component.propsInterfaceName) {
+  if (component.propVariants?.length) {
+    lines.push(
+      `- Props types: ${component.propVariants.map((variant) => `\`${variant.propsInterfaceName}\``).join(", ")}`,
+    );
+  } else if (component.propsInterfaceName) {
     lines.push(`- Props interface: \`${component.propsInterfaceName}\``);
   } else if (component.missingPropsInterface) {
     lines.push("- Props interface: not found");
@@ -1791,65 +1848,82 @@ function renderComponentMarkdown(
   lines.push("");
 
   lines.push("## Props");
-  if (!component.props.length) {
-    lines.push("No props metadata found.");
-  } else {
-    const sortedProps = [...component.props].sort((a, b) => {
-      const aDeprecated = a.deprecated || a.deprecatedValues.length > 0;
-      const bDeprecated = b.deprecated || b.deprecatedValues.length > 0;
-      if (aDeprecated !== bDeprecated) return aDeprecated ? 1 : -1;
-      if (a.required !== b.required) return a.required ? -1 : 1;
-      const aData = a.name.startsWith("data-");
-      const bData = b.name.startsWith("data-");
-      const aAria = a.name.startsWith("aria-");
-      const bAria = b.name.startsWith("aria-");
-      const groupOrder = (
-        /** @type {boolean} */ data,
-        /** @type {boolean} */ aria,
-      ) => (data ? 1 : aria ? 2 : 0);
-      const ga = groupOrder(aData, aAria);
-      const gb = groupOrder(bData, bAria);
-      if (ga !== gb) return ga - gb;
-      return a.name.localeCompare(b.name);
-    });
-    const hasDeprecatedProps = sortedProps.some(
-      (prop) => prop.deprecated || prop.deprecatedValues.length > 0,
-    );
-    if (hasDeprecatedProps) {
+  const propTables = component.propVariants ?? [
+    {
+      name: "",
+      propsInterfaceName: component.propsInterfaceName,
+      props: component.props,
+    },
+  ];
+  for (const table of propTables) {
+    if (table.name)
       lines.push(
-        "| Name | Type | Required | Literals | Deprecated | Deprecation reason | Description | Default |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "",
+        `### ${table.name} props`,
+        "",
+        `Props type: \`${table.propsInterfaceName}\``,
+        "",
       );
+    if (!table.props.length) {
+      lines.push("No props metadata found.");
     } else {
-      lines.push(
-        "| Name | Type | Required | Literals | Description | Default |",
-        "| --- | --- | --- | --- | --- | --- |",
+      const sortedProps = [...table.props].sort((a, b) => {
+        const aDeprecated = a.deprecated || a.deprecatedValues.length > 0;
+        const bDeprecated = b.deprecated || b.deprecatedValues.length > 0;
+        if (aDeprecated !== bDeprecated) return aDeprecated ? 1 : -1;
+        if (a.required !== b.required) return a.required ? -1 : 1;
+        const aData = a.name.startsWith("data-");
+        const bData = b.name.startsWith("data-");
+        const aAria = a.name.startsWith("aria-");
+        const bAria = b.name.startsWith("aria-");
+        const groupOrder = (
+          /** @type {boolean} */ data,
+          /** @type {boolean} */ aria,
+        ) => (data ? 1 : aria ? 2 : 0);
+        const ga = groupOrder(aData, aAria);
+        const gb = groupOrder(bData, bAria);
+        if (ga !== gb) return ga - gb;
+        return a.name.localeCompare(b.name);
+      });
+      const hasDeprecatedProps = sortedProps.some(
+        (prop) => prop.deprecated || prop.deprecatedValues.length > 0,
       );
-    }
-    for (const prop of sortedProps) {
-      const literals = prop.literals?.join(" | ") ?? "";
-      const description = prop.description?.replace(/\s+/g, " ") ?? "";
-      const defaultValue = (prop.defaultValue ?? "").replace(/\s+/g, " ");
       if (hasDeprecatedProps) {
-        const deprecated = prop.deprecated
-          ? "Yes"
-          : prop.deprecatedValues.length
-            ? `Values: ${prop.deprecatedValues.map((value) => JSON.stringify(value)).join(", ")}`
-            : "";
-        const deprecationReason = (prop.deprecationReason ?? "")
-          .replace(/\s+/g, " ")
-          .trim();
         lines.push(
-          `| ${prop.name} | ${escapePipes(prop.type)} | ${prop.required ? "Yes" : "No"} | ${escapePipes(literals)} | ${deprecated} | ${escapePipes(deprecationReason)} | ${escapePipes(description)} | ${escapePipes(defaultValue)} |`,
+          "| Name | Type | Required | Literals | Deprecated | Deprecation reason | Description | Default |",
+          "| --- | --- | --- | --- | --- | --- | --- | --- |",
         );
       } else {
         lines.push(
-          `| ${prop.name} | ${escapePipes(prop.type)} | ${prop.required ? "Yes" : "No"} | ${escapePipes(literals)} | ${escapePipes(description)} | ${escapePipes(defaultValue)} |`,
+          "| Name | Type | Required | Literals | Description | Default |",
+          "| --- | --- | --- | --- | --- | --- |",
         );
       }
+      for (const prop of sortedProps) {
+        const literals = prop.literals?.join(" | ") ?? "";
+        const description = prop.description?.replace(/\s+/g, " ") ?? "";
+        const defaultValue = (prop.defaultValue ?? "").replace(/\s+/g, " ");
+        if (hasDeprecatedProps) {
+          const deprecated = prop.deprecated
+            ? "Yes"
+            : prop.deprecatedValues.length
+              ? `Values: ${prop.deprecatedValues.map((value) => JSON.stringify(value)).join(", ")}`
+              : "";
+          const deprecationReason = (prop.deprecationReason ?? "")
+            .replace(/\s+/g, " ")
+            .trim();
+          lines.push(
+            `| ${prop.name} | ${escapePipes(prop.type)} | ${prop.required ? "Yes" : "No"} | ${escapePipes(literals)} | ${deprecated} | ${escapePipes(deprecationReason)} | ${escapePipes(description)} | ${escapePipes(defaultValue)} |`,
+          );
+        } else {
+          lines.push(
+            `| ${prop.name} | ${escapePipes(prop.type)} | ${prop.required ? "Yes" : "No"} | ${escapePipes(literals)} | ${escapePipes(description)} | ${escapePipes(defaultValue)} |`,
+          );
+        }
+      }
     }
+    lines.push("");
   }
-  lines.push("");
 
   if (component.relatedTypeDeclarations.length) {
     lines.push(
