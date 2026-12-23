@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import CalendarSelect from "./index";
@@ -266,18 +266,32 @@ test("does not duplicate existing customizable-select markup after the ref chang
 /* eslint-disable testing-library/no-node-access -- these tests exercise
  * standardized customizable-select child markup, which has no RTL role. */
 test("leaves complete customizable-select markup unchanged", () => {
-  const select = document.createElement("select");
-  const button = document.createElement("button");
-  button.appendChild(document.createElement("selectedcontent"));
-  select.appendChild(button);
-  const { result, rerender } = renderHook(() =>
-    useCustomizableSelectMarkup(null),
-  );
+  const TestSelect = () => {
+    const selectRef = useCustomizableSelectMarkup(null);
 
-  act(() => result.current(select));
-  rerender();
+    return (
+      <select
+        aria-label="Test select"
+        ref={(select) => {
+          if (select && !select.firstElementChild) {
+            const button = document.createElement("button");
+            button.appendChild(document.createElement("selectedcontent"));
+            select.appendChild(button);
+          }
 
-  expect(select.firstElementChild).toBe(button);
+          selectRef(select);
+        }}
+      />
+    );
+  };
+
+  render(<TestSelect />);
+
+  const select = screen.getByRole("combobox");
+  const button = select.firstElementChild;
+
+  expect(button?.tagName).toBe("BUTTON");
+  expect(button?.firstElementChild?.tagName).toBe("SELECTEDCONTENT");
   expect(select.children).toHaveLength(1);
 });
 
@@ -306,4 +320,19 @@ test("adds customizable markup when an existing button is incomplete", () => {
     "SELECTEDCONTENT",
   );
   expect(select.querySelector("selectedcontent")).toBeInTheDocument();
+});
+
+test("does not add customizable-select markup when unsupported", () => {
+  const supports = jest.spyOn(CSS, "supports").mockReturnValue(false);
+
+  try {
+    render(<CalendarSelect aria-label="Choose month" options={options} />);
+
+    const select = screen.getByRole("combobox", { name: "Choose month" });
+
+    expect(select.querySelector(":scope > button")).not.toBeInTheDocument();
+    expect(select).toHaveValue("0");
+  } finally {
+    supports.mockRestore();
+  }
 });
