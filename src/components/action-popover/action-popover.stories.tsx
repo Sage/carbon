@@ -35,7 +35,8 @@ type PlaygroundArgs = React.ComponentProps<typeof ActionPopover> & {
 };
 
 const meta: Meta<PlaygroundArgs> = {
-  title: "Action Popover",
+  id: "action-popover",
+  title: "Components/Action Popover",
   component: ActionPopover,
   argTypes: {
     ...styledSystemProps,

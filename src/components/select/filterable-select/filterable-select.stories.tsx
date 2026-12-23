@@ -22,7 +22,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof FilterableSelect> = {
-  title: "Select/Filterable",
+  id: "select-filterable",
+  title: "Components/Select/Filterable",
   component: FilterableSelect,
   argTypes: {
     ...styledSystemProps,

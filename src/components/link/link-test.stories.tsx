@@ -40,7 +40,8 @@ const redBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Link> = {
-  title: "Link/Test",
+  id: "link-test",
+  title: "Components/Link/Test",
   component: Link,
   parameters: {
     info: { disable: true },

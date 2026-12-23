@@ -7,7 +7,8 @@ import CardColumn from ".";
  */
 
 const meta: Meta<typeof CardColumn> = {
-  title: "CardColumn",
+  id: "cardcolumn",
+  title: "Components/CardColumn",
   component: CardColumn,
   tags: ["!dev"],
   parameters: {

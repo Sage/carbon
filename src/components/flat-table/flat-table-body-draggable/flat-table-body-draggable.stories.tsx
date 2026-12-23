@@ -8,7 +8,8 @@ import FlatTableBodyDraggable from "./flat-table-body-draggable.component";
  */
 
 const meta: Meta<typeof FlatTableBodyDraggable> = {
-  title: "Flat Table Body Draggable",
+  id: "flat-table-body-draggable",
+  title: "Components/Flat Table Body Draggable",
   component: FlatTableBodyDraggable,
   tags: ["!dev"],
   parameters: {

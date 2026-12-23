@@ -15,7 +15,8 @@ const darkGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Button> = {
-  title: "Button",
+  id: "button",
+  title: "Components/Button",
   component: Button,
   parameters: { chromatic: { disableSnapshot: true } },
   args: {

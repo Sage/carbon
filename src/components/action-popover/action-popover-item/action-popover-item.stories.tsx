@@ -7,7 +7,8 @@ import { ActionPopoverItem } from "./action-popover-item.component";
  */
 
 const meta: Meta<typeof ActionPopoverItem> = {
-  title: "ActionPopoverItem",
+  id: "actionpopoveritem",
+  title: "Components/ActionPopoverItem",
   component: ActionPopoverItem,
   tags: ["!dev"],
   parameters: {

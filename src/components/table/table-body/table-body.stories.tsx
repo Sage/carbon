@@ -7,7 +7,8 @@ import TableBody from "./table-body.component";
  * It contains the tag: ["!dev"] so that it is not included in the sidebar.
  */
 const meta: Meta<typeof TableBody> = {
-  title: "Table Body",
+  id: "table-body",
+  title: "Components/Table Body",
   component: TableBody,
   tags: ["!dev"],
   parameters: {

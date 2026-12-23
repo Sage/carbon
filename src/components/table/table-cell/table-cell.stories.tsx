@@ -7,7 +7,8 @@ import TableCell from "./table-cell.component";
  * It contains the tag: ["!dev"] so that it is not included in the sidebar.
  */
 const meta: Meta<typeof TableCell> = {
-  title: "Table Cell",
+  id: "table-cell",
+  title: "Components/Table Cell",
   component: TableCell,
   tags: ["!dev"],
   parameters: {

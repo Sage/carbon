@@ -7,7 +7,8 @@ import Tab from "./tab.component";
  */
 
 const meta: Meta<typeof Tab> = {
-  title: "Tab",
+  id: "tab",
+  title: "Components/Tab",
   component: Tab,
   tags: ["!dev"],
   parameters: {

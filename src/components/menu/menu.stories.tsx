@@ -31,7 +31,8 @@ const styledSystemProps = generateStyledSystemProps(
 const defaultOpenState = isChromatic();
 
 const meta: Meta<typeof Menu> = {
-  title: "Menu",
+  id: "menu",
+  title: "Components/Menu",
   component: Menu,
   argTypes: {
     ...styledSystemProps,

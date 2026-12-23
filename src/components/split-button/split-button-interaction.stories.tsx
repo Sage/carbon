@@ -12,7 +12,8 @@ import DefaultDecorator from "../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof SplitButton>;
 
 export default {
-  title: "Split Button/Interactions",
+  id: "split-button-interactions",
+  title: "Components/Split Button/Interactions",
   component: SplitButton,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

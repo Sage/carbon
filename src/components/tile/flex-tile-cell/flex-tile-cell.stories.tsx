@@ -21,7 +21,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof FlexTileCell> = {
-  title: "Flex Tile Cell",
+  id: "flex-tile-cell",
+  title: "Components/Flex Tile Cell",
   component: FlexTileCell,
   tags: ["!dev"],
   argTypes: {

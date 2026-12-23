@@ -33,7 +33,8 @@ const PROFILE_VARIANTS: ProfileVariant[] = [
 ];
 
 export default {
-  title: "Profile/Test",
+  id: "profile-test",
+  title: "Components/Profile/Test",
   component: Profile,
   parameters: {
     info: { disable: true },
@@ -47,14 +48,12 @@ export default {
 export const DefaultStory = ({ ...args }: ProfileProps) => (
   <Profile {...args} />
 );
-DefaultStory.story = {
-  args: {
-    email: "johnsmith@sage.com",
-    initials: "JS",
-    size: "S",
-    name: "John Smith",
-    text: "Some other text about John here",
-  },
+DefaultStory.args = {
+  email: "johnsmith@sage.com",
+  initials: "JS",
+  size: "S",
+  name: "John Smith",
+  text: "Some other text about John here",
 };
 
 export const WithLongText = ({ ...args }) => {

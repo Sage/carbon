@@ -103,7 +103,8 @@ const defaultSearchArgs: Partial<SearchProps> = {
 };
 
 export default {
-  title: "Search/Test",
+  id: "search-test",
+  title: "Components/Search/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

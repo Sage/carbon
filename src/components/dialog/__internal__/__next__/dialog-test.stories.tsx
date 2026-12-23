@@ -14,7 +14,8 @@ import DialogHeader from "./dialog-header/dialog-header.component";
 import { Form } from "../../../..";
 
 const meta: Meta<typeof Dialog> = {
-  title: "Dialog/Test",
+  id: "dialog-test",
+  title: "Components/Dialog/Test",
   component: Dialog,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

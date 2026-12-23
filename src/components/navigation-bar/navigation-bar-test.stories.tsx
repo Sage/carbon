@@ -6,7 +6,8 @@ import Box from "../box";
 import useMediaQuery from "../../hooks/useMediaQuery";
 
 export default {
-  title: "Navigation Bar/Test",
+  id: "navigation-bar-test",
+  title: "Components/Navigation Bar/Test",
   includeStories: [
     "Variants",
     "DefaultStory",

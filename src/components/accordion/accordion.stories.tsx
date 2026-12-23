@@ -14,7 +14,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Accordion> = {
-  title: "Accordion",
+  id: "accordion",
+  title: "Components/Accordion",
   component: Accordion,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

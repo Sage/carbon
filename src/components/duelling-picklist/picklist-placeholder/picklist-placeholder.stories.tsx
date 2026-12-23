@@ -7,7 +7,8 @@ import PicklistPlaceholder from "./picklist-placeholder.component";
  */
 
 const meta: Meta<typeof PicklistPlaceholder> = {
-  title: "Picklist Placeholder",
+  id: "picklist-placeholder",
+  title: "Components/Picklist Placeholder",
   component: PicklistPlaceholder,
   tags: ["!dev"],
   parameters: {

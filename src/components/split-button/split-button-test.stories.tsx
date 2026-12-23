@@ -8,7 +8,8 @@ import SplitButton, { SplitButtonProps } from "./split-button.component";
 import { Accordion } from "../..";
 
 export default {
-  title: "Split Button/Test",
+  id: "split-button-test",
+  title: "Components/Split Button/Test",
   parameters: {
     info: { disable: true },
     chromatic: {
@@ -84,20 +85,18 @@ export const SplitButtonStory = ({
   </Box>
 );
 
-SplitButtonStory.story = {
-  name: "default",
-  args: {
-    iconType: "",
-    iconPosition: "before",
-    variantType: "primary",
-    dataElement: "data-element",
-    dataRole: "",
-    disabled: false,
-    size: "medium",
-    align: "left",
-    text: "Example Split Button",
-    subtext: "",
-  },
+SplitButtonStory.storyName = "default";
+SplitButtonStory.args = {
+  iconType: "",
+  iconPosition: "before",
+  variantType: "primary",
+  dataElement: "data-element",
+  dataRole: "",
+  disabled: false,
+  size: "medium",
+  align: "left",
+  text: "Example Split Button",
+  subtext: "",
 };
 
 export const InOverflowHiddenContainer = () => (

@@ -27,7 +27,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Badge> = {
-  title: "Badge",
+  id: "badge",
+  title: "Components/Badge",
   component: Badge,
   argTypes: {
     ...styledSystemProps,

@@ -100,7 +100,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 export default {
-  title: "Typography/Test",
+  id: "typography-test",
+  title: "Components/Typography/Test",
   component: Typography,
   parameters: {
     info: { disable: true },

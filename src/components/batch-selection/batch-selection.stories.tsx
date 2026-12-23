@@ -9,7 +9,8 @@ import Box from "../box";
 import useMediaQuery from "../../hooks/useMediaQuery";
 
 const meta: Meta<typeof BatchSelection> = {
-  title: "Batch Selection",
+  id: "batch-selection",
+  title: "Components/Batch Selection",
   component: BatchSelection,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

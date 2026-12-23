@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof GridItem> = {
-  title: "Grid Item",
+  id: "grid-item",
+  title: "Components/Grid Item",
   component: GridItem,
   tags: ["!dev"],
   argTypes: {

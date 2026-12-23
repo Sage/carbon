@@ -42,7 +42,8 @@ const ErrorSummaryList = styled.ul`
 const defaultOpenState = isChromatic();
 
 const meta: Meta<typeof Form> = {
-  title: "Form",
+  id: "form",
+  title: "Components/Form",
   component: Form,
   subcomponents: { RequiredFieldsIndicator },
   args: {

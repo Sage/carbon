@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
-  IconButton,
-  WithTooltip,
+  Button,
+  PopoverProvider,
   ActionList,
 } from "storybook/internal/components";
 import compareBuild from "semver/functions/compare-build";
@@ -75,11 +75,10 @@ const VersionPicker = () => {
 
   if (versions) {
     return (
-      <WithTooltip
+      <PopoverProvider
+        ariaLabel="Documentation versions"
         placement="top"
-        trigger="click"
-        closeOnOutsideClick
-        tooltip={({ onHide }) => {
+        popover={({ onHide }) => {
           const items = getDisplayedItems(versions, onHide);
           return (
             <div style={{ maxHeight: 400, overflowY: "auto" }}>
@@ -102,15 +101,14 @@ const VersionPicker = () => {
           );
         }}
       >
-        <IconButton
+        <Button
           key={TOOL_ID}
-          active={false}
           ariaLabel={false}
           title="Open docs for a different version"
         >
           {`${currentVersion}`}
-        </IconButton>
-      </WithTooltip>
+        </Button>
+      </PopoverProvider>
     );
   }
 

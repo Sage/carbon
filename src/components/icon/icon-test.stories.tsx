@@ -10,7 +10,8 @@ import {
 import Icon, { ICON_COLOR_TYPES } from ".";
 
 export default {
-  title: "Icon/Test",
+  id: "icon-test",
+  title: "Components/Icon/Test",
   component: Icon,
   parameters: {
     info: { disable: true },
@@ -101,11 +102,9 @@ export const All = () => (
 
 Default.storyName = "default";
 All.storyName = "all";
-All.story = {
-  parameters: {
-    chromatic: {
-      disableSnapshot: false,
-    },
-    themeProvider: { chromatic: { theme: "sage" } },
+All.parameters = {
+  chromatic: {
+    disableSnapshot: false,
   },
+  themeProvider: { chromatic: { theme: "sage" } },
 };

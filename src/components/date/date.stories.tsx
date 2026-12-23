@@ -16,7 +16,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof DateInput> = {
-  title: "Date Input",
+  id: "date-input",
+  title: "Components/Date Input",
   component: DateInput,
   tags: ["!autodocs"],
   argTypes: {

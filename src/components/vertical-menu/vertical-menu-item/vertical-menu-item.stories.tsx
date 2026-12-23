@@ -13,7 +13,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof VerticalMenuItem> = {
-  title: "Vertical Menu Item",
+  id: "vertical-menu-item",
+  title: "Components/Vertical Menu Item",
   component: VerticalMenuItem,
   tags: ["!dev"],
   argTypes: {

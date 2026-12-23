@@ -11,7 +11,8 @@ import { Tile } from "../tile";
 const styledSystemProps = generateStyledSystemProps({ spacing: true });
 
 const meta: Meta<typeof Dl> = {
-  title: "Definition List",
+  id: "definition-list",
+  title: "Components/Definition List",
   component: Dl,
   argTypes: styledSystemProps,
   parameters: { chromatic: { disableSnapshot: true } },
