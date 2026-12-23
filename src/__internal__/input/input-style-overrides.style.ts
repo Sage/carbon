@@ -237,6 +237,9 @@ const simpleSelectStyles = ($size?: string, $isSimpleSelect?: boolean) =>
     --simple-select-text-color: var(--input-typical-txt-default);
     --simple-select-caret-color: var(--input-typical-icon-default);
 
+    /* the hidden input must cover the container padding so the whole field is clickable */
+    position: relative;
+
     ${$size === "small" &&
     css`
       padding: var(--global-space-comp-xs) var(--global-space-comp-s);
@@ -279,10 +282,6 @@ const simpleSelectStyles = ($size?: string, $isSimpleSelect?: boolean) =>
         font: var(--global-font-static-comp-regular-l);
       }
     `}
-
-    [role="presentation"] {
-      position: relative;
-    }
 
     [data-role="input-text-container"] {
       gap: 0;

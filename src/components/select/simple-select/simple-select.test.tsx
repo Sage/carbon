@@ -157,6 +157,19 @@ test("applies each input size when multiple sizes are rendered together", () => 
   });
 });
 
+test("positions the input container so the hidden input covers its padding", () => {
+  render(
+    <SimpleSelect label="Colour" onChange={() => {}} value="">
+      <Option text="amber" value="amber" />
+    </SimpleSelect>,
+  );
+
+  expect(screen.getByTestId("input-container")).toHaveStyleRule(
+    "position",
+    "relative",
+  );
+});
+
 test("uses the inline label gap for small and large selects", () => {
   render(
     <>
