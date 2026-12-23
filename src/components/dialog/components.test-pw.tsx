@@ -1010,3 +1010,30 @@ export const FullScreenMultipleDialogsInDifferentProviders = () => {
     </>
   );
 };
+
+export const DialogWithResponsiveFooter = ({
+  size = "medium",
+}: {
+  size?: "medium" | "fullscreen";
+}) => (
+  <Dialog
+    open
+    title="Responsive footer test"
+    size={size}
+    stickyFooter
+    disableStickyOnSmallScreen
+    footer={
+      <Box display="flex" flexWrap="wrap" gap={2}>
+        <Button>Cancel</Button>
+        <Button>Previous</Button>
+        <Button>Save</Button>
+      </Box>
+    }
+  >
+    <Box>
+      {Array.from({ length: 20 }, (_, index) => (
+        <Typography key={index}>Dialog content row {index + 1}</Typography>
+      ))}
+    </Box>
+  </Dialog>
+);
