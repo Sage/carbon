@@ -10,6 +10,7 @@ import {
 
 export default {
   component: ProgressTracker,
+  // These stories cover the default bar. Keep the title to preserve Chromatic story IDs.
   title: "Progress Tracker/Test",
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

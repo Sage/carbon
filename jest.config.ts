@@ -36,6 +36,7 @@ const baseProjectConfig: Config = {
     "<rootDir>/esm",
     "<rootDir>/.storybook",
     "<rootDir>/scripts",
+    "<rootDir>/.*\\.type\\.test\\.[jt]sx?$",
   ],
   transformIgnorePatterns: [
     `<rootDir>/node_modules/(?!(${esmOnlyPackages.join("|")}))`,
