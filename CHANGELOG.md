@@ -1,3 +1,9 @@
+## [164.9.1](https://github.com/Sage/carbon/compare/v164.9.0...v164.9.1) (2026-12-23)
+
+### Bug Fixes
+
+* **dialog:** preserve footer layout and spacing on small screens ([1740254](https://github.com/Sage/carbon/commit/17402545ee2e53a164f9a5f5eb9cd585a96c04a0))
+
 ## [164.9.0](https://github.com/Sage/carbon/compare/v164.8.2...v164.9.0) (2026-12-22)
 
 ### Features
