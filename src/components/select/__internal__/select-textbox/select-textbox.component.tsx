@@ -102,6 +102,12 @@ export interface SelectTextboxProps
    * If "multi", the textbox allows typing and is used for multi-selects, displaying selected options as comma-separated values.
    */
   selectType?: "simple" | "filterable" | "multi";
+  /**
+   * @private
+   * @ignore
+   * Content rendered before the displayed value of a simple select, e.g. a colour swatch.
+   */
+  leadingContent?: React.ReactNode;
 }
 
 interface SelectTextProps {
@@ -187,6 +193,7 @@ const SelectTextbox = React.forwardRef(
       onKeyDown,
       onChange,
       prefix,
+      leadingContent,
       ...restProps
     }: SelectTextboxProps,
     ref: React.ForwardedRef<HTMLInputElement>,
@@ -330,16 +337,26 @@ const SelectTextbox = React.forwardRef(
         prefix,
       }),
       leftChildren: !shouldRenderInput ? (
-        <SelectText
-          disabled={disabled}
-          readOnly={readOnly}
-          size={size}
-          variant={variant}
-          prefix={prefix}
-          prefixId={internalPrefixId}
-          formattedValue={formattedValue}
-          onClick={handleTextboxClick}
-        />
+        <>
+          {leadingContent && (
+            <span
+              data-element="select-text-leading"
+              data-role="select-text-leading"
+            >
+              {leadingContent}
+            </span>
+          )}
+          <SelectText
+            disabled={disabled}
+            readOnly={readOnly}
+            size={size}
+            variant={variant}
+            prefix={prefix}
+            prefixId={internalPrefixId}
+            formattedValue={formattedValue}
+            onClick={handleTextboxClick}
+          />
+        </>
       ) : (
         leftChildren
       ),
