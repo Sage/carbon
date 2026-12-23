@@ -57,6 +57,25 @@ test.describe("Functionality tests", () => {
     });
   });
 
+  test("keeps its minimum width in a narrow container", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <div style={{ width: 80 }}>
+        <DateInputTypicalControlled
+          size="medium"
+          inputWidth={50}
+          maxWidth="80px"
+        />
+      </div>,
+    );
+    await expect(page.locator('[data-role="input-wrapper"]')).toHaveCSS(
+      "width",
+      "144px",
+    );
+  });
+
   test(`should check the minDate prop`, async ({ mount, page }) => {
     await mount(<DateInputLegacyControlled minDate="2030-04-04" />);
 

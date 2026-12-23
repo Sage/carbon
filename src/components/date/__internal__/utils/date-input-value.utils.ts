@@ -78,14 +78,14 @@ export const getSelectedDate = (
   formats: string[],
   shouldParseISOValue: boolean,
 ) => {
+  if (shouldParseISOValue && checkISOFormatAndLength(value)) {
+    return parseISODate(value);
+  }
+
   const { date } = getMatchedDate(value, formats);
 
   if (date) {
     return date;
-  }
-
-  if (checkISOFormatAndLength(value) && shouldParseISOValue) {
-    return parseISODate(value);
   }
 
   return undefined;
