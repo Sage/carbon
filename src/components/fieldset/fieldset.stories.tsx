@@ -11,7 +11,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Fieldset> = {
-  title: "Fieldset",
+  id: "fieldset",
+  title: "Components/Fieldset",
   component: Fieldset,
   argTypes: {
     ...styledSystemProps,

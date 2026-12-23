@@ -11,7 +11,8 @@ const lightGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Drawer> = {
-  title: "Drawer/Test",
+  id: "drawer-test",
+  title: "Components/Drawer/Test",
   component: Drawer,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

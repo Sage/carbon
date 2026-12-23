@@ -15,7 +15,8 @@ const styledSystemProps = generateStyledSystemProps(
 );
 
 const meta: Meta<typeof FlatTableHeader> = {
-  title: "Flat Table Header",
+  id: "flat-table-header",
+  title: "Components/Flat Table Header",
   component: FlatTableHeader,
   tags: ["!dev"],
   argTypes: {

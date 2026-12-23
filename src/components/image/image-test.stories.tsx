@@ -4,7 +4,8 @@ import { StyledImageProps } from "./image.style";
 import pointSvg from "../../../.assets/point.svg";
 
 export default {
-  title: "Image/Test",
+  id: "image-test",
+  title: "Components/Image/Test",
   includeStories: ["Default"],
   parameters: {
     info: { disable: true },

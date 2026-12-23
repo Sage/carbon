@@ -7,7 +7,8 @@ import FlatTableRow from "./flat-table-row.component";
  */
 
 const meta: Meta<typeof FlatTableRow> = {
-  title: "Flat Table Row",
+  id: "flat-table-row",
+  title: "Components/Flat Table Row",
   component: FlatTableRow,
   tags: ["!dev"],
   parameters: {

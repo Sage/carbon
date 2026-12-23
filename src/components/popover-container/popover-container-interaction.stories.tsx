@@ -31,7 +31,8 @@ const greenBackground: React.CSSProperties = {
 type Story = StoryObj<typeof PopoverContainer>;
 
 export default {
-  title: "Popover Container/Interactions",
+  id: "popover-container-interactions",
+  title: "Components/Popover Container/Interactions",
   parameters: {
     info: { disable: true },
     themeProvider: { chromatic: { theme: "sage" } },

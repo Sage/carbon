@@ -71,18 +71,16 @@ export const DefaultStory = ({
   );
 };
 
-DefaultStory.story = {
-  name: "default",
-  args: {
-    title: "Title",
-    disableEscKey: false,
-    height: "",
-    subtitle: "",
-    showCloseIcon: true,
-    size: "extra-small",
-    children: "This is an example of an alert",
-    closeButtonDataProps: {},
-  },
+DefaultStory.storyName = "default";
+DefaultStory.args = {
+  title: "Title",
+  disableEscKey: false,
+  height: "",
+  subtitle: "",
+  showCloseIcon: true,
+  size: "extra-small",
+  children: "This is an example of an alert",
+  closeButtonDataProps: {},
 };
 
 export const AlertComponentTest = ({

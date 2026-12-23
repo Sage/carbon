@@ -21,7 +21,8 @@ const blackBackground: React.CSSProperties = {
 type Story = StoryObj<typeof Link>;
 
 export default {
-  title: "Link/Interactions",
+  id: "link-interactions",
+  title: "Components/Link/Interactions",
   component: Link,
   parameters: {
     info: { disable: true },

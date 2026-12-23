@@ -7,7 +7,8 @@ import { renderClose } from "../popover-container.component";
  */
 
 const meta: Meta<typeof renderClose> = {
-  title: "Render Close",
+  id: "render-close",
+  title: "Components/Render Close",
   component: renderClose,
   tags: ["!dev"],
   parameters: {

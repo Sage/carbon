@@ -8,8 +8,9 @@ import Typography from "../../typography";
 import useMultiInput from "../../../hooks/use-multi-input";
 
 export default {
+  id: "select-filterable-test",
   component: FilterableSelect,
-  title: "Select/Filterable/Test",
+  title: "Components/Select/Filterable/Test",
   parameters: {
     info: { disable: true },
     chromatic: {

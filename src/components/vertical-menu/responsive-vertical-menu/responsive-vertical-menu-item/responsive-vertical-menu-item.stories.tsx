@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 }) as Partial<ArgTypes<ResponsiveVerticalMenuItemProps>>;
 
 const meta: Meta<typeof ResponsiveVerticalMenuItem> = {
-  title: "ResponsiveVerticalMenuItem",
+  id: "responsiveverticalmenuitem",
+  title: "Components/ResponsiveVerticalMenuItem",
   component: ResponsiveVerticalMenuItem,
   tags: ["!dev"],
   parameters: {

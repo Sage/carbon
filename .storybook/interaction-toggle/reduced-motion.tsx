@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { IconButton } from "storybook/internal/components";
+import { ToggleButton } from "storybook/internal/components";
 import { CheckIcon, CrossIcon } from "@storybook/icons";
 import { INTERACTION_TOGGLE_TOOL_ID } from "./constants";
 
@@ -35,14 +35,14 @@ export const InteractionToggle = () => {
   }, [disableInteractions]);
 
   return (
-    <IconButton
+    <ToggleButton
       key={INTERACTION_TOGGLE_TOOL_ID}
-      aria-label={`Turn interactions ${disableInteractions ? "on" : "off"}`}
+      ariaLabel={`Turn interactions ${disableInteractions ? "on" : "off"}`}
       onClick={toggleInteractions}
-      active={disableInteractions}
+      pressed={disableInteractions}
     >
       {disableInteractions ? <CrossIcon /> : <CheckIcon />}
       Interactions {disableInteractions ? "disabled" : "enabled"}
-    </IconButton>
+    </ToggleButton>
   );
 };

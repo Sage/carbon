@@ -29,7 +29,8 @@ const lightGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof TextEditor> = {
-  title: "Text Editor/Test",
+  id: "text-editor-test",
+  title: "Components/Text Editor/Test",
   component: TextEditor,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },
@@ -150,7 +151,7 @@ export const Sizes: Story = () => {
 Sizes.storyName = "Sizes";
 
 export const MultipleInputs: Story = () => {
-  const defaultHTML = `<a href="https://carbon.sage.com/?path=/story/welcome--welcome-page" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a>`;
+  const defaultHTML = `<a href="https://carbon.sage.com/?path=/docs/welcome--docs" rel="noreferrer" ><span data-lexical-text="true">Carbon</span></a>`;
   const value = createFromHTML(defaultHTML);
   const [state, setState] = useState("");
   const setValue = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
@@ -169,7 +170,7 @@ export const MultipleInputs: Story = () => {
       <EditorLinkPreview
         onClose={(urlString) => removeUrl(urlString)}
         title="Carbon Design System"
-        url="https://carbon.sage.com/?path=/story/welcome--welcome-page"
+        url="https://carbon.sage.com/?path=/docs/welcome--docs"
         description="Carbon is Sage's design system for building digital products and experiences."
         key="key-1"
       />,

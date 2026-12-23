@@ -7,7 +7,8 @@ import NumeralDate, { NumeralDateProps } from ".";
 type Story = StoryObj<typeof NumeralDate>;
 
 export default {
-  title: "Numeral Date/Interactions",
+  id: "numeral-date-interactions",
+  title: "Components/Numeral Date/Interactions",
   component: NumeralDate,
   parameters: { chromatic: { disableSnapshot: true } },
 };

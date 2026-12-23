@@ -20,7 +20,8 @@ const whiteBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Tabs> = {
-  title: "Tabs/Test",
+  id: "tabs-test",
+  title: "Components/Tabs/Test",
   component: Tabs,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

@@ -31,7 +31,8 @@ type PlaygroundArgs = React.ComponentProps<typeof Table> & {
 };
 
 const meta: Meta<PlaygroundArgs> = {
-  title: "Table",
+  id: "table",
+  title: "Components/Table",
   component: Table,
   decorators: [
     (Story) => (

@@ -16,7 +16,8 @@ import DefaultDecorator from "../../../../.storybook/utils/default-decorator";
 type Story = StoryObj<typeof ResponsiveVerticalMenu>;
 
 export default {
-  title: "Vertical Menu/Responsive/Interactions",
+  id: "vertical-menu-responsive-interactions",
+  title: "Components/Vertical Menu/Responsive/Interactions",
 
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

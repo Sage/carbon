@@ -88,6 +88,22 @@ Run the following command once to set-up your local environment:
 npm run setup
 ```
 
+Storybook 11 requires TypeScript 5.9 or newer. When upgrading Storybook, upgrade TypeScript first if necessary and run `npm run type-check` before running the Storybook upgrader.
+
+For function-based stories, assign annotations directly with `Story.args`, `Story.argTypes`, `Story.parameters`, and `Story.storyName`. Storybook 11 ignores the legacy `Story.story = { ... }` form, including default args and Chromatic snapshot overrides.
+
+Storybook uses its native docgen server. The middleware in `scripts/storybook/docgen-provider.mjs` filters inherited third-party and Storybook-only props and restores prop-level `@deprecated` tags, which the native React extractor currently omits. It applies to main components and subcomponents without changing component source or story overrides. The `experimental_docgenProvider` API and React metadata shape are upgrade-sensitive: run `node --test scripts/storybook/*.test.mjs` and check prop tables when upgrading Storybook.
+
+The sidebar groups main component stories under `Components/`, followed by Experimental and the existing documentation sections. Component story metadata and standalone component MDX pages retain explicit IDs from before this grouping change, so existing story and documentation links remain valid. When reorganising stories, preserve those IDs rather than deriving new ones from the sidebar title. No Storybook dependency patch is required.
+
+The standalone Welcome landing page lives in `.storybook/welcome-page/welcome.mdx` and is the first entry in the stories configuration. Link to it using `?path=/docs/welcome--docs`.
+
+The Welcome showcase uses current Carbon components with fictional, in-memory invoice data. Its summary uses Tile, its invoices use the subtle-white Table variant, and its highlighted code uses Storybook's Source block. The building-block previews demonstrate a profile that starts in its Skeleton state and uses a "Finished loading" Switch to reveal matching Portrait/Typography content, plus a meeting planner using Date Input, Select, and Message. The planner only previews details; it does not book meetings. Standalone MDX receives tokens through the shared docs container, rather than the component canvas decorators. When changing the showcase, check search, filtering, sorting, invoice dialogs, profile loading/finished layout alignment, meeting date validation and calendar/Select keyboard interaction, reduced-motion Skeleton rendering, code examples, and narrow-screen layouts. The footer's npm badge links to the latest published package, independently of the documentation version being viewed.
+
+Local Storybook development replaces the Sage/no-theme selector with a **Theme (dev)** toolbar menu offering Light, Dark, and System. The preference is saved locally and synchronises the manager, docs pages (including Welcome), and component canvases without reloading. System follows changes to the operating system preference. Static builds, including Chromatic, keep the existing theme selector, omit the development control, and keep the shared wrappers and Storybook UI in light mode, regardless of saved preferences; explicitly themed examples such as the Tokens Wrapper Dark Mode story retain their own mode.
+
+Dark mode is an internal compatibility preview, not a claim that every component and legacy example supports it. Check custom surfaces, text, links, focus states, validation, and portalled dialogs/dropdowns in both modes. Welcome's hero keeps its own light token scope to preserve its black/Sage-green branding and inverse controls; the code window also intentionally stays dark.
+
 Now you're ready to contribute!
 
 ## Optional supplementary tools

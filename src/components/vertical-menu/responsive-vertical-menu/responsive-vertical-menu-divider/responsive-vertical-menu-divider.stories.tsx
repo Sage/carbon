@@ -9,7 +9,8 @@ const styledSystemProps = generateStyledSystemProps({
 }) as Partial<ArgTypes<MarginProps>>;
 
 const meta: Meta<typeof ResponsiveVerticalMenuDivider> = {
-  title: "ResponsiveVerticalMenuDivider",
+  id: "responsiveverticalmenudivider",
+  title: "Components/ResponsiveVerticalMenuDivider",
   component: ResponsiveVerticalMenuDivider,
   tags: ["!dev"],
   parameters: {

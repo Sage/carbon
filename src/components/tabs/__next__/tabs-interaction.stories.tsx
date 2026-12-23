@@ -13,7 +13,8 @@ const lightGreyBackground: React.CSSProperties = {
 };
 
 const meta: Meta<typeof Tabs> = {
-  title: "Tabs/Interactions",
+  id: "tabs-interactions",
+  title: "Components/Tabs/Interactions",
   component: Tabs,
   parameters: {
     themeProvider: { chromatic: { theme: "sage" } },

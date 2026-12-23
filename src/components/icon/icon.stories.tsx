@@ -18,7 +18,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof Icon> = {
-  title: "Icon",
+  id: "icon",
+  title: "Components/Icon",
   component: Icon,
   argTypes: {
     ...styledSystemProps,

@@ -7,7 +7,8 @@ import FlatTableCheckbox from "./flat-table-checkbox.component";
  */
 
 const meta: Meta<typeof FlatTableCheckbox> = {
-  title: "Flat Table Checkbox",
+  id: "flat-table-checkbox",
+  title: "Components/Flat Table Checkbox",
   component: FlatTableCheckbox,
   tags: ["!dev"],
   parameters: {

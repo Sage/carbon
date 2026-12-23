@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof CardRow> = {
-  title: "CardRow",
+  id: "cardrow",
+  title: "Components/CardRow",
   component: CardRow,
   tags: ["!dev"],
   argTypes: {

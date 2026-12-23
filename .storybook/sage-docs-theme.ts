@@ -1,5 +1,15 @@
 import { create } from "storybook/theming/create";
 
+export const darkTheme = create({
+  base: "dark",
+  fontBase: '"Sage UI", sans-serif',
+  fontCode: "monospace",
+  colorPrimary: "#00d639",
+  colorSecondary: "#00d639",
+  brandTitle: "Carbon by Sage",
+  brandUrl: "https://carbon.sage.com",
+});
+
 export default create({
   base: "light",
 

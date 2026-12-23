@@ -10,7 +10,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta = {
-  title: "Checkbox Group",
+  id: "checkbox-group",
+  title: "Components/Checkbox Group",
   component: CheckboxGroup,
   argTypes: {
     ...styledSystemProps,

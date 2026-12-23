@@ -13,7 +13,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof DateRange> = {
-  title: "Date Range",
+  id: "date-range",
+  title: "Components/Date Range",
   component: DateRange,
   argTypes: {
     ...styledSystemProps,

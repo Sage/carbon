@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof MultiSelect> = {
-  title: "Select/MultiSelect",
+  id: "select-multiselect",
+  title: "Components/Select/MultiSelect",
   component: MultiSelect,
   argTypes: {
     ...styledSystemProps,

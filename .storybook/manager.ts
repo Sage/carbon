@@ -7,6 +7,19 @@ import {
 } from "./interaction-toggle/constants";
 import { InteractionToggle } from "./interaction-toggle/reduced-motion";
 import VersionPicker from "./version-picker";
+import { isColorModeEnabled } from "./color-mode";
+import ColorModeTool from "./color-mode-tool";
+
+if (isColorModeEnabled) {
+  addons.register("carbon/color-mode", () => {
+    addons.add("carbon/color-mode/tool", {
+      type: types.TOOL,
+      title: "Development theme",
+      match: ({ viewMode }) => viewMode === "story" || viewMode === "docs",
+      render: ColorModeTool,
+    });
+  });
+}
 
 addons.register(ADDON_ID, () => {
   addons.add(TOOL_ID, {
@@ -21,13 +34,15 @@ addons.register(INTERACTION_TOGGLE_ADDON_ID, () => {
   addons.add(INTERACTION_TOGGLE_TOOL_ID, {
     type: types.TOOL,
     title: "Interaction toggle",
-    match: ({ viewMode, tabId }) => viewMode === "story" && !tabId,
+    match: ({ viewMode }) => viewMode === "story",
     render: InteractionToggle,
   });
 });
 
 addons.setConfig({
   theme: sageTheme,
-  panelPosition: "bottom",
+  layout: {
+    panelPosition: "bottom",
+  },
   selectedPanel: "storybook/a11y/panel",
 });

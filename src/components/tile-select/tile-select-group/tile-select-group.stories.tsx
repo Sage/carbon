@@ -12,7 +12,8 @@ const styledSystemProps = generateStyledSystemProps({
 });
 
 const meta: Meta<typeof TileSelectGroup> = {
-  title: "Tile Select Group",
+  id: "tile-select-group",
+  title: "Components/Tile Select Group",
   component: TileSelectGroup,
   tags: ["!dev"],
   argTypes: {
