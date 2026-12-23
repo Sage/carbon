@@ -171,12 +171,12 @@ test.each([
   },
 );
 
-test("does not set a fixed width or height on the wrapper, so it matches the glyph size", () => {
+test("sets the wrapper width and height from the icon size when no background props are set", () => {
   render(<Icon type="home" size="extra-small" />);
 
   const icon = screen.getByTestId("icon");
-  expect(icon).not.toHaveStyleRule("width", expect.any(String));
-  expect(icon).not.toHaveStyleRule("height", expect.any(String));
+  expect(icon).toHaveStyleRule("width", "var(--global-size-2-xs)");
+  expect(icon).toHaveStyleRule("height", "var(--global-size-2-xs)");
 });
 
 test("sets the wrapper width and height from the background size when the deprecated `bg` prop is set", () => {

@@ -198,8 +198,7 @@ const Icon = React.forwardRef<HTMLSpanElement, IconProps>(
       "aria-hidden": ariaHidden,
       "aria-label": ariaLabel,
       bg,
-      // The wrapper only gets fixed dimensions when a deprecated background prop is used
-      bgSize: bgSize || (bg ? resolvedSize : undefined),
+      bgSize: bgSize || resolvedSize,
       bgShape,
       className: className || undefined,
       color: resolvedColor,
