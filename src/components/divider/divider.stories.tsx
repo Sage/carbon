@@ -74,6 +74,17 @@ export const Default: Story = () => {
 };
 Default.storyName = "Default";
 
+export const ThematicBreak: Story = () => (
+  <article>
+    <Typography>
+      Morning sunlight filled the garden as the shop opened.
+    </Typography>
+    <Divider type="horizontal" aria-hidden={false} />
+    <Typography>By evening, the garden was quiet again.</Typography>
+  </article>
+);
+ThematicBreak.storyName = "Thematic Break";
+
 export const Variants: Story = () => {
   return (
     <>

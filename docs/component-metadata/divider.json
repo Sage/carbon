@@ -14,7 +14,7 @@
   "pitfalls": [
     "Divider is vertical by default; set type to horizontal for a full-width line between stacked content.",
     "Divider adds spacing by default: horizontal dividers have mt and mb of 3 (24px), and vertical dividers have p of 3 (24px) on every side.",
-    "Only horizontal dividers have separator semantics, because they render an hr; vertical dividers are purely visual, and inside a Menu they render as list items that are always hidden from assistive technology."
+    "Horizontal dividers expose separator semantics by default; set aria-hidden to true for decorative dividers. Vertical dividers are hidden by default, and dividers inside a Menu are always hidden."
   ],
   "examples": [
     {
