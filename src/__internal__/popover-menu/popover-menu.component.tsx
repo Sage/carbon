@@ -89,8 +89,10 @@ const MenuWrapper = styled.div<ListProps>`
   position: relative;
   z-index: calc(var(--carbon-zindex-overlay) + 2);
 
-  padding: ${({ $size }) => css`
-    ${verticalPaddingSize[$size]} ${horizontalPaddingSize[$size]}
+  padding: ${({ $size, $isButtonMenu }) => css`
+    ${verticalPaddingSize[$size]} ${$isButtonMenu
+      ? horizontalPaddingSize[$size]
+      : "0"}
   `};
 
   ${({ $isButtonMenu }) =>

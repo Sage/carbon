@@ -184,9 +184,13 @@ test("aligns option content and resets the group heading spacing within the Sele
   expect(menu).toHaveStyleRule("padding-bottom", "0", {
     modifier: headingModifier,
   });
-  expect(menu).toHaveStyleRule("padding-left", "var(--global-space-comp-xl)", {
-    modifier: headingModifier,
-  });
+  expect(menu).toHaveStyleRule(
+    "padding-left",
+    "calc( var(--global-space-comp-xl) + var( --global-space-comp-s ) )",
+    {
+      modifier: headingModifier,
+    },
+  );
 });
 
 test("forwards supported Option attributes without overriding listbox semantics", () => {

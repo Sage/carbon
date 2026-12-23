@@ -84,7 +84,12 @@ const StyledSelectPopoverMenu = styled(SelectPopoverMenu)`
     padding-top: var(--global-space-comp-m);
     padding-right: var(--global-space-comp-m);
     padding-bottom: 0;
-    padding-left: var(--global-space-comp-xl);
+    padding-left: calc(
+      var(--global-space-comp-xl) +
+        var(
+          --global-space-comp-${({ size }) => (size === "small" ? "xs" : "s")}
+        )
+    );
   }
 `;
 
@@ -555,7 +560,8 @@ const SelectList = ({
             position: "absolute",
             top: 0,
             left: 0,
-            width: "100%",
+            width: "auto",
+            right: 0,
             transform: `translateY(${item.start}px)`,
           };
           const optionProps = row.isLoader
