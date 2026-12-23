@@ -1127,6 +1127,82 @@ test.describe("Keyboard navigation", () => {
   });
 });
 
+test.describe("Clicking in the input padding", () => {
+  // click positions are relative to the container's padding box, inside its border
+  const topLeftPadding = { x: 2, y: 2 };
+
+  (["small", "medium", "large"] as const).forEach((size) => {
+    test(`should open the list when the padding of a ${size} select is clicked`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(<SimpleSelectComponent size={size} />);
+
+      await page
+        .getByTestId("input-container")
+        .click({ position: topLeftPadding });
+
+      await expect(page.getByRole("listbox")).toBeVisible();
+    });
+  });
+
+  test("should open the list when the bottom padding is clicked", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SimpleSelectComponent />);
+
+    const inputContainer = page.getByTestId("input-container");
+    // clientHeight is the padding box height, excluding the borders
+    const height = await inputContainer.evaluate((el) => el.clientHeight);
+    await inputContainer.click({ position: { x: 2, y: height - 2 } });
+
+    await expect(page.getByRole("listbox")).toBeVisible();
+  });
+
+  test("should close the list when the padding is clicked again", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SimpleSelectComponent />);
+
+    const inputContainer = page.getByTestId("input-container");
+    await inputContainer.click({ position: topLeftPadding });
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await inputContainer.click({ position: topLeftPadding });
+
+    await expect(page.getByRole("listbox")).toBeHidden();
+  });
+
+  test("should open the list when the padding of a subtle select is clicked", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<SimpleSelectComponent variant="subtle" />);
+
+    await page
+      .getByTestId("input-container")
+      .click({ position: topLeftPadding });
+
+    await expect(page.getByRole("listbox")).toBeVisible();
+  });
+
+  (["disabled", "readOnly"] as const).forEach((state) => {
+    test(`should not open the list when the padding of a ${state} select is clicked`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(<SimpleSelectComponent {...{ [state]: true }} />);
+
+      await page
+        .getByTestId("input-container")
+        .click({ position: topLeftPadding });
+
+      await expect(page.getByRole("listbox")).toBeHidden();
+    });
+  });
+});
+
 // see https://github.com/Sage/carbon/issues/6399
 test.describe("Test for scroll bug regression", () => {
   test("should show the first option after scrolling through the list, closing and then reopening", async ({
