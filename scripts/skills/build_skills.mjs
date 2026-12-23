@@ -1806,7 +1806,10 @@ function renderComponentMarkdown(
       const groupOrder = (
         /** @type {boolean} */ data,
         /** @type {boolean} */ aria,
-      ) => (data ? 1 : aria ? 2 : 0);
+      ) => {
+        if (data) return 1;
+        return aria ? 2 : 0;
+      };
       const ga = groupOrder(aData, aAria);
       const gb = groupOrder(bData, bAria);
       if (ga !== gb) return ga - gb;
@@ -1831,11 +1834,12 @@ function renderComponentMarkdown(
       const description = prop.description?.replace(/\s+/g, " ") ?? "";
       const defaultValue = (prop.defaultValue ?? "").replace(/\s+/g, " ");
       if (hasDeprecatedProps) {
-        const deprecated = prop.deprecated
-          ? "Yes"
-          : prop.deprecatedValues.length
-            ? `Values: ${prop.deprecatedValues.map((value) => JSON.stringify(value)).join(", ")}`
-            : "";
+        let deprecated = "";
+        if (prop.deprecated) {
+          deprecated = "Yes";
+        } else if (prop.deprecatedValues.length) {
+          deprecated = `Values: ${prop.deprecatedValues.map((value) => JSON.stringify(value)).join(", ")}`;
+        }
         const deprecationReason = (prop.deprecationReason ?? "")
           .replace(/\s+/g, " ")
           .trim();

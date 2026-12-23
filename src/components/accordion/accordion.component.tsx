@@ -284,6 +284,42 @@ export const Accordion = React.forwardRef<
       />
     );
 
+    const renderSimpleHeader = () => {
+      if (renderButton) {
+        return renderButton({
+          id: headerId,
+          "aria-expanded": isExpanded,
+          "aria-controls": contentId,
+          onClick: toggleAccordion,
+          type: "button",
+          size,
+          className: isExpanded ? "active" : "",
+          children: (
+            <>
+              {renderIcon()}
+              {getTitle()}
+            </>
+          ),
+        });
+      }
+
+      return (
+        <Button
+          data-role="accordion-simple-button"
+          id={headerId}
+          aria-expanded={isExpanded}
+          aria-controls={contentId}
+          onClick={toggleAccordion}
+          variantType="tertiary"
+          size={size}
+          className={isExpanded ? "active" : ""}
+        >
+          {renderIcon()}
+          {getTitle()}
+        </Button>
+      );
+    };
+
     return (
       <StyledAccordionContainer
         id={accordionId}
@@ -296,37 +332,7 @@ export const Accordion = React.forwardRef<
         {...tagComponent("accordion", rest)}
       >
         {actualVariant === "simple" ? (
-          renderButton ? (
-            renderButton({
-              id: headerId,
-              "aria-expanded": isExpanded,
-              "aria-controls": contentId,
-              onClick: toggleAccordion,
-              type: "button",
-              size,
-              className: isExpanded ? "active" : "",
-              children: (
-                <>
-                  {renderIcon()}
-                  {getTitle()}
-                </>
-              ),
-            })
-          ) : (
-            <Button
-              data-role="accordion-simple-button"
-              id={headerId}
-              aria-expanded={isExpanded}
-              aria-controls={contentId}
-              onClick={toggleAccordion}
-              variantType="tertiary"
-              size={size}
-              className={isExpanded ? "active" : ""}
-            >
-              {renderIcon()}
-              {getTitle()}
-            </Button>
-          )
+          renderSimpleHeader()
         ) : (
           <StyledAccordionTitleContainer
             data-element="accordion-title-container"

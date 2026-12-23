@@ -56,12 +56,12 @@ const useDatePickerMonthYearSelection = ({
     min: minMonth?.getTime(),
     max: maxMonth?.getTime(),
   };
-  const displayedMonth =
-    boundsChanged && minMonth && currentMonth < minMonth
-      ? minMonth
-      : boundsChanged && maxMonth && currentMonth > maxMonth
-        ? maxMonth
-        : currentMonth;
+  let displayedMonth = currentMonth;
+  if (boundsChanged && minMonth && currentMonth < minMonth) {
+    displayedMonth = minMonth;
+  } else if (boundsChanged && maxMonth && currentMonth > maxMonth) {
+    displayedMonth = maxMonth;
+  }
   const displayedYear = displayedMonth.getFullYear();
   // Keep an unbounded default range stable as the user navigates. Re-anchoring
   // to each selected year would continually move the options and allow an
