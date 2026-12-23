@@ -1,28 +1,24 @@
 import styled, { css } from "styled-components";
+import { margin } from "styled-system";
 import type { ValidationProps } from "../../__internal__/validations";
 import Typography from "../typography";
 import StyledTypography from "../typography/typography.style";
+import applyBaseTheme from "../../style/themes/apply-base-theme";
 import visuallyHidden from "../../style/utils/visually-hidden";
 import addFocusStyling from "../../style/utils/add-focus-styling";
 
 export const DEFAULT_FILE_INPUT_MIN_HEIGHT = "102px";
 
-export const StyledFileInputContainer = styled.div`
+export const StyledFileInput = styled.div.attrs(applyBaseTheme)`
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-
-  > [data-component="file-input"] {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
+  [data-component="inline-inputs"] & {
+    --fieldSpacing: 0px;
   }
-
-  > [data-component="file-input"] > [data-role="field-line"] {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
+  margin-bottom: var(--fieldSpacing);
+  ${margin}
 `;
 
 export const StyledHiddenFileInput = styled.input`

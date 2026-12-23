@@ -8,10 +8,11 @@ import React, {
 import { type MarginProps } from "styled-system";
 import { filterStyledSystemMarginProps } from "../../style/utils";
 import { type ValidationProps } from "../../__internal__/validations";
-import { InputBehaviour } from "../../__internal__/input-behaviour";
-import FormField from "../../__internal__/form-field";
-import { type TagProps } from "../../__internal__/utils/helpers/tags";
+import tagComponent, {
+  type TagProps,
+} from "../../__internal__/utils/helpers/tags";
 import useCombinedRefs from "../../hooks/__internal__/useCombinedRefs";
+import useRegisterValidationToTabs from "../../hooks/__internal__/useRegisterValidationToTabs/useRegisterValidationToTabs";
 import useUniqueId from "../../hooks/__internal__/useUniqueId";
 import useInputAccessibility from "../../hooks/__internal__/useInputAccessibility/useInputAccessibility";
 import useIsFileDraggedOverDocument from "../../hooks/__internal__/useIsFileDraggedOverDocument";
@@ -20,7 +21,7 @@ import {
   StyledFileStatusLists,
   StyledFileUploadStatusListContainer,
   StyledFileUploadStatusListLabel,
-  StyledFileInputContainer,
+  StyledFileInput,
   StyledFileInputLabelSet,
   StyledFileInputDropZone,
   StyledDashedBorder,
@@ -198,6 +199,8 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
 
     const isFileDraggedOverDocument = useIsFileDraggedOverDocument();
 
+    useRegisterValidationToTabs(!!error, false, inputId);
+
     const { currentStatuses, previouslyUploadedStatuses } = useMemo(
       () => splitStatuses(uploadStatus),
       [uploadStatus],
@@ -331,176 +334,167 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
     };
 
     return (
-      <InputBehaviour>
-        <StyledFileInputContainer
-          role={label ? "group" : undefined}
-          aria-labelledby={labelId}
-          onBlurCapture={clearRemovalAnnouncement}
-        >
-          <FormField
-            error={error}
-            id={inputId}
-            data-component="file-input"
-            data-role={dataRole}
-            data-element={dataElement}
-            validationRedesignOptIn
-            {...filterStyledSystemMarginProps(rest)}
-          >
-            {(label || inputHint) && (
-              <StyledFileInputLabelSet>
-                {label && (
-                  <Label
-                    size="medium"
-                    htmlFor={canSelectFiles ? inputId : undefined}
-                    id={labelId}
-                    isRequired={required}
-                    disabled={disabled}
-                  >
-                    {label}
-                  </Label>
-                )}
-                {inputHint && (
-                  <HintText size="medium" id={fieldHelpId} disabled={disabled}>
-                    {inputHint}
-                  </HintText>
-                )}
-              </StyledFileInputLabelSet>
-            )}
-            {requiredDescriptionId && (
-              <StyledRequiredDescription id={requiredDescriptionId}>
-                {requiredDescription()}
-              </StyledRequiredDescription>
-            )}
-            <Box position="relative" minWidth={minWidth} maxWidth={maxWidth}>
-              {validationMessagePositionTop && validation}
-              <StyledHiddenFileInput
-                ref={combinedRef}
-                id={inputId}
-                name={inputName}
-                type="file"
-                multiple={multiple}
+      <StyledFileInput
+        role={label ? "group" : undefined}
+        aria-labelledby={labelId}
+        onBlurCapture={clearRemovalAnnouncement}
+        {...tagComponent("file-input", {
+          "data-role": dataRole,
+          "data-element": dataElement,
+        })}
+        {...filterStyledSystemMarginProps(rest)}
+      >
+        {(label || inputHint) && (
+          <StyledFileInputLabelSet>
+            {label && (
+              <Label
+                size="medium"
+                htmlFor={canSelectFiles ? inputId : undefined}
+                id={labelId}
+                isRequired={required}
                 disabled={disabled}
-                accept={accept}
-                onClick={clearStatusAnnouncement}
-                onChange={(event) => {
-                  addFiles(event.currentTarget.files as FileList);
-                }}
-              />
-              {canSelectFiles && (
-                <StyledFileInputDropZone
-                  data-role="file-input-presentation"
-                  $minWidth={minWidth}
-                  $minHeight={minHeight}
-                  $maxWidth={maxWidth}
-                  $maxHeight={maxHeight}
-                  $isVertical={isVertical}
-                  $multiple={multiple}
-                  $isDraggedOver={isDraggedOver}
-                  $isDraggingFile={isFileDraggedOverDocument}
-                  $error={error}
-                  $disabled={disabled}
-                  onDragOver={onDragOver}
-                  onDragLeave={onDragLeave}
-                  onDrop={onDrop}
-                >
-                  <StyledDashedBorder
-                    aria-hidden="true"
-                    $error={error}
-                    $isDraggedOver={isDraggedOver}
-                    $isDraggingFile={isFileDraggedOverDocument}
-                    $disabled={disabled}
-                  >
-                    <rect />
-                  </StyledDashedBorder>
-                  <Button
-                    ref={buttonRef}
-                    id={buttonId}
-                    aria-labelledby={
-                      labelId ? `${labelId} ${buttonId}` : undefined
-                    }
-                    aria-describedby={buttonAriaDescribedBy || undefined}
-                    aria-invalid={!!error}
-                    variant="default"
-                    variantType="secondary"
-                    size="medium"
-                    disabled={disabled}
-                    onClick={() => !disabled && inputRef.current?.click()}
-                    onBlur={() => {
-                      cancelFileStatusFocus();
-                      setShouldAnnounceAddedFilesOnButton(false);
-                    }}
-                  >
-                    {buttonText}
-                  </Button>
-                  <Typography m={0}>
-                    {dragAndDropText || dragAndDrop(buttonText, multiple)}
-                  </Typography>
-                </StyledFileInputDropZone>
-              )}
-              {!validationMessagePositionTop && validation}
-            </Box>
-            {(hasFiles || multiple) && (
-              <StyledFileStatusLists
-                ref={statusListRef}
-                data-role="file-status-lists"
-                $minWidth={minWidth}
-                $maxWidth={maxWidth}
-                $multiple={multiple}
               >
-                {multiple && currentStatuses.length === 0 && (
-                  <StyledFileUploadStatusListContainer $multiple={multiple}>
-                    <StyledFileUploadStatusListLabel variant="p">
-                      {currentFiles(0)}
-                    </StyledFileUploadStatusListLabel>
-                  </StyledFileUploadStatusListContainer>
-                )}
-                {currentStatuses.length > 0 && (
-                  <FileUploadStatusList
-                    {...sharedStatusListProps}
-                    items={currentStatuses}
-                    label={currentFiles(currentStatuses.length)}
-                    // In single-file mode the status card already conveys the
-                    // file's state, so collection summaries would duplicate it.
-                    statusSummary={
-                      multiple
-                        ? currentFilesProgressSummary({
-                            totalCount: currentStatusCounts.totalCount,
-                            uploadingCount: currentStatusCounts.uploadingCount,
-                            completedCount: currentStatusCounts.completedCount,
-                          })
-                        : undefined
-                    }
-                    errorSummary={
-                      multiple && currentStatusCounts.errorCount > 0
-                        ? currentFilesErrorSummary(currentStatusCounts)
-                        : undefined
-                    }
-                  />
-                )}
-                {previouslyUploadedStatuses.length > 0 && (
-                  <FileUploadStatusList
-                    {...sharedStatusListProps}
-                    items={previouslyUploadedStatuses}
-                    label={previouslyUploadedFiles(
-                      previouslyUploadedStatuses.length,
-                    )}
-                  />
-                )}
-              </StyledFileStatusLists>
+                {label}
+              </Label>
             )}
-            <StyledStatusAnnouncement
-              id={statusAnnouncementId}
-              aria-live="polite"
-              aria-atomic="true"
+            {inputHint && (
+              <HintText size="medium" id={fieldHelpId} disabled={disabled}>
+                {inputHint}
+              </HintText>
+            )}
+          </StyledFileInputLabelSet>
+        )}
+        {requiredDescriptionId && (
+          <StyledRequiredDescription id={requiredDescriptionId}>
+            {requiredDescription()}
+          </StyledRequiredDescription>
+        )}
+        <Box position="relative" minWidth={minWidth} maxWidth={maxWidth}>
+          {validationMessagePositionTop && validation}
+          <StyledHiddenFileInput
+            ref={combinedRef}
+            id={inputId}
+            name={inputName}
+            type="file"
+            multiple={multiple}
+            disabled={disabled}
+            accept={accept}
+            onClick={clearStatusAnnouncement}
+            onChange={(event) => {
+              addFiles(event.currentTarget.files as FileList);
+            }}
+          />
+          {canSelectFiles && (
+            <StyledFileInputDropZone
+              data-role="file-input-presentation"
+              $minWidth={minWidth}
+              $minHeight={minHeight}
+              $maxWidth={maxWidth}
+              $maxHeight={maxHeight}
+              $isVertical={isVertical}
+              $multiple={multiple}
+              $isDraggedOver={isDraggedOver}
+              $isDraggingFile={isFileDraggedOverDocument}
+              $error={error}
+              $disabled={disabled}
+              onDragOver={onDragOver}
+              onDragLeave={onDragLeave}
+              onDrop={onDrop}
             >
-              {statusAnnouncement}
-            </StyledStatusAnnouncement>
-            <StyledRemovalAnnouncement id={removalAnnouncementId}>
-              {removalAnnouncement}
-            </StyledRemovalAnnouncement>
-          </FormField>
-        </StyledFileInputContainer>
-      </InputBehaviour>
+              <StyledDashedBorder
+                aria-hidden="true"
+                $error={error}
+                $isDraggedOver={isDraggedOver}
+                $isDraggingFile={isFileDraggedOverDocument}
+                $disabled={disabled}
+              >
+                <rect />
+              </StyledDashedBorder>
+              <Button
+                ref={buttonRef}
+                id={buttonId}
+                aria-labelledby={labelId ? `${labelId} ${buttonId}` : undefined}
+                aria-describedby={buttonAriaDescribedBy || undefined}
+                aria-invalid={!!error}
+                variant="default"
+                variantType="secondary"
+                size="medium"
+                disabled={disabled}
+                onClick={() => !disabled && inputRef.current?.click()}
+                onBlur={() => {
+                  cancelFileStatusFocus();
+                  setShouldAnnounceAddedFilesOnButton(false);
+                }}
+              >
+                {buttonText}
+              </Button>
+              <Typography m={0}>
+                {dragAndDropText || dragAndDrop(buttonText, multiple)}
+              </Typography>
+            </StyledFileInputDropZone>
+          )}
+          {!validationMessagePositionTop && validation}
+        </Box>
+        {(hasFiles || multiple) && (
+          <StyledFileStatusLists
+            ref={statusListRef}
+            data-role="file-status-lists"
+            $minWidth={minWidth}
+            $maxWidth={maxWidth}
+            $multiple={multiple}
+          >
+            {multiple && currentStatuses.length === 0 && (
+              <StyledFileUploadStatusListContainer $multiple={multiple}>
+                <StyledFileUploadStatusListLabel variant="p">
+                  {currentFiles(0)}
+                </StyledFileUploadStatusListLabel>
+              </StyledFileUploadStatusListContainer>
+            )}
+            {currentStatuses.length > 0 && (
+              <FileUploadStatusList
+                {...sharedStatusListProps}
+                items={currentStatuses}
+                label={currentFiles(currentStatuses.length)}
+                // In single-file mode the status card already conveys the
+                // file's state, so collection summaries would duplicate it.
+                statusSummary={
+                  multiple
+                    ? currentFilesProgressSummary({
+                        totalCount: currentStatusCounts.totalCount,
+                        uploadingCount: currentStatusCounts.uploadingCount,
+                        completedCount: currentStatusCounts.completedCount,
+                      })
+                    : undefined
+                }
+                errorSummary={
+                  multiple && currentStatusCounts.errorCount > 0
+                    ? currentFilesErrorSummary(currentStatusCounts)
+                    : undefined
+                }
+              />
+            )}
+            {previouslyUploadedStatuses.length > 0 && (
+              <FileUploadStatusList
+                {...sharedStatusListProps}
+                items={previouslyUploadedStatuses}
+                label={previouslyUploadedFiles(
+                  previouslyUploadedStatuses.length,
+                )}
+              />
+            )}
+          </StyledFileStatusLists>
+        )}
+        <StyledStatusAnnouncement
+          id={statusAnnouncementId}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {statusAnnouncement}
+        </StyledStatusAnnouncement>
+        <StyledRemovalAnnouncement id={removalAnnouncementId}>
+          {removalAnnouncement}
+        </StyledRemovalAnnouncement>
+      </StyledFileInput>
     );
   },
 );
