@@ -235,7 +235,8 @@ const StyledDialogContent = styled.div.attrs(applyBaseTheme)<
 const StyledDialogFooter = styled.div<StyledDialogFooterProps>`
   box-sizing: border-box;
   width: 100%;
-  height: var(--global-size-3-xl);
+  min-height: var(--global-size-3-xl);
+  flex-shrink: 0;
   padding-top: var(--global-space-comp-l);
   padding-bottom: var(--global-space-comp-l);
   padding-left: var(--global-space-comp-xl);
@@ -267,7 +268,6 @@ const StyledDialogFooter = styled.div<StyledDialogFooterProps>`
         css`
           border-top: none;
           box-shadow: none;
-          padding-top: 0;
         `}
       }
     `}
