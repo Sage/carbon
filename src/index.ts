@@ -378,7 +378,10 @@ export { default as Profile } from "./components/profile";
 export type { ProfileProps } from "./components/profile";
 
 export { default as ProgressTracker } from "./components/progress-tracker";
-export type { ProgressTrackerProps } from "./components/progress-tracker";
+export type {
+  ProgressTrackerProps,
+  ProgressTrackerRingProps,
+} from "./components/progress-tracker";
 
 export { RadioButton, RadioButtonGroup } from "./components/radio-button";
 export type {

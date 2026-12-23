@@ -1,0 +1,41 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as ProgressTrackerRingStories from "./progress-tracker-ring.stories";
+
+<Meta of={ProgressTrackerRingStories} />
+
+# Progress Tracker Ring
+
+The ring is a form of `ProgressTracker`. For the import, shared concepts, and the default bar, see the <a href="../?path=/docs/progress-tracker--docs" target="_top">Progress Tracker documentation</a>.
+
+
+Use `ProgressTracker` with `variantType="ring"` for determinate onboarding or setup progress. Set `progress` as a percentage (defaults to 0). Values outside 0–100 are clamped.
+
+The sizes are `extra-small`, `small`, `medium` (default), and `large`. Use `inverse` on a contrasting background and `description` for optional explanatory text.
+
+<Canvas of={ProgressTrackerRingStories.Default} />
+
+<Canvas of={ProgressTrackerRingStories.Sizes} />
+
+## Value label position
+
+The value label appears outside the ring by default. Set `labelsPosition="inside"` to place it inside a `medium` or `large` ring. Inside labels are intended for single-digit current and maximum values, such as “3 of 5”. Check that the complete label fits without overlapping the ring in every supported language: translated prepositions can be wider. Use `labelsPosition="outside"` if it does not fit. The component does not move an inside label outside automatically.
+
+If custom labels are not provided, the value label displays the current percentage out of 100%, such as “50% of 100%”. Check that this label fits before using it inside a ring.
+
+<Canvas of={ProgressTrackerRingStories.LabelsPosition} />
+
+Custom labels do not change `progress`. Keep the label values and the progress percentage consistent, for example “3 of 5” and `progress={60}`.
+
+<Canvas of={ProgressTrackerRingStories.CustomLabelValues} />
+
+## Variants and inverse
+
+<Canvas of={ProgressTrackerRingStories.Variants} />
+
+<Canvas of={ProgressTrackerRingStories.Inverse} />
+
+## Responsive layout
+
+The ring keeps its selected size and adapts to the available container width. If the description takes more than three lines beside the ring, it moves below the ring and value. If an outside value no longer fits beside the ring, it moves below the ring as well. An inside value stays inside the ring while the description moves below it. The layout returns to inline when enough space is available.
+
+The full description remains visible and wraps across lines. Automatic hyphenation depends on the text language and browser support; long words can break without a hyphen when needed to prevent overflow.

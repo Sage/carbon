@@ -1,4 +1,4 @@
-export const progressTrackerSizeMap = {
+export const progressBarSizeMap = {
   small: {
     gap: "var(--global-space-comp-s)",
     barHeight: "var(--global-size-5-xs)",

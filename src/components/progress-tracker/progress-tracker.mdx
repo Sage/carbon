@@ -1,9 +1,9 @@
 import { Meta, ArgTypes, Canvas } from "@storybook/addon-docs/blocks";
 import TranslationKeysTable from "../../../.storybook/utils/translation-keys-table";
 
-import * as ProgressTrackerStories from "./progress-tracker.stories";
+import * as ProgressTrackerStories from "./progress-tracker-bar.stories";
 
-<Meta of={ProgressTrackerStories} />
+<Meta of={ProgressTrackerStories} name="Docs" />
 
 # ProgressTracker
 
@@ -20,11 +20,13 @@ Use the `ProgressTracker` component to let users know a task or loading data is 
 Showing a `ProgressTracker` helps the user to understand that they should wait, rather than reload the page or abandon a process.
 In general, place a `ProgressTracker` in the centre and middle of the page or container it relates to.
 
+The default form is a bar. Set `variantType="ring"` to use the ring form; see the <a href="../?path=/docs/progress-tracker-ring--docs" target="_top">ring documentation</a> for its sizes, labels, and responsive layout.
+
 ## Contents
 
 - [Quick Start](#quick-start)
-- [Examples](#examples)
-- [Props](#props)
+- [Bar examples](#bar-examples)
+- [Bar props](#bar-props)
 - [Translation keys](#translation-keys)
 
 ## Quick Start
@@ -33,11 +35,11 @@ In general, place a `ProgressTracker` in the centre and middle of the page or co
 import ProgressTracker from "carbon-react/lib/components/progress-tracker";
 ```
 
-## Examples
+## Bar examples
 
 ### Default
 
-To use this component pass the `progress` prop to set a progress value as a percentage. 
+To use this component pass the `progress` prop to set a progress value as a percentage.
 
 By default, the component will display a label with the provided percentage progress out of 100%.
 
@@ -59,7 +61,7 @@ To customize the "of" text, you can pass a custom string to the `customValuePrep
 
 ### Custom Length
 
-By default, the length of the component is "256px". However, you can use the `length` prop to override this with any valid css string. 
+By default, the length of the component is "256px". However, you can use the `length` prop to override this with any valid css string.
 
 <Canvas of={ProgressTrackerStories.CustomLength} />
 
@@ -81,11 +83,9 @@ Use the `variant` prop to change the variant of the component, available variant
 
 <Canvas of={ProgressTrackerStories.Variants} />
 
-## Props
+## Bar props
 
-### ProgressTracker
-
-<ArgTypes of={ProgressTrackerStories} />
+<ArgTypes of={ProgressTrackerStories} exclude={["inverse"]} />
 
 ## Translation keys
 

@@ -1,11 +1,11 @@
 import styled, { css } from "styled-components";
 import { margin } from "styled-system";
-import applyBaseTheme from "../../style/themes/apply-base-theme";
-import { TrackerVariants } from "./progress-tracker.component";
+import applyBaseTheme from "../../../../style/themes/apply-base-theme";
+import type { TrackerVariants } from "../../progress-tracker.types";
 import {
-  progressTrackerSizeMap,
+  progressBarSizeMap,
   progressBarVariants,
-} from "./progress-tracker.config";
+} from "./progress-tracker-bar.config";
 
 interface StyledProgressTrackerProps {
   $length?: string;
@@ -21,7 +21,7 @@ export const StyledProgressTracker = styled.div.attrs(
   ${({ $length, $labelsPosition, $size }) => css`
     display: flex;
     flex-direction: column;
-    gap: ${progressTrackerSizeMap[$size].gap};
+    gap: ${progressBarSizeMap[$size].gap};
     width: ${$length};
 
     ${$labelsPosition === "left" &&
@@ -45,8 +45,8 @@ export const StyledProgressBar = styled.span.attrs(
     display: block;
     overflow: hidden;
     width: 100%;
-    height: ${progressTrackerSizeMap[$size].barHeight};
-    border-radius: ${progressTrackerSizeMap[$size].barBorderRadius};
+    height: ${progressBarSizeMap[$size].barHeight};
+    border-radius: ${progressBarSizeMap[$size].barBorderRadius};
     background: var(--progress-bg-default);
     box-shadow: inset 0 0 0 var(--global-borderwidth-xs)
       var(--progress-border-default);
@@ -55,9 +55,9 @@ export const StyledProgressBar = styled.span.attrs(
       content: "";
       display: block;
       width: ${$progress}%;
-      height: ${progressTrackerSizeMap[$size].barHeight};
+      height: ${progressBarSizeMap[$size].barHeight};
       background-color: ${progressBarVariants[$variant]};
-      border-radius: ${progressTrackerSizeMap[$size].barBorderRadius};
+      border-radius: ${progressBarSizeMap[$size].barBorderRadius};
     }
   `}
 `;
@@ -69,7 +69,7 @@ interface StyledLabelProps {
 
 export const StyledValue = styled.span<StyledLabelProps>`
   ${({ $size }) => css`
-    font: ${progressTrackerSizeMap[$size].valueFont};
+    font: ${progressBarSizeMap[$size].valueFont};
   `};
 `;
 
@@ -86,7 +86,7 @@ export const StyledLabelWrapper = styled.div<StyledLabelProps>`
     white-space: nowrap;
 
     color: var(--progress-label-default);
-    font: ${progressTrackerSizeMap[$size].regularFont};
+    font: ${progressBarSizeMap[$size].regularFont};
 
     ${$labelWidth &&
     css`

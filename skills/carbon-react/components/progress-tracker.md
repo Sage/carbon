@@ -15,12 +15,12 @@ description: Carbon ProgressTracker component props and usage examples.
 ## Props
 | Name | Type | Required | Literals | Deprecated | Deprecation reason | Description | Default |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| currentProgressLabel | string \| undefined | No |  |  |  | Value to display as current progress. |  |
-| customValuePreposition | string \| undefined | No |  |  |  | Value of the preposition defined between Value1 and Value2 on the label. |  |
-| description | string \| undefined | No |  |  |  | Value to add a description to the label |  |
-| labelsPosition | "left" \| "bottom" \| "top" \| undefined | No | left \| bottom \| top |  |  | The position the value label are rendered in. | "top" |
-| labelWidth | string \| undefined | No |  |  |  | Label width when position is "left" |  |
-| length | string \| undefined | No |  |  |  | Length of the component, any valid css string. | "256px" |
+| currentProgressLabel | string \| undefined | No |  |  |  | Value to display as current progress on the bar or ring. |  |
+| customValuePreposition | string \| undefined | No |  |  |  | Text between the current and maximum value labels on the bar or ring. |  |
+| description | string \| undefined | No |  |  |  | Description displayed with the bar or ring. |  |
+| labelsPosition | "left" \| "bottom" \| "top" \| undefined | No | left \| bottom \| top |  |  | Position of the bar's value labels. Defaults to "top". The ring has different positions. |  |
+| labelWidth | string \| undefined | No |  |  |  | Width of the bar's label when its position is "left". |  |
+| length | string \| undefined | No |  |  |  | Length of the bar, as any valid CSS string. Defaults to "256px". |  |
 | m | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top, left, bottom and right |  |
 | margin | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top, left, bottom and right |  |
 | marginBottom | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on bottom |  |
@@ -29,19 +29,20 @@ description: Carbon ProgressTracker component props and usage examples.
 | marginTop | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top |  |
 | marginX | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on left and right |  |
 | marginY | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top and bottom |  |
-| maxProgressLabel | string \| undefined | No |  |  |  | Value to display as the maximum progress limit. |  |
+| maxProgressLabel | string \| undefined | No |  |  |  | Value to display as the maximum progress limit on the bar or ring. |  |
 | mb | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on bottom |  |
 | ml | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on left |  |
 | mr | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on right |  |
 | mt | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top |  |
 | mx | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on left and right |  |
 | my | ResponsiveValue<TVal, ThemeType> \| undefined | No |  |  |  | Margin on top and bottom |  |
-| progress | number \| undefined | No |  |  |  | Current progress (percentage). | 0 |
-| size | "small" \| "medium" \| "large" \| undefined | No | small \| medium \| large |  |  | Size of the progress bar. | "medium" |
-| variant | TrackerVariants \| undefined | No | error \| warning \| success \| neutral \| information |  |  | Variant of the progress bar | "neutral" |
+| progress | number \| undefined | No |  |  |  | Current progress as a percentage, shared by the bar and ring. Defaults to 0. | 0 |
+| size | "small" \| "medium" \| "large" \| undefined | No | small \| medium \| large |  |  | Size of the bar. Defaults to "medium". The ring also has a size prop with its own options. |  |
+| variant | TrackerVariants \| undefined | No | error \| warning \| success \| neutral \| information |  |  | Color variant, shared by the bar and ring. Defaults to "neutral". | "neutral" |
+| variantType | "bar" \| undefined | No | bar |  |  | The form of the progress tracker. Defaults to "bar"; use "ring" for the ring form. |  |
 | data-element | string \| undefined | No |  |  |  | Identifier used for testing purposes, applied to the root element of the component. |  |
 | data-role | string \| undefined | No |  |  |  | Identifier used for testing purposes, applied to the root element of the component. |  |
-| error | boolean \| undefined | No |  | Yes | Please use variant="error" instead. | Flag to control error state. |  |
+| error | boolean \| undefined | No |  | Yes | Please use variant="error" instead. | Flag to control the bar's error state. |  |
 
 ## Examples
 ### Default
@@ -121,9 +122,9 @@ description: Carbon ProgressTracker component props and usage examples.
 ```tsx
 (args) => (
     <>
-      <ProgressTracker labelsPosition="top" description="Top" {...args} />
-      <ProgressTracker labelsPosition="bottom" description="Bottom" {...args} />
-      <ProgressTracker labelsPosition="left" description="Left" {...args} />
+      <ProgressTracker {...args} labelsPosition="top" description="Top" />
+      <ProgressTracker {...args} labelsPosition="bottom" description="Bottom" />
+      <ProgressTracker {...args} labelsPosition="left" description="Left" />
     </>
   )
 ```
@@ -144,9 +145,9 @@ description: Carbon ProgressTracker component props and usage examples.
 ```tsx
 (args) => (
     <>
-      <ProgressTracker size="small" description="Small" {...args} />
-      <ProgressTracker size="medium" description="Medium" {...args} />
-      <ProgressTracker size="large" description="Large" {...args} />
+      <ProgressTracker {...args} size="small" description="Small" />
+      <ProgressTracker {...args} size="medium" description="Medium" />
+      <ProgressTracker {...args} size="large" description="Large" />
     </>
   )
 ```
@@ -167,15 +168,15 @@ description: Carbon ProgressTracker component props and usage examples.
 ```tsx
 (args) => (
     <>
-      <ProgressTracker variant="neutral" description="Neutral" {...args} />
-      <ProgressTracker variant="warning" description="Warning" {...args} />
+      <ProgressTracker {...args} variant="neutral" description="Neutral" />
+      <ProgressTracker {...args} variant="warning" description="Warning" />
       <ProgressTracker
+        {...args}
         variant="information"
         description="Information"
-        {...args}
       />
-      <ProgressTracker variant="error" description="Error" {...args} />
-      <ProgressTracker variant="success" description="Success" {...args} />
+      <ProgressTracker {...args} variant="error" description="Error" />
+      <ProgressTracker {...args} variant="success" description="Success" />
     </>
   )
 ```

@@ -3,8 +3,8 @@ import { test } from "../../../playwright/helpers/base-test";
 import { checkAccessibility } from "../../../playwright/support/helper";
 import ProgressTracker from ".";
 
-test.describe("Accessibility tests for Progress Tracker component", () => {
-  test("should pass accessibility tests for default Progress Tracker", async ({
+test.describe("Accessibility tests for the Progress Tracker bar", () => {
+  test("passes accessibility tests for the default bar", async ({
     mount,
     page,
   }) => {
