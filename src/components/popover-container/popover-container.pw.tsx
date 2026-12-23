@@ -4,12 +4,47 @@ import { test, expect } from "../../../playwright/helpers/base-test";
 import { checkAccessibility } from "../../../playwright/support/helper";
 import {
   PopoverContainerWithSelect,
+  PopoverContainerWithMultiSelect,
   Default,
   CoverButton,
   PopoverContainerOverlappingAdaptiveSidebar,
   PopoverContainerOpenInDialog,
   PopoverContainerInDialogWithStrictMode,
 } from "./components.test-pw";
+
+for (const initialValues of [["red"], ["red", "green"]]) {
+  test(`tabs from a MultiSelect to its first pill inside a PopoverContainer (${initialValues.length} selected)`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      <PopoverContainerWithMultiSelect initialValues={initialValues} />,
+    );
+    await page
+      .locator('[data-element="popover-container-open-component"]')
+      .click();
+    const popover = page.getByRole("dialog", { name: "multiSelect example" });
+    const input = popover.getByRole("combobox", { name: "my multiselect" });
+    await input.focus();
+
+    await page.keyboard.press("Tab");
+
+    await expect(
+      popover.getByRole("button", { name: "Remove red pill" }),
+    ).toBeFocused();
+    await expect(popover).toBeVisible();
+
+    for (const value of initialValues.slice(1)) {
+      await page.keyboard.press("Tab");
+      await expect(
+        popover.getByRole("button", { name: `Remove ${value} pill` }),
+      ).toBeFocused();
+    }
+
+    await page.keyboard.press("Tab");
+    await expect(popover).toBeHidden();
+  });
+}
 
 for (const controlled of [false, true]) {
   test(`Escape dismisses only the popover before its parent dialog (controlled=${controlled})`, async ({
