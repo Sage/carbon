@@ -30,6 +30,7 @@ import {
   KeyboardNavigationRightAlignedSubmenu,
   KeyboardNavigation,
   MenuOpeningAbove,
+  MenuNearBottomOfViewport,
   MenuRightAligned,
   NoIcons,
   OpeningAModal,
@@ -150,6 +151,72 @@ test("positions the submenu flush against the edge of the parent menu", async ({
     (parentMenu?.x ?? 0) + (parentMenu?.width ?? 0),
     0,
   );
+});
+
+test.describe("test menu animations", () => {
+  // ensure menu does not flip mid-reveal and renders in its final position
+  test("keeps the menu flipped above its trigger while revealing near the bottom of the viewport", async ({
+    mount,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 400 });
+    await mount(<MenuNearBottomOfViewport />);
+
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.evaluate(() => {
+      document.addEventListener("transitionrun", ({ target }) => {
+        if (
+          target instanceof Element &&
+          target.matches('[data-role="menu-content"]')
+        ) {
+          target.getAnimations().forEach((animation) => animation.pause());
+        }
+      });
+    });
+
+    await actionPopoverButton(page).click();
+
+    const menu = actionPopover(page);
+    const menuContent = page.getByTestId("menu-content");
+    await expect
+      .poll(() =>
+        menuContent.evaluate((element) =>
+          element
+            .getAnimations()
+            .some((animation) => animation.playState === "paused"),
+        ),
+      )
+      .toBe(true);
+
+    // advance by less than the reveal timer to let the menu reposition
+    await page.clock.runFor(50);
+    await expect(menu).toHaveAttribute("data-floating-placement", "top-end");
+
+    await page.clock.resume();
+
+    await expect(menuContent).toHaveCSS("transition-duration", "0s");
+    await expect(menu).toHaveAttribute("data-floating-placement", "top-end");
+    await expect(page.getByRole("list")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("renders the menu without a reveal when reduced motion is preferred", async ({
+    mount,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await mount(<Default />);
+
+    await actionPopoverButton(page).first().click();
+
+    await expect(page.getByTestId("menu-content")).toHaveCSS(
+      "transition-duration",
+      "0s",
+    );
+    await expect(page.getByRole("list")).toBeInViewport({ ratio: 1 });
+  });
 });
 
 test.describe("check functionality for ActionPopover component", () => {

@@ -191,7 +191,7 @@ test.each([
         "data-floating-placement",
       ),
     );
-    expect(screen.getByTestId("menu-wrapper")).toHaveStyleRule(
+    expect(screen.getByTestId("menu-content")).toHaveStyleRule(
       "padding",
       `var(--global-space-comp-${verticalPadding}) var(--global-space-comp-${horizontalPadding})`,
     );
@@ -201,7 +201,7 @@ test.each([
     await waitFor(() =>
       expect(screen.getAllByTestId("menu-wrapper")).toHaveLength(2),
     );
-    const menus = screen.getAllByTestId("menu-wrapper");
+    const menus = screen.getAllByTestId("menu-content");
     expect(menus).toHaveLength(2);
     menus.forEach((menu) => {
       expect(menu).toHaveStyleRule(

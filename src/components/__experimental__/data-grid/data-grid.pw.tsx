@@ -949,6 +949,10 @@ test("opens and commits a dropdown with Space without scrolling vertically", asy
       return listBox.y >= cellBox.y + cellBox.height;
     })
     .toBe(true);
+  await expect(list.getByTestId("menu-content")).toHaveCSS(
+    "transition-duration",
+    "0s",
+  );
   const options = page.getByRole("option");
   const optionGeometryBeforeNavigation = await options.evaluateAll((elements) =>
     elements.map((element) => {

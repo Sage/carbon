@@ -834,3 +834,15 @@ export const LongMenuExample = () => {
     </Box>
   );
 };
+
+export const MenuNearBottomOfViewport = () => {
+  return (
+    <Box mt="300px">
+      <ActionPopover>
+        <ActionPopoverItem onClick={() => {}}>Email Invoice</ActionPopoverItem>
+        <ActionPopoverItem onClick={() => {}}>Print Invoice</ActionPopoverItem>
+        <ActionPopoverItem onClick={() => {}}>Delete</ActionPopoverItem>
+      </ActionPopover>
+    </Box>
+  );
+};
