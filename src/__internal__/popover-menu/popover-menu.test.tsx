@@ -2723,3 +2723,104 @@ test("menu width falls back to control wrapper width when controlElement is not 
 
   rectSpy.mockRestore();
 });
+
+describe("PopoverMenu - scrolling to the selected option once positioned", () => {
+  let controlWidth: number;
+
+  const Menu = ({
+    open,
+    focusSelectedOnOpen,
+  }: {
+    open: boolean;
+    focusSelectedOnOpen?: boolean;
+  }) => (
+    <PopoverMenu<HTMLInputElement>
+      open={open}
+      onClose={() => {}}
+      popoverControl={popoverControlInput}
+      focusSelectedOnOpen={focusSelectedOnOpen}
+      wrapItems={false}
+    >
+      <li role="option" aria-selected="true">
+        Selected option
+      </li>
+    </PopoverMenu>
+  );
+
+  const getList = () => {
+    const list = screen.getByRole("listbox");
+    list.scrollTop = 0;
+    return list;
+  };
+
+  const waitForWidth = (width: number) =>
+    waitFor(() => {
+      expect(screen.getByTestId("menu-wrapper")).toHaveStyle(
+        `width: ${width}px`,
+      );
+    });
+
+  beforeEach(() => {
+    controlWidth = 200;
+    jest.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(100);
+    jest
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.getAttribute("aria-selected") === "true") {
+          // The option only moves out of view once the menu has its width.
+          const wrapper = screen.getByTestId("menu-wrapper");
+          const top = wrapper.style.width ? 150 : 50;
+          return { ...createRect(controlWidth), top, bottom: top + 40 };
+        }
+
+        return createRect(controlWidth, 100);
+      });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("scrolls the selected option into view after the width is applied", async () => {
+    render(<Menu open focusSelectedOnOpen />);
+    const list = getList();
+
+    expect(list.scrollTop).toBe(0);
+    await waitForWidth(200);
+    expect(list.scrollTop).toBe(90);
+  });
+
+  it("does not scroll again when the menu is repositioned", async () => {
+    render(<Menu open focusSelectedOnOpen />);
+    const list = getList();
+    await waitForWidth(200);
+
+    list.scrollTop = 0;
+    controlWidth = 400;
+    fireEvent(window, new Event("resize"));
+
+    await waitForWidth(400);
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it("scrolls again when the menu is reopened", async () => {
+    const { rerender } = render(<Menu open focusSelectedOnOpen />);
+    getList();
+    await waitForWidth(200);
+
+    rerender(<Menu open={false} focusSelectedOnOpen />);
+    rerender(<Menu open focusSelectedOnOpen />);
+    const list = getList();
+
+    await waitForWidth(200);
+    expect(list.scrollTop).toBe(90);
+  });
+
+  it("does not scroll when focusSelectedOnOpen is not set", async () => {
+    render(<Menu open />);
+    const list = getList();
+
+    await waitForWidth(200);
+    expect(list.scrollTop).toBe(0);
+  });
+});

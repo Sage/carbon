@@ -593,3 +593,58 @@ export const ComplexCustomChildren = () => {
     </Box>
   );
 };
+
+export const WithWrappingOptions = ({
+  optionSet,
+  grouped = false,
+  ...props
+}: Partial<SimpleSelectProps> & {
+  optionSet: "allLong" | "mixed" | "customContent";
+  grouped?: boolean;
+}) => {
+  const [value, setValue] = useState("");
+  const options = Array.from(
+    { length: optionSet === "allLong" ? 5 : 20 },
+    (_, index) => {
+      const isLong = optionSet === "allLong" || index % 3 === 0;
+      const text = `Option ${index + 1}${
+        isLong && optionSet !== "customContent"
+          ? " has a long description which only fits on a single line when the menu is wide"
+          : ""
+      }`;
+      return (
+        <Option key={text} text={text} value={String(index + 1)}>
+          {optionSet === "customContent" && isLong ? (
+            <div style={{ height: 90 }}>{`Option ${index + 1}`}</div>
+          ) : undefined}
+        </Option>
+      );
+    },
+  );
+
+  return (
+    <Box width="200px">
+      <SimpleSelect
+        label="Wrapping options"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        {...props}
+      >
+        {grouped
+          ? [
+              <OptionGroupHeader
+                key="first-group"
+                label="First group of options with a heading which wraps"
+              />,
+              ...options.slice(0, 10),
+              <OptionGroupHeader
+                key="second-group"
+                label="Second group of options with a heading which wraps"
+              />,
+              ...options.slice(10),
+            ]
+          : options}
+      </SimpleSelect>
+    </Box>
+  );
+};

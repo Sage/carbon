@@ -617,3 +617,76 @@ export const OpenWithValidationBelow: Story = {
 };
 
 OpenWithValidationBelow.storyName = "Open With Validation Below";
+
+export const ScrollToSelected: Story = {
+  render: () => (
+    <Box height={250}>
+      <InteractiveComponent
+        onChange={() => {}}
+        label="simple select"
+        labelInline
+        value=""
+      >
+        <Option text="Amber" value="1" />
+        <Option text="Black" value="2" />
+        <Option text="Blue" value="3" />
+        <Option text="Brown" value="4" />
+        <Option text="Green" value="5" />
+        <Option text="Orange" value="6" />
+        <Option text="Pink" value="7" />
+        <Option
+          text="Like a lot of intelligent animals, most crows are quite social. For instance, American crows spend most of the year living in pairs or small family groups. During the winter months, they will congregate with hundreds or even thousands of their peers to sleep together at night"
+          value="8"
+        />
+        <Option text="Red" value="9" />
+        <Option text="White" value="10" />
+        <Option text="Yellow" value="11" />
+      </InteractiveComponent>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    if (!allowInteractions()) {
+      return;
+    }
+    const canvas = within(canvasElement);
+    const select = canvas.getByRole("combobox", { name: "simple select" });
+
+    // open the select
+    await userEvent.click(select);
+
+    // scroll to the Yellow option
+    const yellow = await canvas.findByRole("option", { name: "Yellow" });
+    yellow.scrollIntoView({ block: "nearest" });
+
+    // select it, which closes the select
+    await userEvent.click(yellow);
+    await waitFor(() =>
+      expect(select).toHaveAttribute("aria-expanded", "false"),
+    );
+
+    // reopen the select
+    await userEvent.click(select, { delay: 200 });
+    const list = await canvas.findByRole("listbox");
+    const selected = await canvas.findByRole("option", { name: "Yellow" });
+
+    // Let the menu finish positioning, so a brief correct scroll does not pass.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+
+    // Yellow should be entirely in view (1px allowance for rounding)
+    const listRect = list.getBoundingClientRect();
+    const optionRect = selected.getBoundingClientRect();
+    await expect(optionRect.top).toBeGreaterThanOrEqual(listRect.top - 1);
+    await expect(optionRect.bottom).toBeLessThanOrEqual(listRect.bottom + 1);
+  },
+  decorators: [
+    (StoryToRender) => (
+      <DefaultDecorator>
+        <StoryToRender />
+      </DefaultDecorator>
+    ),
+  ],
+};
+
+ScrollToSelected.storyName = "Scroll To Selected";

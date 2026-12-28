@@ -230,6 +230,7 @@ interface MenuPopoverMiddlewareOptions {
   matchReferenceWidth?: boolean;
   hideWhenReferenceHidden?: boolean;
   flipEnabled?: boolean;
+  onWidthApplied?: () => void;
 }
 
 export const menuPopoverMiddleware = ({
@@ -239,6 +240,7 @@ export const menuPopoverMiddleware = ({
   matchReferenceWidth,
   hideWhenReferenceHidden,
   flipEnabled = true,
+  onWidthApplied,
 }: MenuPopoverMiddlewareOptions = {}) => [
   offset(isSubmenu ? getSubmenuOffset : OFFSET),
   ...(flipEnabled
@@ -252,6 +254,7 @@ export const menuPopoverMiddleware = ({
     apply({ rects, elements }) {
       if (isButtonMenu && !matchReferenceWidth && !width) return;
       elements.floating.style.width = width || `${rects.reference.width}px`;
+      onWidthApplied?.();
     },
   }),
   ...(hideWhenReferenceHidden ? [hide({ strategy: "referenceHidden" })] : []),
@@ -476,6 +479,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
   const lastClickAwayEvent = useRef<Event | null>(null);
   const highlightedSelection = useRef<HTMLElement | null>(null);
   const direction = useRef<"up" | "down" | null>(null);
+  const pendingOpenScroll = useRef(false);
   const [ariaActivedescendant, setAriaActivedescendant] = useState<string>("");
   onCloseRef.current = onClose;
 
@@ -658,17 +662,38 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
 
   const handleClickInside = useClickAwayListener(handleClickAway);
 
+  const scrollSelectedOptionIntoView = useCallback(() => {
+    scrollOptionIntoView(
+      internalListRef.current?.querySelector<HTMLElement>(
+        '[aria-selected="true"]',
+      ),
+    );
+  }, []);
+
   useIsomorphicLayoutEffect(() => {
     if (!open) {
       setAriaActivedescendant("");
+      pendingOpenScroll.current = false;
     } else if (focusSelectedOnOpen && !onListKeyDown) {
-      scrollOptionIntoView(
-        internalListRef.current?.querySelector<HTMLElement>(
-          '[aria-selected="true"]',
-        ),
-      );
+      scrollSelectedOptionIntoView();
+      pendingOpenScroll.current = true;
     }
-  }, [open, focusSelectedOnOpen, onListKeyDown, popoverReference]);
+  }, [
+    open,
+    focusSelectedOnOpen,
+    onListKeyDown,
+    popoverReference,
+    scrollSelectedOptionIntoView,
+  ]);
+
+  // Options may wrap, and so move, once the menu is given its width. Stable, as
+  // Floating UI may ignore a replacement middleware with the same source.
+  const handleWidthApplied = useCallback(() => {
+    if (!pendingOpenScroll.current) return;
+
+    pendingOpenScroll.current = false;
+    scrollSelectedOptionIntoView();
+  }, [scrollSelectedOptionIntoView]);
 
   useEffect(() => {
     if (!open || !highlightSelectedOption || onListKeyDown) {
@@ -712,6 +737,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
         matchReferenceWidth,
         hideWhenReferenceHidden,
         flipEnabled,
+        onWidthApplied: handleWidthApplied,
       }),
     [
       width,
@@ -720,6 +746,7 @@ const PopoverMenuInner = <TRef extends FocusableHandle = HTMLElement>(
       matchReferenceWidth,
       hideWhenReferenceHidden,
       flipEnabled,
+      handleWidthApplied,
     ],
   );
 
