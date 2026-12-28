@@ -129,6 +129,7 @@ export const Form = ({
         tabIndex={stickyFooter && isStickyContentFocusable ? 0 : -1}
         $isInModal={isInModal}
         $fieldSpacing={formSpacing[fieldSpacing]}
+        $disableStickyOnSmallScreen={disableStickyOnSmallScreen}
       >
         {children}
       </StyledFormContent>

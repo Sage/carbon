@@ -8,6 +8,18 @@ const buttonDimensions = {
   large: "var(--global-size-l)",
 };
 
+const getActiveLabelColor = (variantType: string, isWhite?: boolean) => {
+  if (variantType !== "secondary") {
+    return "var(--button-typical-primary-label-active)";
+  }
+
+  if (isWhite) {
+    return "var(--button-typical-secondary-inverse-label-active)";
+  }
+
+  return "var(--button-typical-secondary-label-active)";
+};
+
 type StyledSplitButtonToggleProps = {
   $displayed: boolean;
   $size: "small" | "medium" | "large";
@@ -35,7 +47,7 @@ const StyledSplitButtonToggle = styled(
 
             &,
             ${StyledIcon} {
-              color: var(--button-typical-primary-label-active);
+              color: ${getActiveLabelColor($variantType, isWhite)};
             }
           }
         `

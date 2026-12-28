@@ -23,6 +23,7 @@ import {
   FullScreenWithHeaderChildren,
   FullScreenWithHideableHeaderChildren,
   FullScreenMultipleDialogsInDifferentProviders,
+  DialogWithResponsiveFooter,
 } from "./components.test-pw";
 import {
   checkAccessibility,
@@ -39,6 +40,73 @@ const mainDialogTitle = "Main Dialog";
 const nestedDialogTitle = "Nested Dialog";
 
 test.describe("Dialog component", () => {
+  test.describe("Responsive footer", () => {
+    (["medium", "fullscreen"] as const).forEach((size) => {
+      test(`footer expands to fit wrapped buttons in ${size} Dialog`, async ({
+        mount,
+        page,
+      }) => {
+        await page.setViewportSize({ width: 375, height: 600 });
+
+        await mount(<DialogWithResponsiveFooter size={size} />);
+
+        const footer = page.locator('[data-element="dialog-footer"]');
+
+        const dimensions = await footer.evaluate((element) => ({
+          height: element.clientHeight,
+          scrollHeight: element.scrollHeight,
+        }));
+
+        expect(dimensions.height).toBe(dimensions.scrollHeight);
+
+        await expect(footer.getByRole("button")).toHaveCount(3);
+
+        const buttonsContained = await footer.evaluate((element) => {
+          const footerRect = element.getBoundingClientRect();
+
+          return Array.from(element.querySelectorAll("button")).every(
+            (button) => {
+              const rect = button.getBoundingClientRect();
+
+              return (
+                rect.left >= footerRect.left &&
+                rect.right <= footerRect.right &&
+                rect.top >= footerRect.top &&
+                rect.bottom <= footerRect.bottom
+              );
+            },
+          );
+        });
+
+        expect(buttonsContained).toBe(true);
+
+        await expect(footer).toHaveCSS("position", "static");
+        await expect(footer).toHaveCSS("padding-top", "16px");
+        await expect(footer).toHaveCSS("padding-bottom", "16px");
+
+        const dialog = page.getByRole("dialog");
+
+        await dialog.evaluate((element) => {
+          element.scrollTop = 0;
+        });
+
+        const scrollPositionBefore = await footer.evaluate(
+          (element) => element.getBoundingClientRect().top,
+        );
+
+        await dialog.evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        });
+
+        const scrollPositionAfter = await footer.evaluate(
+          (element) => element.getBoundingClientRect().top,
+        );
+
+        expect(scrollPositionAfter).toBeLessThan(scrollPositionBefore);
+      });
+    });
+  });
+
   test.describe("Testing Dialog component properties", () => {
     test("when height prop is passed, Dialog height should not exceed the height of the viewport", async ({
       mount,

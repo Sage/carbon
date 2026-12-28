@@ -392,6 +392,26 @@ describe("actualVariant resolution", () => {
       },
     );
   });
+
+  it("applies the secondary active label colour when 'variantType' is 'secondary', 'isWhite' is not set and the toggle is displayed", async () => {
+    const user = userEvent.setup();
+    render(
+      <SplitButton text="Main" variantType="secondary">
+        <Button>Single Button</Button>
+      </SplitButton>,
+    );
+
+    const toggle = screen.getByRole("button", { name: "Show more" });
+    await user.click(toggle);
+
+    expect(toggle).toHaveStyleRule(
+      "color",
+      "var(--button-typical-secondary-label-active)",
+      {
+        modifier: "&:not(:disabled)",
+      },
+    );
+  });
 });
 
 describe("separator and variant-specific spacing", () => {

@@ -11,8 +11,8 @@ exports[`should return the correct focus styling for default focus 1`] = `
 
 exports[`should return the correct focus styling for inset and inverse focus 1`] = `
 "
-    -webkit-box-shadow: var(--focus-shadow-inset-inverse);
-    box-shadow: var(--focus-shadow-inset-inverse);
+    -webkit-box-shadow: var(--focus-shadow-inverse-inset);
+    box-shadow: var(--focus-shadow-inverse-inset);
 
     outline: transparent 3px solid;
   "

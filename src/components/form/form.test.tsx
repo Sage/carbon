@@ -318,6 +318,10 @@ describe("deprecated sticky footer", () => {
       "var(--colorsUtilityMajor025)",
     );
     expect(screen.getByTestId("form-footer")).toHaveStyleRule(
+      "padding",
+      "var(--global-space-layout-2-xs) var(--global-space-layout-s)",
+    );
+    expect(screen.getByTestId("form-footer")).toHaveStyleRule(
       "border-top",
       "1px solid var(--colorsUtilityMajor050)",
     );
@@ -341,6 +345,11 @@ describe("deprecated sticky footer", () => {
     expect(screen.getByTestId("form-footer")).toHaveStyleRule(
       "box-shadow",
       "none",
+      { media: "screen and (max-width: 600px)" },
+    );
+    expect(screen.getByTestId("form-footer")).toHaveStyleRule(
+      "padding-top",
+      "var(--global-space-none)",
       { media: "screen and (max-width: 600px)" },
     );
   });

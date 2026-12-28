@@ -1,5 +1,12 @@
 import React from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 import Table, { TableProps } from "./table.component";
 import TableHead from "./table-head";
@@ -1072,6 +1079,109 @@ describe("table props", () => {
           ":has(> div > table > :is(thead,tfoot)) > div > table > :is(tbody,tfoot) > tr > td:first-child",
       },
     );
+  });
+
+  it.each(["subtle-white", "subtle-grey"] as const)(
+    "only borders the %s header when outer borders are enabled",
+    (variant) => {
+      const { rerender } = render(
+        <Table variant={variant}>
+          <TableHead>{createHeaderRow("header", "Header row")}</TableHead>
+          <TableBody>{createRow("one", "Row one")}</TableBody>
+        </Table>,
+      );
+      const wrapper = screen.getByTestId("table-inner-wrapper");
+      const modifier =
+        ":has(> div > table > :is(thead,tfoot)) > div > table > thead::after";
+
+      expect(wrapper).toHaveStyleRule(
+        "border",
+        "var(--global-borderwidth-xs) solid var(--table-header-subtle-border-default)",
+        { modifier },
+      );
+
+      rerender(
+        <Table variant={variant} outerBorders="none">
+          <TableHead>{createHeaderRow("header", "Header row")}</TableHead>
+          <TableBody>{createRow("one", "Row one")}</TableBody>
+        </Table>,
+      );
+      expect(wrapper).not.toHaveStyleRule("border", expect.anything(), {
+        modifier,
+      });
+    },
+  );
+
+  it("updates header edge markers when the header changes after mounting", async () => {
+    render(
+      <Table variant="subtle-grey">
+        <TableHead>
+          <TableRow id="header">
+            <TableHeader>First</TableHeader>
+            <TableHeader>Last</TableHeader>
+          </TableRow>
+        </TableHead>
+        <TableBody>{createRow("one", "Row one")}</TableBody>
+      </Table>,
+    );
+
+    const first = screen.getByRole("columnheader", { name: "First" });
+    const last = screen.getByRole("columnheader", { name: "Last" });
+    expect(first).toHaveAttribute("data-table-header-edge-start");
+    expect(last).toHaveAttribute("data-table-header-edge-end");
+
+    act(() => {
+      screen.getByRole("row", { name: "First Last" }).appendChild(first);
+    });
+
+    await waitFor(() => {
+      expect(last).toHaveAttribute("data-table-header-edge-start");
+    });
+    expect(last).not.toHaveAttribute("data-table-header-edge-end");
+    expect(first).toHaveAttribute("data-table-header-edge-end");
+    expect(first).not.toHaveAttribute("data-table-header-edge-start");
+  });
+
+  it("marks headers added or replaced by a descendant after mounting", async () => {
+    let setHeader: React.Dispatch<React.SetStateAction<string | null>>;
+    const DynamicHeader = () => {
+      const [name, setName] = React.useState<string | null>(null);
+      setHeader = setName;
+      return name ? (
+        <TableHead key={name}>
+          <TableRow id={name}>
+            <TableHeader>{name}</TableHeader>
+          </TableRow>
+        </TableHead>
+      ) : null;
+    };
+
+    render(
+      <Table variant="subtle-grey" stickyColumn="both">
+        <DynamicHeader />
+        <TableBody>{createRow("one", "Row one")}</TableBody>
+      </Table>,
+    );
+
+    for (const name of ["First header", "Replacement header"]) {
+      act(() => setHeader(name));
+      const cell = screen.getByRole("columnheader", { name });
+      await waitFor(() => {
+        expect(cell).toHaveAttribute("data-table-header-edge-start");
+      });
+      expect(cell).toHaveAttribute("data-table-header-edge-end");
+    }
+
+    act(() => setHeader(null));
+    await waitFor(() => {
+      expect(screen.queryByRole("columnheader")).not.toBeInTheDocument();
+    });
+    act(() => setHeader("Restored header"));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("columnheader", { name: "Restored header" }),
+      ).toHaveAttribute("data-table-header-edge-start");
+    });
   });
 
   it("retains the outer border on a prominent table", () => {

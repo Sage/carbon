@@ -102,6 +102,67 @@ const StyledInnerWrapper = styled.div<
       }
 
       &:has(> div > table > :is(thead, tfoot)) > div {
+        > table > thead {
+          position: relative;
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            border: var(--global-borderwidth-xs) solid
+              var(--table-header-subtle-border-default);
+            border-start-start-radius: var(--global-radius-container-m);
+            border-start-end-radius: var(--global-radius-container-m);
+          }
+        }
+
+        /* Sticky edge cells stay at the viewport edge while the header scrolls. */
+        > table[data-has-first-column="true"] > thead::after {
+          border-inline-start: 0;
+          border-start-start-radius: 0;
+        }
+
+        > table[data-has-last-column="true"] > thead::after {
+          border-inline-end: 0;
+          border-start-end-radius: 0;
+        }
+
+        > table[data-has-first-column="true"]
+          > thead
+          > tr
+          > :is(th, td)[data-table-header-edge-start] {
+          border-inline-start: var(--global-borderwidth-xs) solid
+            var(--table-header-subtle-border-default);
+        }
+
+        > table[data-has-last-column="true"]
+          > thead
+          > tr
+          > :is(th, td)[data-table-header-edge-end] {
+          border-inline-end: var(--global-borderwidth-xs) solid
+            var(--table-header-subtle-border-default);
+        }
+
+        > table[data-has-first-column="true"]
+          > thead
+          > tr:first-child
+          > :is(th, td):first-child {
+          border-start-start-radius: var(--global-radius-container-m);
+          box-shadow: inset 0 var(--global-borderwidth-xs) 0
+            var(--table-header-subtle-border-default);
+        }
+
+        > table[data-has-last-column="true"]
+          > thead
+          > tr:first-child
+          > :is(th, td):last-child {
+          border-start-end-radius: var(--global-radius-container-m);
+          box-shadow: inset 0 var(--global-borderwidth-xs) 0
+            var(--table-header-subtle-border-default);
+        }
+
         > table > :is(tbody, tfoot) > tr > td:first-child,
         > table > :is(tbody, tfoot) > tr > th:first-child {
           border-inline-start: var(--global-borderwidth-xs) solid
@@ -112,11 +173,6 @@ const StyledInnerWrapper = styled.div<
         > table > :is(tbody, tfoot) > tr > th:last-child {
           border-inline-end: var(--global-borderwidth-xs) solid
             var(--table-row-border-default);
-        }
-
-        > table > :is(thead) > tr > td:last-child,
-        > table > :is(thead) > tr > th:last-child {
-          border-inline-end: var(--global-borderwidth-xs) solid transparent;
         }
 
         /*
@@ -201,11 +257,15 @@ const StyledTable = styled.table<StyledTableProps>`
         }
       }
 
+      thead th:first-child {
+        z-index: 4;
+      }
+
       /* First logical column is occupied by the first row's rowspan */
       thead
         > tr:first-child:has(> th:first-child[rowspan]:not([rowspan="1"]))
         ~ tr
-        > th:first-child {
+        > th:first-child:not([data-table-header-edge-start]) {
         position: relative;
         left: auto;
         z-index: auto;
@@ -222,7 +282,7 @@ const StyledTable = styled.table<StyledTableProps>`
 
       tr:has(> th:first-child[rowspan]:not([rowspan="1"]))
         + tr
-        > th:first-child {
+        > th:first-child:not([data-table-header-edge-start]) {
         position: relative;
         box-shadow: none;
         z-index: unset;
@@ -258,7 +318,13 @@ const StyledTable = styled.table<StyledTableProps>`
         }
       }
 
-      tr:has(> th:last-child[rowspan]:not([rowspan="1"])) + tr > th:last-child {
+      thead th:last-child {
+        z-index: 4;
+      }
+
+      tr:has(> th:last-child[rowspan]:not([rowspan="1"]))
+        + tr
+        > th:last-child:not([data-table-header-edge-end]) {
         position: relative;
         box-shadow: none;
         z-index: unset;
@@ -269,7 +335,7 @@ const StyledTable = styled.table<StyledTableProps>`
       thead
         > tr:first-child:has(> th:last-child[rowspan]:not([rowspan="1"]))
         ~ tr
-        > th:last-child {
+        > th:last-child:not([data-table-header-edge-end]) {
         position: relative;
         right: auto;
         z-index: auto;
@@ -310,6 +376,23 @@ const StyledTable = styled.table<StyledTableProps>`
   }
 
   & thead {
+    /* Keep the focus ring above the subtle header's border overlay. */
+    tr > th:focus-within {
+      position: relative;
+      z-index: 3;
+    }
+
+    tr:first-child
+      > th:first-child
+      > div
+      > button[data-component="sort"]:focus {
+      border-start-start-radius: var(--global-radius-container-m);
+    }
+
+    tr:first-child > th:last-child > div > button[data-component="sort"]:focus {
+      border-start-end-radius: var(--global-radius-container-m);
+    }
+
     tr:last-child > th,
     tr:not(:last-child) > th[rowspan]:not([rowspan="1"]) {
       border-bottom: var(--global-borderwidth-xs) solid
