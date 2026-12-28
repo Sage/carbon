@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 
 import Button from "../button/__next__";
 import Box from "../box";
@@ -356,6 +356,115 @@ export const OnCloseTest = () => {
 };
 
 OnCloseTest.storyName = "On Close Test";
+
+export const InsideMenuWithMultipleRootOpenComponent = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu variant="black">
+      <MenuItem href="#">Menu Item One</MenuItem>
+      <PopoverContainer
+        containerAriaLabel="multiple roots"
+        open={open}
+        onOpen={() => setOpen(true)}
+        onClose={() => setOpen(false)}
+        renderOpenComponent={({ onClick }) => (
+          <>
+            <MenuItem onClick={onClick}>First trigger</MenuItem>
+            <MenuItem onClick={onClick}>Second trigger</MenuItem>
+          </>
+        )}
+      >
+        Multiple roots content
+      </PopoverContainer>
+      <MenuItem href="#">Menu Item Four</MenuItem>
+    </Menu>
+  );
+};
+InsideMenuWithMultipleRootOpenComponent.storyName =
+  "inside menu with multiple root open component";
+
+export const InsideMenuWithEmptyOpenComponent = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button mb={2} onClick={() => setOpen(true)}>
+        Open popover
+      </Button>
+      <Menu variant="black">
+        <MenuItem onClick={() => {}}>Menu Item One</MenuItem>
+        <MenuItem onClick={() => {}}>Menu Item Two</MenuItem>
+        <MenuItem onClick={() => {}}>Menu Item Three</MenuItem>
+        <MenuItem onClick={() => {}}>Menu Item Four</MenuItem>
+        <PopoverContainer
+          containerAriaLabel="empty open component"
+          open={open}
+          onOpen={() => setOpen(true)}
+          onClose={() => setOpen(false)}
+          renderOpenComponent={() => <></>}
+        >
+          Should not be anchored to Menu Item Four
+        </PopoverContainer>
+      </Menu>
+    </>
+  );
+};
+InsideMenuWithEmptyOpenComponent.storyName =
+  "inside menu with empty open component";
+
+const ReplaceableTrigger = ({
+  onClick,
+  replaceRef,
+}: {
+  onClick: (ev: React.MouseEvent<HTMLElement>) => void;
+  replaceRef: React.MutableRefObject<(() => void) | null>;
+}) => {
+  const [replaced, setReplaced] = useState(false);
+
+  replaceRef.current = () => setReplaced(true);
+
+  return replaced ? (
+    <MenuItem key="new" onClick={onClick}>
+      New trigger
+    </MenuItem>
+  ) : (
+    <MenuItem key="old" onClick={onClick}>
+      Old trigger
+    </MenuItem>
+  );
+};
+
+export const InsideMenuWithReplacedOpenComponentRoot = () => {
+  const [open, setOpen] = useState(false);
+  const replaceRef = useRef<(() => void) | null>(null);
+
+  return (
+    <>
+      <Menu variant="black">
+        <MenuItem href="#">Menu Item One</MenuItem>
+        <PopoverContainer
+          containerAriaLabel="replaced root"
+          open={open}
+          onOpen={() => setOpen(true)}
+          onClose={() => setOpen(false)}
+          renderOpenComponent={({ onClick }) => (
+            <ReplaceableTrigger onClick={onClick} replaceRef={replaceRef} />
+          )}
+        >
+          <Button mb={2} onClick={() => replaceRef.current?.()}>
+            Replace trigger
+          </Button>
+          <br />
+          Content
+        </PopoverContainer>
+        <MenuItem href="#">Menu Item Three</MenuItem>
+      </Menu>
+    </>
+  );
+};
+InsideMenuWithReplacedOpenComponentRoot.storyName =
+  "inside menu with replaced open component root";
 
 const ChromaticRow = ({ children }: { children: React.ReactNode }) => (
   <Box
