@@ -1,5 +1,6 @@
 import React from "react";
 import type { Page } from "@playwright/test";
+import Box from "../../box";
 import Option from "../option";
 import { Select } from "..";
 import { test, expect } from "../../../../playwright/helpers/base-test";
@@ -18,6 +19,7 @@ import {
   SimpleSelectObjectAsValueComponent,
   VirtualTypeaheadSelect,
   GroupedTypeaheadSelect,
+  WithWrappingOptions,
 } from "./components.test-pw";
 import { commonDataElementInputPreview } from "../../../../playwright/components";
 import { dialogWithRole } from "../../../../playwright/components/dialog";
@@ -596,6 +598,199 @@ test.describe("Check virtual scrolling", () => {
     await inputElement.press("ArrowDown");
     await inputElement.press("Enter");
     await expect(inputElement).toHaveValue("Option 1");
+  });
+});
+
+test.describe("Scrolling to the selected option when options wrap", () => {
+  const cases = [
+    {
+      name: "all options wrap, last selected",
+      props: { optionSet: "allLong", listMaxHeight: 300 },
+      optionNumber: 5,
+      frames: 2,
+    },
+    {
+      name: "mixed heights, middle selected",
+      props: { optionSet: "mixed", listMaxHeight: 200 },
+      optionNumber: 11,
+      frames: 2,
+    },
+    {
+      name: "mixed heights, last selected",
+      props: { optionSet: "mixed", listMaxHeight: 200 },
+      optionNumber: 20,
+      frames: 2,
+    },
+    {
+      name: "grouped, option in second group selected",
+      props: { optionSet: "mixed", grouped: true, listMaxHeight: 200 },
+      optionNumber: 15,
+      frames: 2,
+    },
+    {
+      name: "virtualised, middle selected",
+      props: {
+        optionSet: "mixed",
+        enableVirtualScroll: true,
+        listMaxHeight: 200,
+      },
+      optionNumber: 11,
+      // Virtualised rows need extra frames to be measured.
+      frames: 24,
+    },
+  ] as const;
+
+  for (const { name, props, optionNumber, frames } of cases) {
+    test(`shows the selected option on reopen: ${name}`, async ({
+      mount,
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1200, height: 720 });
+      await mount(<WithWrappingOptions {...props} />);
+      const input = page.getByRole("combobox");
+      const listbox = page.getByRole("listbox").first();
+      const option = page.getByRole("option", {
+        name: new RegExp(`^Option ${optionNumber}(?!\\d)`),
+      });
+
+      await input.click();
+      // A virtualised list only renders the options around its scroll position.
+      while (!(await option.count())) {
+        await listbox.evaluate((list) => list.scrollBy(0, 100));
+      }
+      await option.click();
+      await expect(listbox).toBeHidden();
+
+      await input.click();
+      await expect(page.getByTestId("menu-wrapper")).toHaveAttribute(
+        "data-floating-placement",
+        /.+/,
+      );
+      // Allow the width to be applied before checking.
+      await page.evaluate(async (count) => {
+        for (let frame = 0; frame < count; frame += 1) {
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          );
+        }
+      }, frames);
+
+      await expect(option).toBeInViewport({ ratio: 1 });
+    });
+  }
+});
+
+test.describe("Reopening the list with the selected option in view", () => {
+  const waitForFrames = (page: Page) =>
+    page.evaluate(async () => {
+      for (let frame = 0; frame < 2; frame += 1) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+    });
+
+  const waitForPosition = async (page: Page) => {
+    await expect(page.getByTestId("menu-wrapper")).toHaveAttribute(
+      "data-floating-placement",
+      /.+/,
+    );
+    await waitForFrames(page);
+  };
+
+  const getOption = (page: Page, number: number) =>
+    page.getByRole("option", { name: new RegExp(`^Option ${number}(?!\\d)`) });
+
+  const selectOption = async (page: Page, number: number) => {
+    await page.getByRole("combobox").click();
+    await getOption(page, number).click();
+    await expect(page.getByRole("listbox")).toBeHidden();
+  };
+
+  test("when reopened with the keyboard", async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await mount(
+      <WithWrappingOptions optionSet="allLong" listMaxHeight={300} />,
+    );
+    await selectOption(page, 5);
+
+    await page.getByRole("combobox").press("ArrowDown");
+    await waitForPosition(page);
+
+    await expect(getOption(page, 5)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("when reopened more than once", async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await mount(<WithWrappingOptions optionSet="mixed" listMaxHeight={200} />);
+    await selectOption(page, 20);
+    const input = page.getByRole("combobox");
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await input.click();
+      await waitForPosition(page);
+      await expect(getOption(page, 20)).toBeInViewport({ ratio: 1 });
+
+      await input.press("Escape");
+      await expect(page.getByRole("listbox")).toBeHidden();
+    }
+  });
+
+  test("when the list is placed above the input", async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await mount(
+      <Box pt="400px">
+        <WithWrappingOptions
+          optionSet="allLong"
+          listMaxHeight={300}
+          listPlacement="top"
+        />
+      </Box>,
+    );
+    await selectOption(page, 5);
+
+    await page.getByRole("combobox").click();
+    await waitForPosition(page);
+
+    await expect(page.getByTestId("menu-wrapper")).toHaveAttribute(
+      "data-floating-placement",
+      /^top/,
+    );
+    await expect(getOption(page, 5)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("when options have tall custom content", async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await mount(
+      <WithWrappingOptions optionSet="customContent" listMaxHeight={200} />,
+    );
+    await selectOption(page, 17);
+
+    await page.getByRole("combobox").click();
+    await waitForPosition(page);
+
+    await expect(getOption(page, 17)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("and the user's scrolling is kept when the list is repositioned", async ({
+    mount,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await mount(<WithWrappingOptions optionSet="mixed" listMaxHeight={200} />);
+    await selectOption(page, 20);
+    await page.getByRole("combobox").click();
+    await waitForPosition(page);
+    const listbox = page.getByRole("listbox");
+    await expect(getOption(page, 20)).toBeInViewport({ ratio: 1 });
+
+    await listbox.evaluate((list) => {
+      list.scrollTop = 0;
+    });
+    await page.setViewportSize({ width: 1000, height: 600 });
+    await waitForFrames(page);
+
+    await expect(listbox).toHaveJSProperty("scrollTop", 0);
   });
 });
 
