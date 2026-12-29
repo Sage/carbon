@@ -8,7 +8,7 @@ import { format } from "prettier";
 import { Project } from "ts-morph";
 import ts from "typescript";
 
-import { sourceFileHasRuntimeExport } from "./component-exports.mjs";
+import sourceFileHasRuntimeExport from "./component-exports.mjs";
 import {
   toKebabCase,
   validateComponentMetadata,
@@ -18,7 +18,7 @@ import {
   hasNamespaceImportFrom,
   hasStorybookImport,
 } from "./example-imports.mjs";
-import { extractRelatedTypeDeclarations } from "./related-types.mjs";
+import extractRelatedTypeDeclarations from "./related-types.mjs";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -135,6 +135,30 @@ test("rejects empty optional sections", () => {
   );
 });
 
+test("accepts Playground highlights with or without a story override", () => {
+  const metadata = { component: "Pill", summary: "Compact visual indicator." };
+  const playground = { story: "Playground", highlights: ["Show a label."] };
+  assert.deepEqual(
+    validateComponentMetadata({ ...metadata, playground }).playground,
+    playground,
+  );
+  assert.deepEqual(
+    validateComponentMetadata({
+      ...metadata,
+      playground: { highlights: playground.highlights },
+    }).playground,
+    { highlights: playground.highlights },
+  );
+  assert.throws(
+    () =>
+      validateComponentMetadata({
+        ...metadata,
+        playground: { ...playground, highlights: [] },
+      }),
+    /playground\.highlights.*non-empty array/,
+  );
+});
+
 test("rejects duplicate related API types", () => {
   assert.throws(
     () =>
@@ -172,6 +196,36 @@ test("extracts selected public API types and their local dependencies", () => {
   assert.match(declarations[0], /interface InternalOption/);
   assert.match(declarations[1], /interface PublicConfig/);
   assert.match(declarations[2], /type PublicChange/);
+});
+
+test("omits hidden nested properties and dependencies referenced only by them", () => {
+  const project = new Project({ useInMemoryFileSystem: true });
+  const entryFile = project.createSourceFile(
+    "/component/index.ts",
+    `
+      type HiddenOnly = { secret: boolean };
+      export type PublicConfig<T> = {
+        [K in keyof T]: {
+          /** Visible documentation. */
+          shown: T[K];
+          /**
+           * Hidden documentation.
+           * @skillHidden
+           */
+          hidden: HiddenOnly;
+        };
+      };
+    `,
+  );
+  const declarations = extractRelatedTypeDeclarations(
+    entryFile,
+    ["PublicConfig"],
+    new Set([entryFile.getFilePath()]),
+  );
+  assert.equal(declarations.length, 1);
+  assert.match(declarations[0], /shown: T\[K\]/);
+  assert.doesNotMatch(declarations[0], /hidden|Hidden|secret/);
+  assert.match(entryFile.getFullText(), /hidden: HiddenOnly/);
 });
 
 test("rejects related API types that are not publicly exported", () => {

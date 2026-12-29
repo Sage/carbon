@@ -2,6 +2,7 @@
 
 ```tsx
 import { useState } from "react";
+import Box from "carbon-react/lib/components/box";
 import Button from "carbon-react/lib/components/button/__next__";
 import Form from "carbon-react/lib/components/form";
 import Textbox from "carbon-react/lib/components/textbox";
@@ -13,11 +14,7 @@ export const DividerInsideFormExample = () => {
   const [email, setEmail] = useState("");
 
   return (
-    <Form
-      leftSideButtons={<Button variantType="secondary">Cancel</Button>}
-      saveButton={<Button type="submit">Save</Button>}
-      stickyFooter={false}
-    >
+    <Form>
       <Textbox
         label="First name"
         value={firstName}
@@ -34,6 +31,10 @@ export const DividerInsideFormExample = () => {
         value={email}
         onChange={(ev) => setEmail(ev.target.value)}
       />
+      <Box mt={3} display="flex" justifyContent="flex-end" gap={2}>
+        <Button variantType="secondary">Cancel</Button>
+        <Button type="submit">Save</Button>
+      </Box>
     </Form>
   );
 };

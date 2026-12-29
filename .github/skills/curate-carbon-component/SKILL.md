@@ -25,6 +25,11 @@ recommendation as an enforced technical constraint. Add only guidance that
 changes an agent's decisions. Omit optional fields instead of repeating the
 summary or filling a template.
 
+Apply the guide's API-choice check to a common consumer task. Look for similar
+methods, props or callbacks where choosing the wrong one changes the result.
+Explain verified behaviour in public type comments and use metadata for
+guidance that connects APIs across a task.
+
 Keep capability and design decisions separate. Explain what props and visual
 variants enable, plus any technical constraints, without prescribing when a
 designer should choose them. Preserve whether reviewed guidance describes a

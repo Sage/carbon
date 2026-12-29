@@ -20,7 +20,7 @@
     "Treat rows as controlled data and pass the collection received by onRowsChange back to DataGrid.",
     "Provide stable row identifiers through each row's id property or getRowId.",
     "Give the grid an accessible name with aria-label or aria-labelledby.",
-    "Keep pinned columns in contiguous groups at the corresponding edge and give them predictable widths.",
+    "Set `pinned: \"left\"` on the first column, `pinned: \"right\"` on the last column, or both.",
     "Give custom controls rendered in action cells accessible names and appropriate keyboard behaviour.",
     "Keep application-level calculations, error-summary layout and row-operation business rules outside DataGrid."
   ],
@@ -28,6 +28,22 @@
     "DataGridColumn",
     "DataGridCellType",
     "DataGridRowChange",
-    "DataGridHandle"
+    "DataGridHandle",
+    "DataGridCellError",
+    "DataGridBeforeRowChangeParams",
+    "DataGridBeforeRowChangeResult"
+  ],
+  "playground": {
+    "highlights": [
+      "Edit invoice lines and keep the row data in application state.",
+      "Supply cell errors and use onBeforeRowChange to calculate read-only VAT and net totals.",
+      "Combine a sticky header with a pinned first or last column and a constrained viewport."
+    ]
+  },
+  "examples": [
+    {
+      "story": "ValidationAndErrorSummary",
+      "description": "Report consumer-owned cell errors and use summary links to focus the appropriate editor."
+    }
   ]
 }
