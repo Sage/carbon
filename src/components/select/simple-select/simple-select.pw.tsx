@@ -18,12 +18,218 @@ import {
   SimpleSelectObjectAsValueComponent,
   VirtualTypeaheadSelect,
   GroupedTypeaheadSelect,
+  CustomOptionsSelect,
 } from "./components.test-pw";
 import { commonDataElementInputPreview } from "../../../../playwright/components";
 import { dialogWithRole } from "../../../../playwright/components/dialog";
 import { dropdownButton } from "../../../../playwright/components/select";
 import { checkAccessibility } from "../../../../playwright/support/helper";
 import { CHARACTERS } from "../../../../playwright/support/constants";
+
+test.describe("SimpleSelect with custom Option components", () => {
+  test("renders every option with valid listbox markup", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    await page.getByRole("combobox").click();
+
+    await expect(page.getByRole("option")).toHaveCount(5);
+    const input = page.getByRole("combobox");
+    await expect(input).toHaveAttribute("aria-controls", /.+/);
+    await expect
+      .poll(() =>
+        input.evaluate((element) => {
+          const listId = element.getAttribute("aria-controls");
+          return (
+            !!listId &&
+            document.getElementById(listId)?.getAttribute("role") === "listbox"
+          );
+        }),
+      )
+      .toBe(true);
+    await expect(
+      page.getByRole("option", { name: "Disabled" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("option", { name: "Amber" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+    await expect(
+      page.getByRole("option", { name: "Blue A cool color" }),
+    ).toBeVisible();
+    await checkAccessibility(page, undefined, "scrollable-region-focusable");
+  });
+
+  test("navigates custom options and confirms a keyboard selection", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await input.press("Home");
+    await input.press("ArrowDown");
+    await expect(page.getByRole("option", { name: "Amber" })).toHaveAttribute(
+      "data-has-focus",
+      "true",
+    );
+    await input.press("ArrowDown");
+    await expect(
+      page.getByRole("option", { name: "Blue A cool color" }),
+    ).toHaveAttribute("data-has-focus", "true");
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      (await page
+        .getByRole("option", { name: "Blue A cool color" })
+        .getAttribute("id")) as string,
+    );
+    await input.press("Enter");
+
+    await expect(page.getByTestId("custom-option-value")).toHaveText("blue");
+    await expect(input).toHaveValue("Blue");
+    await expect(page.getByRole("listbox")).toBeHidden();
+  });
+
+  test("clicks custom options and restores the selected option on reopen", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await page.getByRole("option", { name: "Green" }).click();
+
+    await expect(page.getByTestId("custom-option-value")).toHaveText("green");
+    await expect(input).toHaveValue("Green");
+    await input.click();
+    await expect(page.getByRole("option", { name: "Green" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  test("shows an initial custom selection and skips disabled options", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect initialValue="amber" />);
+    const input = page.getByRole("combobox");
+    await expect(input).toHaveValue("Amber");
+    await input.click();
+    await expect(page.getByRole("option", { name: "Amber" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page
+      .getByRole("option", { name: "Disabled" })
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(page.getByTestId("custom-option-value")).toHaveText("amber");
+  });
+
+  test("shows a selected Option whose value is internal to its custom component", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect initialValue="green" />);
+
+    const input = page.getByRole("combobox");
+    await expect(input).toHaveValue("Green");
+    await expect(page.locator('[role="listbox"]')).toBeHidden();
+    await expect(input).not.toHaveAttribute("aria-controls");
+
+    await input.click();
+    await expect(page.getByRole("option", { name: "Green" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await input.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(input).toHaveValue("Green");
+  });
+
+  test("keeps custom options interactive when virtual scrolling is requested", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect enableVirtualScroll />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await input.press("End");
+    await expect(page.getByRole("option", { name: "Green" })).toHaveAttribute(
+      "data-has-focus",
+      "true",
+    );
+    await input.press("Enter");
+    await expect(page.getByTestId("custom-option-value")).toHaveText("green");
+  });
+
+  test("does not select informational or disabled custom options", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await page.getByRole("option", { name: "No results found" }).click();
+    await expect(page.getByTestId("custom-option-value")).toBeEmpty();
+    await expect(page.getByRole("listbox")).toBeVisible();
+
+    await input.press("d");
+    await expect(page.getByTestId("custom-option-value")).toBeEmpty();
+
+    await input.press("End");
+    await input.press("ArrowUp");
+    await expect(
+      page.getByRole("option", { name: "Blue A cool color" }),
+    ).toHaveAttribute("data-has-focus", "true");
+    await input.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+  });
+
+  test("supports typeahead for an Option declared inside a custom component", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await input.press("g");
+
+    await expect(page.getByTestId("custom-option-value")).toHaveText("green");
+    await expect(input).toHaveValue("Green");
+  });
+
+  test("confirms a custom option with Space", async ({ mount, page }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await input.press("Home");
+    await input.press("ArrowDown");
+    await input.press(" ");
+
+    await expect(page.getByTestId("custom-option-value")).toHaveText("amber");
+    await expect(page.getByRole("listbox")).toBeHidden();
+  });
+
+  test("confirms a custom option with Tab and leaves the select", async ({
+    mount,
+    page,
+  }) => {
+    await mount(<CustomOptionsSelect />);
+    const input = page.getByRole("combobox");
+    await input.click();
+    await input.press("Home");
+    await input.press("ArrowDown");
+    await input.press("Tab");
+
+    await expect(page.getByTestId("custom-option-value")).toHaveText("amber");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Next focusable" }),
+    ).toBeFocused();
+  });
+});
 
 const testData = [CHARACTERS.DIACRITICS, CHARACTERS.SPECIALCHARACTERS];
 type BoundingBox = { x: number; y: number; width: number; height: number };

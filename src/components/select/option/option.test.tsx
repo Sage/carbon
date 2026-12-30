@@ -21,6 +21,24 @@ test("renders with `text` content visible", () => {
   expect(screen.getByRole("option", { name: "foo" })).toBeVisible();
 });
 
+test("reports a resolved custom option to its Select list", () => {
+  const onOptionRender = jest.fn();
+  render(
+    <SelectListContext.Provider value={{ onOptionRender }}>
+      <ul>
+        <Option text="Blue" value="blue" />
+      </ul>
+    </SelectListContext.Provider>,
+  );
+
+  expect(onOptionRender).toHaveBeenCalledWith({
+    id: mockedGuid,
+    text: "Blue",
+    value: "blue",
+    disabled: undefined,
+  });
+});
+
 test("renders with `children` content visible instead of `text` when both are passed", () => {
   render(
     <ul>

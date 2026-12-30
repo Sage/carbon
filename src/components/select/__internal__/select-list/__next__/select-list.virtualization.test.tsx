@@ -127,6 +127,22 @@ test("renders a window of options with complete-set positions and scroll layout"
   );
 });
 
+test("uses DOM navigation when a virtual list contains a custom Option", async () => {
+  const user = userEvent.setup();
+  const WrappedEmptyOption = () => <Option>No results found</Option>;
+
+  render(list({ children: <WrappedEmptyOption /> }));
+
+  const option = screen.getByRole("option", { name: "No results found" });
+  expect(option).toBeVisible();
+  expect(screen.queryByTestId("virtual-scroll-spacer")).not.toBeInTheDocument();
+
+  const input = screen.getByRole("combobox");
+  input.focus();
+  await user.keyboard("{ArrowDown}");
+  expect(input).toHaveAttribute("aria-activedescendant", option.id);
+});
+
 test.each([
   ["{ArrowDown}", "item-0"],
   ["{ArrowUp}", "item-14"],

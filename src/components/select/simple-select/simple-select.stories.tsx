@@ -559,3 +559,86 @@ export const ComplexCompositions: Story = () => {
   );
 };
 ComplexCompositions.storyName = "Complex Compositions";
+
+const animals = [
+  {
+    id: "red-panda",
+    name: "Red panda",
+    habitat: "Temperate forests",
+    diet: "Bamboo and fruit",
+  },
+  {
+    id: "sea-turtle",
+    name: "Green sea turtle",
+    habitat: "Tropical oceans",
+    diet: "Seagrass and algae",
+  },
+  {
+    id: "snowy-owl",
+    name: "Snowy owl",
+    habitat: "Arctic tundra",
+    diet: "Lemmings and small birds",
+  },
+];
+
+export const AssociatedData: Story = () => {
+  const [animalId, setAnimalId] = useState("red-panda");
+
+  return (
+    <Box height={300}>
+      <Select
+        name="associatedAnimal"
+        id="associatedAnimal"
+        label="Animal"
+        value={animalId}
+        onChange={(event) => setAnimalId(event.target.value)}
+      >
+        {animals.map((animal) => (
+          <Option
+            key={animal.id}
+            value={animal.id}
+            text={animal.name}
+            subtext={`${animal.habitat} · Diet: ${animal.diet}`}
+          />
+        ))}
+      </Select>
+    </Box>
+  );
+};
+AssociatedData.storyName = "Associated Data Without a Table";
+
+export const GroupedAssociatedData: Story = () => {
+  const [value, setValue] = useState("forest");
+
+  return (
+    <Box height={300}>
+      <Select
+        name="associatedHabitat"
+        id="associatedHabitat"
+        label="Habitat"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      >
+        <OptionGroupHeader label="Land" />
+        <Option
+          value="forest"
+          text="Forest"
+          subtext="Woodland and tree cover"
+        />
+        <Option
+          value="grassland"
+          text="Grassland"
+          subtext="Open plains and meadows"
+        />
+        <OptionGroupHeader label="Water" />
+        <Option value="ocean" text="Ocean" subtext="Saltwater habitats" />
+        <Option
+          value="wetland"
+          text="Wetland"
+          subtext="Marshes and shallow water"
+        />
+      </Select>
+    </Box>
+  );
+};
+GroupedAssociatedData.storyName = "Grouped Associated Data";

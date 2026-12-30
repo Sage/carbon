@@ -16,6 +16,43 @@ import Button from "../../button";
 import Icon from "../../icon";
 import Form from "../../form";
 
+const CustomOption = (props: React.ComponentProps<typeof Option>) => (
+  <Option {...props} />
+);
+
+const HardcodedCustomOption = () => <Option text="Green" value="green" />;
+const WrappedEmptyOption = () => <Option>No results found</Option>;
+
+export const CustomOptionsSelect = ({
+  initialValue = "",
+  enableVirtualScroll = false,
+}: {
+  initialValue?: string;
+  enableVirtualScroll?: boolean;
+}) => {
+  const [value, setValue] = useState(initialValue);
+
+  return (
+    <>
+      <Select
+        name="custom-options"
+        label="Color"
+        value={value}
+        onChange={(event) => setValue(event.target.value as string)}
+        enableVirtualScroll={enableVirtualScroll}
+      >
+        <WrappedEmptyOption />
+        <CustomOption text="Amber" value="amber" />
+        <CustomOption text="Blue" value="blue" subtext="A cool color" />
+        <CustomOption text="Disabled" value="disabled" disabled />
+        <HardcodedCustomOption />
+      </Select>
+      <output data-role="custom-option-value">{value}</output>
+      <button type="button">Next focusable</button>
+    </>
+  );
+};
+
 export const SimpleSelectComponent = (props: Partial<SimpleSelectProps>) => {
   const [value, setValue] = useState("");
   function onChangeHandler(event: React.ChangeEvent<HTMLInputElement>) {

@@ -11,6 +11,8 @@ description: Carbon OptionRow component props and usage examples.
 ## Source
 - Export: `./components/select`
 - Props interface: `OptionRowProps`
+- Deprecated: Yes
+- Deprecation reason: There is no direct replacement for table layouts in the current Select API. `OptionRow` does not render as a table option or receive Select selection behavior there; its row markup may render without a table structure. Use `Option` compositions for associated data where appropriate.
 
 ## Props
 | Name | Type | Required | Literals | Description | Default |

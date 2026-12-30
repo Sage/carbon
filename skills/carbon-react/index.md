@@ -107,7 +107,7 @@
 - [NumeralDate](components/numeral-date.md)
 - [Option](components/option.md)
 - [OptionGroupHeader](components/option-group-header.md)
-- [OptionRow](components/option-row.md)
+- [OptionRow](components/option-row.md) (deprecated)
 - [OptionTile](components/option-tile.md)
 - [OptionTileGroup](components/option-tile-group.md)
 - [Page](components/page.md) (deprecated)
