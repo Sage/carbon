@@ -18,7 +18,7 @@ jobs:
         run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run build-storybook:prod
-      - uses: aws-actions/configure-aws-credentials@v2
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
