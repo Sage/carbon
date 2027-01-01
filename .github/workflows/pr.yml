@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Check Approvals
         id: check_approvals
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const REQUIRED_APPROVALS = 2;
